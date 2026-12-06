@@ -1,0 +1,8 @@
+relationship 98c641a2-7ec6-520e-ae3f-fb3468827edb
+	fromColumn: Market.CoinId
+	toColumn: Coins.CoinId
+
+relationship 506d8c73-ca67-58ff-b01d-d126c48e7d55
+	fromColumn: History.CoinId
+	toColumn: Coins.CoinId
+

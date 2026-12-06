@@ -1,0 +1,79 @@
+table accounts
+	lineageTag: 4a57010f-c6f6-46d7-b36a-bf11b0ca19cd
+
+	column account
+		dataType: string
+		lineageTag: e2b99fcf-d9cd-4a65-8e23-0ec77e973ab9
+		summarizeBy: none
+		sourceColumn: account
+
+		annotation SummarizationSetBy = Automatic
+
+	column sector
+		dataType: string
+		lineageTag: 409371b7-44ec-4f51-b9ea-2ba236f0f718
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_established
+		dataType: int64
+		formatString: 0
+		lineageTag: 75ced2cd-4e66-44c8-bf75-76e196807203
+		summarizeBy: none
+		sourceColumn: year_established
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		lineageTag: 2c7b02f8-30e2-4eaf-b4a5-4b2c4dedc52b
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column employees
+		dataType: int64
+		formatString: 0
+		lineageTag: 3aee0c38-7f4d-439c-8e90-7bc11c993e1d
+		summarizeBy: none
+		sourceColumn: employees
+
+		annotation SummarizationSetBy = Automatic
+
+	column office_location
+		dataType: string
+		lineageTag: 7e26385b-37d1-470b-a652-76591ae08b36
+		summarizeBy: none
+		sourceColumn: office_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column subsidiary_of
+		dataType: string
+		lineageTag: 92c343b4-8113-45e8-ae62-74399f460865
+		summarizeBy: none
+		sourceColumn: subsidiary_of
+
+		annotation SummarizationSetBy = Automatic
+
+	partition accounts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierSource & "accounts.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"account", type text}, {"sector", type text}, {"year_established", Int64.Type}, {"revenue", type text}, {"employees", Int64.Type}, {"office_location", type text}, {"subsidiary_of", type text}}),
+				    #"Valeur remplacée" = Table.ReplaceValue(#"Type modifié",".",",",Replacer.ReplaceText,{"revenue"}),
+				    #"Type modifié1" = Table.TransformColumnTypes(#"Valeur remplacée",{{"revenue", type number}})
+				in
+				    #"Type modifié1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,9 @@
+relationship a40d2999-3fdd-5307-ab1c-2b724856cffe
+	crossFilteringBehavior: bothDirections
+	fromColumn: Listes.Liste
+	toColumn: 'Toutes les listes'.Liste
+
+relationship 5f642147-572b-51ff-870d-58b317b12efe
+	fromColumn: 'Valeurs des listes'.Liste
+	toColumn: Listes.Liste
+

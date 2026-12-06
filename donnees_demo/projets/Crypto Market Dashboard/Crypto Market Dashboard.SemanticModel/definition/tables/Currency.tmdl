@@ -1,0 +1,41 @@
+/// Currency selector (top right of every page).
+table Currency
+	lineageTag: 1d3fbea9-c293-54e9-ace0-fe4c94a95fd2
+
+	column Currency
+		dataType: string
+		lineageTag: 3b6d0e2b-2b2b-5add-af84-fc6d6db55333
+		summarizeBy: none
+		sourceColumn: [Currency]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		lineageTag: 140b0343-c5cc-5c6e-9571-a4a0ff828dd7
+		summarizeBy: none
+		sourceColumn: [Symbol]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5638bb88-d459-59c3-b965-cd06c5c90df4
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Currency = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Currency", STRING, "Symbol", STRING, "Order", INTEGER,
+				    { { "USD", "$", 1 }, { "EUR", "€", 2 }, { "GBP", "£", 3 } }
+				)
+
+	annotation PBI_Id = d1a9eae4acbe5da7a278fd337691f84c
+

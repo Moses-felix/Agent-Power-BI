@@ -1,0 +1,37 @@
+table Rows
+	lineageTag: f4121139-ab2e-5ce3-ad38-b94988fb03ac
+
+	measure 'Sort Value' =
+			SWITCH(SELECTEDVALUE(Sort[Sort Order], 2),
+			    0, [Sort Price], 1, [Sort Change], 2, [Market Cap], 3, [Sort Volume], 4, [Sort Revenue], [Market Cap])
+		formatString: #,0.00
+		isHidden
+		lineageTag: abfa4057-c93f-5d42-8223-de171af14d04
+
+	measure Position =
+			VAR __o = SELECTEDVALUE('ASC/DESC'[ASC/DESC], "Décroissant")
+			VAR __v = [Sort Value]
+			RETURN IF(HASONEVALUE('Stock Info'[Symbol]) && NOT ISBLANK(__v),
+			    IF(__o = "Croissant",
+			        RANKX(ALLSELECTED('Stock Info'[Symbol]), [Sort Value], , ASC, Dense),
+			        RANKX(ALLSELECTED('Stock Info'[Symbol]), [Sort Value], , DESC, Dense)))
+		formatString: 0
+		lineageTag: f493c847-53b8-5221-8019-725a1c7c4a7b
+
+	measure 'Rows Filter' = IF([Position] <= SELECTEDVALUE(Rows[Rows], 15), 1, 0)
+		formatString: 0
+		lineageTag: 32c16a54-748a-56bd-95fb-f4a76d3ced74
+
+	column Rows
+		dataType: int64
+		formatString: 0
+		lineageTag: f8d115fd-ada2-5b92-ae6a-4e4b86cafdba
+		summarizeBy: none
+		sourceColumn: [Rows]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rows = calculated
+		mode: import
+		source = DATATABLE("Rows", INTEGER, {{5}, {10}, {15}, {20}, {25}})
+

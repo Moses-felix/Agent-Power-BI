@@ -1,0 +1,54 @@
+table Icônes
+	isHidden
+	lineageTag: 76f833ec-9156-4890-b8a9-4ba19b3904da
+
+	column Nom
+		dataType: string
+		lineageTag: 40b20a74-4ea9-4041-9ee1-bc5438933ce6
+		summarizeBy: none
+		sourceColumn: Nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'URL image'
+		dataType: string
+		lineageTag: dc252ce9-2a98-439b-bddb-f0be4f907e0b
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: URL image
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Icônes = m
+		mode: import
+		source =
+				// Icônes lues depuis le dossier DossierIcones et converties en images base64.
+				// Nommez vos fichiers comme la sous-catégorie (ex. : Chairs.png ou Chaises.png).
+				// Si le dossier est introuvable, la table reste vide (le rapport fonctionne quand même).
+				let
+				    Fichiers = try (let f = Folder.Files(DossierIcones), n = Table.RowCount(f) in f) otherwise null,
+				    Vide = #table(type table [Nom = text, #"URL image" = text], {}),
+				    Resultat =
+				        if Fichiers = null then Vide
+				        else
+				            let
+				                Images = Table.SelectRows(Fichiers, each List.Contains({".png", ".jpg", ".jpeg", ".svg", ".gif"}, Text.Lower([Extension]))),
+				                AvecUrl = Table.AddColumn(Images, "URL image", each
+				                    "data:" &
+				                    (if Text.Lower([Extension]) = ".svg" then "image/svg+xml"
+				                     else if Text.Lower([Extension]) = ".png" then "image/png"
+				                     else if Text.Lower([Extension]) = ".gif" then "image/gif"
+				                     else "image/jpeg") &
+				                    ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
+				                AvecNom = Table.AddColumn(AvecUrl, "Nom", each Text.Lower(Text.Trim(Text.BeforeDelimiter([Name], ".", {0, RelativePosition.FromEnd}))), type text),
+				                Selection = Table.SelectColumns(AvecNom, {"Nom", "URL image"}),
+				                Unique = Table.Distinct(Selection, {"Nom"})
+				            in
+				                Unique
+				in
+				    Resultat
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

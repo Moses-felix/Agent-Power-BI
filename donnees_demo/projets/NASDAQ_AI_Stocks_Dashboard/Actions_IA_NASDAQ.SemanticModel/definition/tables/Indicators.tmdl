@@ -1,0 +1,163 @@
+table Indicators
+	lineageTag: 17386747-cade-5c2b-8135-f57d31249b84
+
+	measure SMA(7) =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[SMA (7)]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[SMA 7]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: e2e071c3-4fcd-5452-baff-8c1b323a7c32
+
+	measure SMA(25) =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[SMA (25)]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[SMA 25]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: ae7a19ff-d628-5a5e-a3fc-2ed63e6e1e52
+
+	measure SMA(99) =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[SMA (99)]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[SMA 99]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 89a1abf5-21e1-580f-bed9-bd449f34187e
+
+	measure SMA(50) =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[Moving Avg Crossover]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[SMA 50]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 53244703-db36-5a09-9b81-dbd5bf757507
+
+	measure 'Boll (MA20)' =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[Bollinger Bands]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[MA 20]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 1fa0ba79-b533-5c7f-87d9-d9746a884a1e
+
+	measure 'Boll (Upper)' =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[Bollinger Bands]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Boll Upper]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 1d0419a3-8f01-5efc-87d0-1aab5d3a64fa
+
+	measure 'Boll (Lower)' =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[Bollinger Bands]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Boll Lower]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 768d901a-1382-5dba-ad48-003a7a6df873
+
+	measure VWAPㅤ =
+			VAR __d = [Vis Last Date]
+			RETURN IF(ISFILTERED(Indicators[VWAP]) && NOT ISBLANK(__d), CALCULATE(SUM(OLHC[VWAP]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 5649bb39-86eb-58fd-a7e2-de4b494eb19f
+
+	measure 'Moving Avg Cross (Green)' =
+			VAR __d = [Vis Last Date]
+			VAR __f = CALCULATE(SUM(OLHC[MA 20]), OLHC[Date] = __d) * [Rate]
+			VAR __s = CALCULATE(SUM(OLHC[SMA 50]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(ISFILTERED(Indicators[Moving Avg Crossover]) && NOT ISBLANK(__d), MAX(__f, __s))
+		formatString: #,0.00
+		lineageTag: 0cc78534-8fd3-5f01-9f4b-ffb5992faf32
+
+	measure 'Moving Avg Cross (Red)' =
+			VAR __d = [Vis Last Date]
+			VAR __f = CALCULATE(SUM(OLHC[MA 20]), OLHC[Date] = __d) * [Rate]
+			VAR __s = CALCULATE(SUM(OLHC[SMA 50]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(ISFILTERED(Indicators[Moving Avg Crossover]) && NOT ISBLANK(__d), MIN(__f, __s))
+		formatString: #,0.00
+		lineageTag: 6c7128c5-5b57-5ab6-a2f7-312206a529e7
+
+	measure MACD = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[MACD]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 123a53cf-f535-5ded-a59e-5fef9817de00
+
+	measure 'Signal Line' = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Signal]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 7b3cf7f5-163e-5dd6-a6d0-fd708f3601b2
+
+	measure 'Histogram (Red)' = VAR __h = [MACD] - [Signal Line] RETURN IF(NOT ISBLANK([MACD]) && __h < 0, __h)
+		formatString: #,0.00
+		lineageTag: dbe49177-7872-5814-85d6-bb911b8608cf
+
+	measure 'Histogram (Green)' = VAR __h = [MACD] - [Signal Line] RETURN IF(NOT ISBLANK([MACD]) && __h >= 0, __h)
+		formatString: #,0.00
+		lineageTag: cf99a1fa-fd02-59c4-8280-5fc689c05c07
+
+	measure RSI = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[RSI]), OLHC[Date] = __d))
+		formatString: 0.00
+		lineageTag: ca58c4e6-55f3-5994-bf39-a7f6874dfdd6
+
+	measure 'RSI (Green)' = VAR __r = [RSI] RETURN IF(NOT ISBLANK(__r), MAX(__r, 70))
+		formatString: 0.00
+		lineageTag: caab2be5-509b-5d2a-8a10-d2a317bc5e31
+
+	measure 'RSI (Red)' = VAR __r = [RSI] RETURN IF(NOT ISBLANK(__r), MIN(__r, 30))
+		formatString: 0.00
+		lineageTag: 9043cf01-7de6-5b36-83c3-1e4f33694662
+
+	measure 'RSI Overbought' = 70
+		formatString: 0
+		lineageTag: 266c5e79-78be-57ca-883d-db07acbb359b
+
+	measure 'RSI Oversold' = 30
+		formatString: 0
+		lineageTag: aea292fe-cc0e-5583-811a-3dbcbdace33e
+
+	column Volume
+		dataType: string
+		lineageTag: a0aeb08c-5dab-5700-b1c8-e6cd9257b3a7
+		summarizeBy: none
+		sourceColumn: [Volume]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA (7)'
+		dataType: string
+		lineageTag: 53730c6a-e808-5142-9489-1ba2fa1fac00
+		summarizeBy: none
+		sourceColumn: [SMA (7)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA (25)'
+		dataType: string
+		lineageTag: 0df872ff-0e69-57ba-911b-990cd8e8c2c1
+		summarizeBy: none
+		sourceColumn: [SMA (25)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA (99)'
+		dataType: string
+		lineageTag: c33ff71b-14d2-5aba-b01e-a88aa3110b7b
+		summarizeBy: none
+		sourceColumn: [SMA (99)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column VWAP
+		dataType: string
+		lineageTag: 14a43342-378c-59b6-a49c-035de1d61a50
+		summarizeBy: none
+		sourceColumn: [VWAP]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bollinger Bands'
+		dataType: string
+		lineageTag: 9fb71c1e-c5b4-5c14-bc90-465801189f66
+		summarizeBy: none
+		sourceColumn: [Bollinger Bands]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Moving Avg Crossover'
+		dataType: string
+		lineageTag: f179224d-13fc-5b15-b479-a498fbc40956
+		summarizeBy: none
+		sourceColumn: [Moving Avg Crossover]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Indicators = calculated
+		mode: import
+		source = DATATABLE("Volume", STRING, "SMA (7)", STRING, "SMA (25)", STRING, "SMA (99)", STRING, "VWAP", STRING, "Bollinger Bands", STRING, "Moving Avg Crossover", STRING, {{"Volume", "MM (7)", "MM (25)", "MM (99)", "VWAP", "Bandes Boll.", "Croisement MM"}})
+

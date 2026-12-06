@@ -1,0 +1,70 @@
+table Ratings
+	lineageTag: 4d2e42bb-3e9d-5893-ba78-dbc619922dde
+
+	measure 'Rating Filter' = IF(COUNTROWS(Ratings) > 0, 1, 0)
+		formatString: 0
+		lineageTag: 6f155f41-77ff-563c-9682-e8b8cbafb704
+
+	column Symbol
+		dataType: string
+		lineageTag: 600afd56-5684-5293-b251-33e91d64ae78
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: a01bc86f-977c-5c5c-88ed-ad6081645a56
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Analyst
+		dataType: string
+		lineageTag: 4a3c4c84-449d-5b33-8976-e17e21efadaf
+		summarizeBy: none
+		sourceColumn: Analyst
+
+		annotation SummarizationSetBy = Automatic
+
+	column Firm
+		dataType: string
+		lineageTag: e111a008-88eb-5c22-aa95-30ea0a45159e
+		summarizeBy: none
+		sourceColumn: Firm
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rating
+		dataType: string
+		lineageTag: 32a99454-8ff8-57ea-876f-cca063a370cb
+		summarizeBy: none
+		sourceColumn: Rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stars
+		dataType: int64
+		formatString: 0
+		lineageTag: 0aebaf29-23b7-51e1-bffd-247830d8f73a
+		summarizeBy: none
+		sourceColumn: Stars
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ratings = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Notes analystes"),
+				    Types = Table.TransformColumnTypes(Source, {{"Symbol", type text}, {"Index", Int64.Type}, {"Analyst", type text}, {"Firm", type text}, {"Rating", type text}, {"Stars", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

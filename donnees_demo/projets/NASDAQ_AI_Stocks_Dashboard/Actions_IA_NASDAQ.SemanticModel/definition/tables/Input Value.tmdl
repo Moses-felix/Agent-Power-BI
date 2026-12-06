@@ -1,0 +1,22 @@
+table 'Input Value'
+	lineageTag: e6a96a22-0796-5968-9074-1deab389891e
+
+	measure 'Total Amount' = VAR __n = MIN('Input Value'[Value]) VAR __p = [Px Last] RETURN IF(NOT ISBLANK(__p), FORMAT(__n * __p, "#,0.00") & " " & [Cur Sym])
+		lineageTag: 8715f49f-e960-537a-9f7b-0c421fe959fd
+
+	measure Label = "Montant total en " & [Cur Code]
+		lineageTag: 2a01a483-d44b-5478-b57f-56a932cd46f7
+
+	column Value
+		dataType: double
+		formatString: 0
+		lineageTag: ef63407e-77cd-5a7f-b97c-a2945d3830e5
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Input Value' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 1000, 1), "Value", [Value] * 1.0)
+

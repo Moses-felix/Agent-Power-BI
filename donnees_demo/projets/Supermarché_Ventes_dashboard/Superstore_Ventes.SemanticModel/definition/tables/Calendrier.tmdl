@@ -1,0 +1,107 @@
+table Calendrier
+	lineageTag: 5f3afcb0-b92d-4813-a71e-eb4a8c1674ad
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 996395d9-8229-4808-9b95-b47c7efc2bfb
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f50a8c2-85c8-4bc5-8c73-fe5c3e0b7db7
+		summarizeBy: none
+		sourceColumn: [Année]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° mois'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 671e3faf-5d19-4456-8918-1ac3d9840a77
+		summarizeBy: none
+		sourceColumn: [N° mois]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mois
+		dataType: string
+		lineageTag: 9f9d3143-ae0c-43d8-a458-3ba63cc566cd
+		summarizeBy: none
+		sourceColumn: [Mois]
+		sortByColumn: 'N° mois'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mois complet'
+		dataType: string
+		lineageTag: 4a55a5b2-69ee-41aa-8f91-e08564d9fbe4
+		summarizeBy: none
+		sourceColumn: [Mois complet]
+		sortByColumn: 'N° mois'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° trimestre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 620a8d9d-826b-440e-8c5e-f70286d65943
+		summarizeBy: none
+		sourceColumn: [N° trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: b85567a4-d31c-4a86-9e76-d0124e0712b9
+		summarizeBy: none
+		sourceColumn: [Trimestre]
+		sortByColumn: 'N° trimestre'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° semaine'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a37522f-afa9-4551-9570-9db488ec922d
+		summarizeBy: none
+		sourceColumn: [N° semaine]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semaine
+		dataType: string
+		lineageTag: 0bd8fd05-ed4a-48d2-8684-cac820044f95
+		summarizeBy: none
+		sourceColumn: [Semaine]
+		sortByColumn: 'N° semaine'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendrier = calculated
+		mode: import
+		source =
+				VAR _debut = DATE(YEAR(MIN(Transactions[Date commande])), 1, 1)
+				VAR _fin = DATE(YEAR(MAX(Transactions[Date commande])), 12, 31)
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR(_debut, _fin),
+				        "Année", YEAR([Date]),
+				        "N° mois", MONTH([Date]),
+				        "Mois", FORMAT([Date], "mmm", "fr-FR"),
+				        "Mois complet", FORMAT([Date], "mmmm", "fr-FR"),
+				        "N° trimestre", QUARTER([Date]),
+				        "Trimestre", "T" & QUARTER([Date]),
+				        "N° semaine", WEEKNUM([Date], 2),
+				        "Semaine", "Sem " & FORMAT(WEEKNUM([Date], 2), "00")
+				    )
+

@@ -1,0 +1,61 @@
+table Forex
+	lineageTag: c380221a-5de4-56fd-8dbf-3e3726233478
+
+	measure Convert = "Taux de change : 1,00 $ = " & FORMAT([Rate], "#,0.00##") & " " & [Cur Sym]
+		lineageTag: c8297185-1609-56ea-8fda-d35602449132
+
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 2a1adddb-23c5-5514-b5bd-56c31587aa10
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 0a0e0622-ebff-597a-9a6a-af923c36ff78
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbole
+		dataType: string
+		lineageTag: 5e53a88a-3062-5e64-9589-aa8cfe08b925
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rate
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 1aa9bcc9-5e4f-5dc3-9129-3387c3ba78e4
+		summarizeBy: none
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flag URL'
+		dataType: string
+		lineageTag: 51119055-7c0f-53a6-bf96-42f17b1d009c
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Flag URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forex = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Devises"),
+				    Types = Table.TransformColumnTypes(Source, {{"Currency Code", type text}, {"Currency", type text}, {"Symbole", type text}, {"Rate", type number}, {"Flag URL", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,111 @@
+table Theme
+	lineageTag: c82c9708-78c8-550c-a80a-16cb663e0770
+
+	measure 'Main Color' = [Main]
+		lineageTag: 797d1134-ddd1-517b-9e26-5bb52c06cef8
+
+	measure Transparent = "#FFFFFF00"
+		lineageTag: 7dbef387-1bd9-59f3-834d-c4ac81ccfce6
+
+	measure Blank = " "
+		lineageTag: 2dad19dd-c437-5414-a06f-0cfd3d61c851
+
+	measure 'Switch Theme' = MIN(Theme[Index])
+		formatString: 0
+		lineageTag: 0138863d-e966-5c82-bc2b-e3b76ea0bcab
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 200f16b0-6de3-5eef-afbc-d671fec0112d
+		summarizeBy: none
+		sourceColumn: [Index]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Theme
+		dataType: string
+		lineageTag: 7d133e72-91ea-5328-baf7-8501c6816232
+		summarizeBy: none
+		sourceColumn: [Theme]
+		sortByColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bullet
+		dataType: string
+		lineageTag: 93f309be-25c2-5716-9fac-b0af45791f3d
+		summarizeBy: none
+		sourceColumn: [Bullet]
+		sortByColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Color (Main)'
+		dataType: string
+		lineageTag: 04bae202-7d68-5547-af7a-6034c555e531
+		summarizeBy: none
+		sourceColumn: [Color (Main)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Color (Light)'
+		dataType: string
+		lineageTag: 1a6c30df-6196-5d24-bc13-6c2ac254e7f6
+		summarizeBy: none
+		sourceColumn: [Color (Light)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Color (Dark)'
+		dataType: string
+		lineageTag: ada5929a-1a83-5936-a59f-f4e89e722340
+		summarizeBy: none
+		sourceColumn: [Color (Dark)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Color (Reverse)'
+		dataType: string
+		lineageTag: 5bb70879-4d07-5965-bc82-37e6b47bcc06
+		summarizeBy: none
+		sourceColumn: [Color (Reverse)]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Background 1'
+		dataType: string
+		lineageTag: 1e36525a-d49e-5609-bd4c-033c97a424a9
+		summarizeBy: none
+		sourceColumn: [Background 1]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Background 2'
+		dataType: string
+		lineageTag: 6a33f36d-ff6c-5864-853f-799326af007a
+		summarizeBy: none
+		sourceColumn: [Background 2]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Text 2'
+		dataType: string
+		lineageTag: 95dbbdf9-dd25-5c17-b0e2-5e1528ad11cd
+		summarizeBy: none
+		sourceColumn: [Text 2]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Theme = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Index", INTEGER, "Theme", STRING, "Bullet", STRING, "Color (Main)", STRING, "Color (Light)", STRING, "Color (Dark)", STRING, "Color (Reverse)", STRING, "Background 1", STRING, "Background 2", STRING, "Text 2", STRING,
+				    {
+				        {1, "Sarcelle", "🔵", "#1FC8E3", "#7FE6F5", "#0B4F6C", "#F0A33C", "#0E3A4F", "#145A73", "#9FD6E3"},
+				        {2, "Bleu", "🟦", "#4C7DFF", "#8FB0FF", "#1A1797", "#C24BE0", "#16136B", "#2A26A8", "#A7A6E6"},
+				        {3, "Violet", "🟣", "#C46BFF", "#E0A8FF", "#5A1A8C", "#38D1F0", "#3A1260", "#5C1F94", "#D3A9F0"}
+				    }
+				)
+

@@ -1,0 +1,66 @@
+table Clients
+	lineageTag: c68958bd-083d-4ce8-9875-3e9d0d03dfd2
+
+	column 'ID client'
+		dataType: string
+		lineageTag: b41783ca-94d1-4c27-9f6f-99efd9981e78
+		summarizeBy: none
+		sourceColumn: ID client
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nom client'
+		dataType: string
+		lineageTag: 55deaafe-fa58-49e6-af72-6436b8131294
+		summarizeBy: none
+		sourceColumn: Nom client
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Segment (EN)'
+		dataType: string
+		isHidden
+		lineageTag: b1d72388-6586-4b5e-9fe0-314d7276e7a9
+		summarizeBy: none
+		sourceColumn: Segment (EN)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 4b024b1f-d185-4a40-82af-e03a308110d5
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment (EN)'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Client
+		dataType: string
+		lineageTag: 672da029-34b6-4ab1-a4fb-83ceb895c8aa
+		summarizeBy: none
+		sourceColumn: Client
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Feuille = let _f = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and List.Contains({"Customer_", "Customer", "Customers"}, [Item])) in if Table.IsEmpty(_f) then error Error.Record("Feuille introuvable", "Le fichier Excel (paramètre FichierExcel) ne contient pas la feuille Customer_") else _f{0}[Data],
+				    EnTetes0 = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true]),
+				    EnTetes = Table.RenameColumns(EnTetes0, {{"Segment", "Customer Segment"}}, MissingField.Ignore),
+				    Colonnes = Table.SelectColumns(EnTetes, {"Customer ID", "Customer Name", "Customer Segment"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"Customer ID", type text}, {"Customer Name", type text}, {"Customer Segment", type text}}),
+				    Traduction = [Consumer = "Grand public", Corporate = "Entreprise", #"Home Office" = "Bureau à domicile"],
+				    AvecSegment = Table.AddColumn(Types, "Segment", each Record.FieldOrDefault(Traduction, [Customer Segment], [Customer Segment]), type text),
+				    Renomme = Table.RenameColumns(AvecSegment, {{"Customer ID", "ID client"}, {"Customer Name", "Nom client"}, {"Customer Segment", "Segment (EN)"}}),
+				    AvecLibelle = Table.AddColumn(Renomme, "Client", each [ID client] & " (" & [Nom client] & ")", type text),
+				    Unique = Table.Distinct(AvecLibelle, {"ID client"})
+				in
+				    Unique
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

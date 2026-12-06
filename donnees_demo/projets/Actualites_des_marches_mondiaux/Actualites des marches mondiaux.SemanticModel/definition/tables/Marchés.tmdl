@@ -1,0 +1,93 @@
+table Marchés
+	lineageTag: e782cd7c-26ee-55b4-b358-4366c2392b5a
+
+	/// Variation avec flèche (↗ / ↘), ex. « ↗ 8,81 % »
+	measure 'Texte variation' =
+			VAR _v = SUM ( 'Marchés'[Variation %] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _v ), BLANK (),
+			        _v > 0, "↗ " & FORMAT ( _v, "0.00 %" ),
+			        _v < 0, "↘ " & FORMAT ( ABS ( _v ), "0.00 %" ),
+			        "—"
+			    )
+		lineageTag: d7020343-43f4-533c-8e09-619e1d953813
+
+	/// Couleur de mise en forme conditionnelle (vert / rouge / gris)
+	measure 'Couleur variation' =
+			VAR _v = SUM ( 'Marchés'[Variation %] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _v ), BLANK (),
+			        _v > 0, "#1AAB40",
+			        _v < 0, "#E81123",
+			        "#7F7F7F"
+			    )
+		lineageTag: 4c05b0b4-22c7-5494-ab34-d9f84c00b564
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: accdd6fa-a4b9-56a7-9456-9b470e15b8a5
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbole
+		dataType: string
+		lineageTag: 0ef2c29e-c998-56d7-9a8c-6171d6ef507a
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nom
+		dataType: string
+		lineageTag: 3baab729-d79e-5c39-9120-79dcda65439e
+		summarizeBy: none
+		sourceColumn: Nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cours
+		dataType: double
+		formatString: #,0.00 $
+		lineageTag: 1d78edd6-25be-50f7-a170-661cecaf4116
+		summarizeBy: sum
+		sourceColumn: Cours
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Variation %'
+		dataType: double
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: a778dac1-84ea-5188-95c6-90a46550b288
+		summarizeBy: sum
+		sourceColumn: Variation %
+
+		annotation SummarizationSetBy = Automatic
+
+	column Catégorie
+		dataType: string
+		lineageTag: c60f21ce-3546-5400-b618-80aea6637163
+		summarizeBy: none
+		sourceColumn: Catégorie
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Marchés = m
+		mode: import
+		source =
+				let
+				    Source = Q_Fueille("Marchés"),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Index", Int64.Type}, {"Symbole", type text}, {"Nom", type text}, {"Cours", type number}, {"Variation %", type number}, {"Catégorie", type text}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

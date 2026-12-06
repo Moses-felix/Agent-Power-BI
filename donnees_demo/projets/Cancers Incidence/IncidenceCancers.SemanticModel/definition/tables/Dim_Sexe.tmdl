@@ -1,0 +1,34 @@
+/// Sexe (1 = Homme, 2 = Femme).
+table Dim_Sexe
+	lineageTag: 0eed794d-fbb0-509e-a884-fdf59698c52a
+
+	column Code_Sexe
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6afbf873-9d98-5db9-bd90-148dcde29c95
+		summarizeBy: none
+		sourceColumn: Code_Sexe
+
+		annotation SummarizationSetBy = User
+
+	column Sexe
+		dataType: string
+		lineageTag: e16d0427-e604-54bc-8c12-d600299811ae
+		summarizeBy: none
+		sourceColumn: Sexe
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Sexe = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Code_Sexe = Int64.Type, Sexe = text],
+				        {{1, "Homme"}, {2, "Femme"}}
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,41 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DossierSource", "FichierExcel", "Q_Classeur", "Q_Feuille", "Stock Info", "OLHC", "Market Cap", "Revenue", "Dividend", "Ratings", "SEC Filings", "News", "Forex"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Stock Info'
+ref table OLHC
+ref table 'Market Cap'
+ref table Revenue
+ref table Dividend
+ref table Ratings
+ref table 'SEC Filings'
+ref table News
+ref table Forex
+ref table Calendar
+ref table Theme
+ref table Date
+ref table Ajustement
+ref table Indicators
+ref table 'Input Value'
+ref table Language
+ref table Rows
+ref table ASC/DESC
+ref table Sort
+ref table SVG
+ref table 'Stock Info (Calculations)'
+ref table 'OLHC (Calculations)'
+ref table Calc_Others
+ref table Calculations
+
+ref cultureInfo fr-FR
+

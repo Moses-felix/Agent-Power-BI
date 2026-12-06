@@ -1,0 +1,27 @@
+table 'Date Actualisation'
+	lineageTag: 67e5d7c2-86d4-44a9-b300-ed65a772eca7
+	dataCategory: Time
+
+	column 'Date et heure'
+		dataType: dateTime
+		isKey
+		formatString: General Date
+		lineageTag: 3def26ed-0793-4a6e-9ff3-f26b620d0e89
+		summarizeBy: none
+		sourceColumn: Date et heure
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Date Actualisation' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Date et heure" = datetime], {{DateTime.LocalNow()}}),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Date et heure", type datetime}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

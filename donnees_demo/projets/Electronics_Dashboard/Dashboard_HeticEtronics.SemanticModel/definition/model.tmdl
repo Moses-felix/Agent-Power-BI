@@ -1,0 +1,29 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["accounts","data_dictionary","products","sales_pipeline","sales_teams","Calendar","DossierSource","Date Actualisation"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table accounts
+ref table data_dictionary
+ref table products
+ref table sales_pipeline
+ref table DateTableTemplate_72a12099-b032-445d-a9de-62808dd77032
+ref table LocalDateTable_3fb10583-18dd-45e1-a705-bef6df0413e1
+ref table LocalDateTable_00045eb5-7cea-4422-81b2-cd3dbe980735
+ref table sales_teams
+ref table mesure
+ref table Calendar
+ref table LocalDateTable_09a57108-fb65-46f2-b148-f9f2365db02d
+ref table 'Date Actualisation'
+
+ref cultureInfo fr-FR
+

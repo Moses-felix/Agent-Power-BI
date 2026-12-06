@@ -1,0 +1,296 @@
+{
+ "nasdaq": {
+  "date": "2026-12-06T08:00:51.511951685+01:00",
+  "tables": {
+   "stocks": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Stocks",
+    "colonnes_retirees": []
+   },
+   "cours": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Cours",
+    "colonnes_retirees": []
+   },
+   "capitalisation": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Capitalisation",
+    "colonnes_retirees": []
+   },
+   "chiffre_affaires": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Chiffre d'affaires",
+    "colonnes_retirees": []
+   },
+   "dividendes": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Dividendes",
+    "colonnes_retirees": []
+   },
+   "notes_analystes": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Notes analystes",
+    "colonnes_retirees": []
+   },
+   "depots_sec": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Dépôts SEC",
+    "colonnes_retirees": []
+   },
+   "infos": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Infos",
+    "colonnes_retirees": []
+   },
+   "devises": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Devises",
+    "colonnes_retirees": [
+     "Flag URL"
+    ]
+   },
+   "actualites": {
+    "fichier": "AI Stock List.xlsx",
+    "feuille": "Actualités",
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "superstore": {
+  "date": "2026-12-06T08:01:49.612370968+01:00",
+  "tables": {
+   "transactions": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Transaction Data",
+    "colonnes_retirees": []
+   },
+   "produits": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Product",
+    "colonnes_retirees": []
+   },
+   "clients": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Customer",
+    "colonnes_retirees": []
+   },
+   "localisation": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Location",
+    "colonnes_retirees": []
+   },
+   "mode_expedition": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Ship Mode",
+    "colonnes_retirees": []
+   },
+   "images": {
+    "fichier": "Superstore_Dataset_Clean.xlsx",
+    "feuille": "Image_",
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "crypto": {
+  "date": "2026-12-06T08:14:12.294965267+01:00",
+  "tables": {
+   "pair_data": {
+    "fichier": "Pair Data.xlsx",
+    "feuille": "Sheet1",
+    "colonnes_retirees": []
+   },
+   "coin_data": {
+    "fichier": "Coin Data.xlsx",
+    "feuille": "Sheet1",
+    "colonnes_retirees": []
+   },
+   "category_data": {
+    "fichier": "Category Data.xlsx",
+    "feuille": "Sheet1",
+    "colonnes_retirees": []
+   },
+   "category_image": {
+    "fichier": "Category Data.xlsx",
+    "feuille": "Category Image",
+    "colonnes_retirees": []
+   },
+   "top_n_coins": {
+    "fichier": "Top N Coins.xlsx",
+    "feuille": "Sheet1",
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "bourse": {
+  "date": "2026-12-06T08:01:55.478691101+01:00",
+  "tables": {
+   "actions": {
+    "fichier": "Actions.csv",
+    "feuille": null,
+    "colonnes_retirees": [
+     "Logo"
+    ]
+   },
+   "bourses": {
+    "fichier": "Bourses.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "calendrier": {
+    "fichier": "Calendrier.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "capitalisation_historique": {
+    "fichier": "Capitalisation historique.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "cours": {
+    "fichier": "Cours.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "devises": {
+    "fichier": "Devises.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "dividendes": {
+    "fichier": "Dividendes.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "industries": {
+    "fichier": "Industries.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "operations_sur_titres": {
+    "fichier": "Opérations sur titres.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "revenus": {
+    "fichier": "Revenus.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "secteurs": {
+    "fichier": "Secteurs.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "listes": {
+  "date": "2026-12-06T08:01:18.955968618+01:00",
+  "tables": {
+   "valeurs_des_listes": {
+    "fichier": "Listes_suivi_boursier.xlsx",
+    "feuille": "Valeurs des listes",
+    "colonnes_retirees": []
+   },
+   "toutes_les_listes": {
+    "fichier": "Listes_suivi_boursier.xlsx",
+    "feuille": "Toutes les listes",
+    "colonnes_retirees": []
+   },
+   "infos": {
+    "fichier": "Listes_suivi_boursier.xlsx",
+    "feuille": "Infos",
+    "colonnes_retirees": []
+   },
+   "historique": {
+    "fichier": "Listes_suivi_boursier.xlsx",
+    "feuille": "Historique",
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "marches": {
+  "date": "2026-12-06T08:00:52.250212193+01:00",
+  "tables": {
+   "marches": {
+    "fichier": "Actualites_marches_mondiaux.xlsx",
+    "feuille": "Marchés",
+    "colonnes_retirees": []
+   },
+   "aapl": {
+    "fichier": "Actualites_marches_mondiaux.xlsx",
+    "feuille": "AAPL",
+    "colonnes_retirees": []
+   },
+   "actualites": {
+    "fichier": "Actualites_marches_mondiaux.xlsx",
+    "feuille": "Actualités",
+    "colonnes_retirees": []
+   },
+   "infos": {
+    "fichier": "Actualites_marches_mondiaux.xlsx",
+    "feuille": "Infos",
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "cancers": {
+  "date": "2026-10-25T14:35:15.998870611+01:00",
+  "tables": {
+   "tsolides_tous_ages": {
+    "fichier": "tsolides-i-tousages.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "hemato_tous_ages": {
+    "fichier": "hemato-i-tousages.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "tsolides_par_age": {
+    "fichier": "tsolides-i-ca5.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "hemato_par_age": {
+    "fichier": "hemato-i-ca5.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "table_sites": {
+    "fichier": "table-sites.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   }
+  }
+ },
+ "electronics": {
+  "date": "2026-12-06T08:00:29.636031389+01:00",
+  "tables": {
+   "sales_pipeline": {
+    "fichier": "sales_pipeline.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "accounts": {
+    "fichier": "accounts.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "products": {
+    "fichier": "products.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "sales_teams": {
+    "fichier": "sales_teams.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   },
+   "data_dictionary": {
+    "fichier": "data_dictionary.csv",
+    "feuille": null,
+    "colonnes_retirees": []
+   }
+  }
+ }
+}

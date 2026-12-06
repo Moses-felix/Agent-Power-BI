@@ -1,0 +1,34 @@
+table 'Mode affichage'
+	lineageTag: dda78be2-434c-47d9-8540-c1b7d51e1a4c
+
+	column Mode
+		dataType: string
+		lineageTag: 259dc3e1-38c6-4a95-8d92-d303c9654451
+		summarizeBy: none
+		sourceColumn: [Mode]
+		sortByColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 13cbcfe0-f80f-4a70-8d0a-1ce1ca5c5ef1
+		summarizeBy: none
+		sourceColumn: [Ordre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Mode affichage' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Mode", STRING,
+				    "Ordre", INTEGER,
+				    {
+				        {"Clair", 1},
+				        {"Sombre", 2}
+				    }
+				)
+

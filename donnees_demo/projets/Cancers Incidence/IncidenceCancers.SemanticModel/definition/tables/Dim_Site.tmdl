@@ -1,0 +1,113 @@
+/// Localisations cancéreuses.
+table Dim_Site
+	lineageTag: 71610bc2-e838-5c80-bd61-101f9c34005e
+
+	column SITE
+		dataType: string
+		isHidden
+		lineageTag: 090f6ddc-e5c3-5715-bc1c-11876e9b61b8
+		summarizeBy: none
+		sourceColumn: SITE
+
+		annotation SummarizationSetBy = User
+
+	column NUMERO_SITE
+		dataType: string
+		isHidden
+		lineageTag: 292cbd60-c507-5cc9-969e-b29db220bbab
+		summarizeBy: none
+		sourceColumn: NUMERO_SITE
+
+		annotation SummarizationSetBy = User
+
+	column Localisation
+		dataType: string
+		lineageTag: f045c5eb-e957-51c7-b760-517282cdc580
+		summarizeBy: none
+		sourceColumn: Localisation
+
+		annotation SummarizationSetBy = User
+
+	column 'Type de tumeur'
+		dataType: string
+		lineageTag: 9bab4ffc-e5d6-59e0-a3b1-a77dbeaea715
+		summarizeBy: none
+		sourceColumn: Type de tumeur
+
+		annotation SummarizationSetBy = User
+
+	column Niveau
+		dataType: string
+		lineageTag: 87ed111c-b7ed-55d3-a3e3-91681355dca5
+		summarizeBy: none
+		sourceColumn: Niveau
+
+		annotation SummarizationSetBy = User
+
+	column Ordre
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 27c35c5b-e697-5e59-a665-d938d875c847
+		summarizeBy: none
+		sourceColumn: Ordre
+
+		annotation SummarizationSetBy = User
+
+	column Est_Sein = CONTAINSSTRING ( Dim_Site[Localisation], "sein" ) && Dim_Site[Niveau] <> "Total"
+		isHidden
+		lineageTag: 36218de5-4ac0-53c9-ae5d-72e870f5fc58
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Site = m
+		mode: import
+		source =
+				let
+				    // Référentiel officiel des localisations
+				    Ref = Table.AddColumn(
+				        Table.SelectColumns(stg_Sites, {"SITE", "NUMERO_SITE", "LABEL_SITE"}),
+				        "TYPE_SRC", each null, type nullable text),
+				    // Codes réellement présents dans les données (les hémopathies peuvent manquer du référentiel)
+				    Solides = Table.AddColumn(
+				        Table.Distinct(Table.SelectColumns(stg_Solides_TousAges, {"SITE", "NUMERO_SITE", "LABEL_SITE"})),
+				        "TYPE_SRC", each "Tumeur solide", type text),
+				    Hemato = Table.AddColumn(
+				        Table.Distinct(Table.SelectColumns(stg_Hemato_TousAges, {"SITE", "NUMERO_SITE", "LABEL_SITE"})),
+				        "TYPE_SRC", each "Hémopathie maligne", type text),
+				    Tous = Table.SelectRows(Table.Combine({Ref, Solides, Hemato}), each [SITE] <> null and [SITE] <> ""),
+				    Groupe = Table.Group(Tous, {"SITE"}, {
+				        {"NUMERO_SITE", each List.First(List.RemoveNulls([NUMERO_SITE])), type nullable text},
+				        {"LABEL_SITE", each List.First(List.RemoveNulls(List.Select([LABEL_SITE], (x) => x <> ""))), type nullable text},
+				        {"TYPE_SRC", each List.First(List.RemoveNulls([TYPE_SRC])), type nullable text}
+				    }),
+				    Libelle = Table.AddColumn(Groupe, "Localisation",
+				        each if [LABEL_SITE] <> null then [LABEL_SITE] else Text.Proper([SITE]), type text),
+				    TypeBrut = Table.AddColumn(Libelle, "TypeBrut",
+				        each if [TYPE_SRC] = null then "Tumeur solide" else [TYPE_SRC], type text),
+				    EstTotal = Table.AddColumn(TypeBrut, "EstTotal",
+				        each Text.Contains(Text.Lower([Localisation] & " " & [SITE]), "tous"), type logical),
+				    // Numéros "NN.00" = localisations principales ; "NN.xx" = sous-localisation de NN si NN.00 existe
+				    LignesPrincipales = Table.SelectRows(EstTotal, each [NUMERO_SITE] <> null and Text.EndsWith([NUMERO_SITE], ".00")),
+				    Principales = List.Transform(
+				        Table.ToRecords(Table.SelectColumns(LignesPrincipales, {"TypeBrut", "NUMERO_SITE"})),
+				        each [TypeBrut] & "|" & Text.BeforeDelimiter([NUMERO_SITE], ".")),
+				    Niveau = Table.AddColumn(EstTotal, "Niveau", each
+				        if [EstTotal] then "Total"
+				        else if [NUMERO_SITE] <> null
+				            and Text.Contains([NUMERO_SITE], ".")
+				            and not Text.EndsWith([NUMERO_SITE], ".00")
+				            and List.Contains(Principales, [TypeBrut] & "|" & Text.BeforeDelimiter([NUMERO_SITE], "."))
+				        then "Sous-localisation"
+				        else "Localisation", type text),
+				    TypeTumeur = Table.AddColumn(Niveau, "Type de tumeur",
+				        each if [Niveau] = "Total" then "Tous cancers" else [TypeBrut], type text),
+				    Ordre = Table.AddColumn(TypeTumeur, "Ordre",
+				        each (if [TypeBrut] = "Hémopathie maligne" then 100 else 0)
+				            + (try Number.From([NUMERO_SITE], "en-US") otherwise 99), type number),
+				    Final = Table.SelectColumns(Ordre, {"SITE", "NUMERO_SITE", "Localisation", "Type de tumeur", "Niveau", "Ordre"})
+				in
+				    Final
+
+	annotation PBI_ResultType = Table

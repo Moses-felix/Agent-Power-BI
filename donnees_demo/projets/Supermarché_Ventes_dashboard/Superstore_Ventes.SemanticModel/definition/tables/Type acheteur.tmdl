@@ -1,0 +1,35 @@
+table 'Type acheteur'
+	lineageTag: d356d50a-0758-4971-b521-fdcc828f75a1
+
+	column 'Type acheteur'
+		dataType: string
+		lineageTag: 308dd5c3-c638-48b6-9e60-f11fd6fcdfbf
+		summarizeBy: none
+		sourceColumn: [Type acheteur]
+		sortByColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 364b0d33-dafc-4fd4-bf5f-3857b3fd7e27
+		summarizeBy: none
+		sourceColumn: [Ordre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Type acheteur' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Type acheteur", STRING,
+				    "Ordre", INTEGER,
+				    {
+				        {"Perdu", 1},
+				        {"Nouveau", 2},
+				        {"Fidèle", 3}
+				    }
+				)
+

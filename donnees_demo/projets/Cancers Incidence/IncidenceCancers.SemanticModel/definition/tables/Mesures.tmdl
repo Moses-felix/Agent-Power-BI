@@ -1,0 +1,325 @@
+/// Toutes les mesures DAX du rapport.
+table Mesures
+	lineageTag: 32fb39e7-d05d-5cfa-9d6a-a8dbe7a81680
+
+	/// Nouveaux cas estimés. Sans localisation choisie : ligne « Tous cancers » si elle existe, sinon somme des localisations (sans double compte des sous-localisations).
+	measure 'Nombre de cas' =
+			VAR _total = CALCULATE ( SUM ( Fact_Incidence[CAS_PRED] ), KEEPFILTERS ( Dim_Site[Niveau] = "Total" ) )
+			VAR _localisations = CALCULATE ( SUM ( Fact_Incidence[CAS_PRED] ), KEEPFILTERS ( Dim_Site[Niveau] = "Localisation" ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        HASONEVALUE ( Dim_Site[SITE] ), SUM ( Fact_Incidence[CAS_PRED] ),
+			        NOT ISBLANK ( _total ), _total,
+			        _localisations
+			    )
+		formatString: #,##0
+		displayFolder: 1 - Base
+		lineageTag: 0f97f7fb-eaf2-5a10-afc9-357eaa31a60a
+
+	/// Calcul interne du TSM.
+	measure '_TSM site' =
+			IF (
+			    HASONEVALUE ( Dim_Sexe[Code_Sexe] ),
+			    SUM ( Fact_Incidence[TSM_I_PRED] ),
+			    -- Deux sexes : on recalcule le taux standardisé à partir des classes d'âge
+			    SUMX (
+			        VALUES ( Dim_Age[AGECLASSE] ),
+			        VAR _pa = CALCULATE ( SUM ( Fact_Incidence_Age[PA] ) )
+			        VAR _cas = CALCULATE ( SUMX ( Fact_Incidence_Age, Fact_Incidence_Age[TAUX_I_PRED] * Fact_Incidence_Age[PA] ) )
+			        VAR _poids = CALCULATE ( MAX ( Fact_Incidence_Age[POIDS_MONDE] ) )
+			        RETURN DIVIDE ( _cas, _pa ) * _poids
+			    )
+			)
+		formatString: 0.0
+		isHidden
+		displayFolder: 1 - Base
+		lineageTag: d78a20ee-9453-5d79-abd5-f55e758d37f0
+
+	/// Calcul interne du TSE.
+	measure '_TSE site' =
+			IF (
+			    HASONEVALUE ( Dim_Sexe[Code_Sexe] ),
+			    SUM ( Fact_Incidence[TSE_I_PRED] ),
+			    SUMX (
+			        VALUES ( Dim_Age[AGECLASSE] ),
+			        VAR _pa = CALCULATE ( SUM ( Fact_Incidence_Age[PA] ) )
+			        VAR _cas = CALCULATE ( SUMX ( Fact_Incidence_Age, Fact_Incidence_Age[TAUX_I_PRED] * Fact_Incidence_Age[PA] ) )
+			        VAR _poids = CALCULATE ( MAX ( Fact_Incidence_Age[POIDS_EUROPE] ) )
+			        RETURN DIVIDE ( _cas, _pa ) * _poids
+			    )
+			)
+		formatString: 0.0
+		isHidden
+		displayFolder: 1 - Base
+		lineageTag: 9559e964-c11e-5ab3-91f7-985bc4b2387e
+
+	/// Taux d'incidence standardisé monde, pour 100 000 personnes-années. Un taux ne s'additionne pas : il s'affiche pour une localisation (ou « Tous cancers ») et une année.
+	measure TSM =
+			IF (
+			    HASONEVALUE ( Dim_Annee[Année] ),
+			    IF (
+			        HASONEVALUE ( Dim_Site[SITE] ),
+			        [_TSM site],
+			        CALCULATE ( [_TSM site], KEEPFILTERS ( Dim_Site[Niveau] = "Total" ) )
+			    )
+			)
+		formatString: 0.0
+		displayFolder: 1 - Base
+		lineageTag: 47854983-908a-5ae4-a08e-c0c67ba8c48c
+
+	/// Taux d'incidence standardisé Europe, pour 100 000 personnes-années.
+	measure TSE =
+			IF (
+			    HASONEVALUE ( Dim_Annee[Année] ),
+			    IF (
+			        HASONEVALUE ( Dim_Site[SITE] ),
+			        [_TSE site],
+			        CALCULATE ( [_TSE site], KEEPFILTERS ( Dim_Site[Niveau] = "Total" ) )
+			    )
+			)
+		formatString: 0.0
+		displayFolder: 1 - Base
+		lineageTag: e775e3f8-745c-52f3-a549-001b06628611
+
+	/// Nombre de cas issu du fichier par classe d'âge.
+	measure 'Nombre de cas (âge)' =
+			VAR _total = CALCULATE ( SUM ( Fact_Incidence_Age[CAS_PRED] ), KEEPFILTERS ( Dim_Site[Niveau] = "Total" ) )
+			VAR _localisations = CALCULATE ( SUM ( Fact_Incidence_Age[CAS_PRED] ), KEEPFILTERS ( Dim_Site[Niveau] = "Localisation" ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        HASONEVALUE ( Dim_Site[SITE] ), SUM ( Fact_Incidence_Age[CAS_PRED] ),
+			        NOT ISBLANK ( _total ), _total,
+			        _localisations
+			    )
+		formatString: #,##0
+		displayFolder: 1 - Base
+		lineageTag: a67e25ac-a1c7-5d33-b47c-91bd47b21936
+
+	/// Dernière année du filtre (2023 par défaut).
+	measure 'Année sélectionnée' =
+			MAX ( Dim_Annee[Année] )
+		formatString: 0
+		displayFolder: 2 - KPI
+		lineageTag: c07e1023-af20-5f97-b294-85b1e31ef385
+
+	/// Nouveaux cas de l'année sélectionnée.
+	measure 'Nouveaux cas' =
+			VAR _annee = [Année sélectionnée]
+			RETURN CALCULATE ( [Nombre de cas], Dim_Annee[Année] = _annee )
+		formatString: #,##0
+		displayFolder: 2 - KPI
+		lineageTag: 62e18961-aecf-559a-b7ca-723d114f733c
+
+	/// Nouveaux cas par jour.
+	measure 'Cas par jour' =
+			DIVIDE ( [Nouveaux cas], 365 )
+		formatString: #,##0
+		displayFolder: 2 - KPI
+		lineageTag: 90e7f84d-3ba6-5132-8519-dcb38fd844c7
+
+	/// TSM de l'année sélectionnée.
+	measure 'TSM année' =
+			VAR _annee = [Année sélectionnée]
+			RETURN CALCULATE ( [TSM], Dim_Annee[Année] = _annee )
+		formatString: 0.0
+		displayFolder: 2 - KPI
+		lineageTag: c71876eb-8e46-50f7-9ffd-77d54027602a
+
+	/// Part des nouveaux cas survenant chez les femmes.
+	measure 'Part des femmes' =
+			DIVIDE (
+			    CALCULATE ( [Nouveaux cas], Dim_Sexe[Code_Sexe] = 2 ),
+			    CALCULATE ( [Nouveaux cas], REMOVEFILTERS ( Dim_Sexe ) )
+			)
+		formatString: 0.0 %
+		displayFolder: 2 - KPI
+		lineageTag: 1ad7b7d9-4178-5c94-865e-dedf03ce71bd
+
+	/// Rapport des TSM hommes / femmes.
+	measure 'Sexe-ratio H/F (TSM)' =
+			DIVIDE (
+			    CALCULATE ( [TSM année], Dim_Sexe[Code_Sexe] = 1 ),
+			    CALCULATE ( [TSM année], Dim_Sexe[Code_Sexe] = 2 )
+			)
+		formatString: 0.00
+		displayFolder: 2 - KPI
+		lineageTag: abb3bed2-0ef6-5b97-bd15-60218cd103e3
+
+	/// Poids de la localisation dans l'ensemble des cancers.
+	measure 'Part parmi tous les cancers' =
+			DIVIDE ( [Nouveaux cas], CALCULATE ( [Nouveaux cas], REMOVEFILTERS ( Dim_Site ) ) )
+		formatString: 0.0 %
+		displayFolder: 2 - KPI
+		lineageTag: 4da6262a-a1a6-5941-85b3-88511359caa8
+
+	/// Rang de la localisation (en nombre de cas) parmi les principales localisations.
+	measure 'Rang parmi les cancers' =
+			IF (
+			    HASONEVALUE ( Dim_Site[SITE] ),
+			    VAR _site = SELECTEDVALUE ( Dim_Site[SITE] )
+			    VAR _table =
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Dim_Site[SITE] ), REMOVEFILTERS ( Dim_Site ), Dim_Site[Niveau] = "Localisation" ),
+			            "@cas",
+			                VAR _s = Dim_Site[SITE]
+			                RETURN CALCULATE ( [Nouveaux cas], REMOVEFILTERS ( Dim_Site ), Dim_Site[SITE] = _s )
+			        )
+			    VAR _valeur = MAXX ( FILTER ( _table, Dim_Site[SITE] = _site ), [@cas] )
+			    VAR _rang = COUNTROWS ( FILTER ( _table, [@cas] > _valeur ) ) + 1
+			    RETURN IF ( NOT ISBLANK ( _valeur ), IF ( _rang = 1, "1er", _rang & "e" ) )
+			)
+		displayFolder: 2 - KPI
+		lineageTag: f1844678-0165-54bb-a6d8-b8a3e3b97779
+
+	/// Intervalle de confiance à 95 % (une localisation et un sexe).
+	measure 'IC 95 % des cas' =
+			IF (
+			    HASONEVALUE ( Dim_Site[SITE] ) && HASONEVALUE ( Dim_Sexe[Code_Sexe] ),
+			    VAR _annee = [Année sélectionnée]
+			    VAR _bas = CALCULATE ( SUM ( Fact_Incidence[CAS_PRED_INF] ), Dim_Annee[Année] = _annee )
+			    VAR _haut = CALCULATE ( SUM ( Fact_Incidence[CAS_PRED_SUP] ), Dim_Annee[Année] = _annee )
+			    RETURN "IC 95 % : " & FORMAT ( _bas, "#,##0" ) & " – " & FORMAT ( _haut, "#,##0" )
+			)
+		displayFolder: 2 - KPI
+		lineageTag: f221d450-ca51-5dbd-b061-0c742165e155
+
+	/// Première année disponible (1990 en général).
+	measure 'Année de référence' =
+			CALCULATE ( MIN ( Fact_Incidence[ANNEE] ), REMOVEFILTERS ( Dim_Annee ) )
+		formatString: 0
+		displayFolder: 3 - Tendances
+		lineageTag: 92d71df3-0ce2-57b8-9e17-0616bc7e0cc4
+
+	/// TSM de la première année disponible.
+	measure 'TSM référence' =
+			VAR _ref = [Année de référence]
+			RETURN CALCULATE ( [TSM], Dim_Annee[Année] = _ref )
+		formatString: 0.0
+		displayFolder: 3 - Tendances
+		lineageTag: bcb67edf-ba71-5056-8a2c-1d7c82eb0875
+
+	/// TSM de l'année / TSM de l'année de référence (ex. 1,7 = +70 %).
+	measure 'Ratio TSM / référence' =
+			DIVIDE ( [TSM année], [TSM référence] )
+		formatString: 0.00
+		displayFolder: 3 - Tendances
+		lineageTag: b8c23884-84db-5131-a8b7-df5f09239074
+
+	/// Évolution du TSM depuis l'année de référence.
+	measure 'Évolution du TSM' =
+			DIVIDE ( [TSM année] - [TSM référence], [TSM référence] )
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 3 - Tendances
+		lineageTag: cc14bbda-6740-5353-ae46-f9ebe0d03ca9
+
+	/// Variation annuelle moyenne du TSM (indicateur des publications Santé publique France).
+	measure 'VAM du TSM' =
+			VAR _n = [Année sélectionnée] - [Année de référence]
+			VAR _ratio = [Ratio TSM / référence]
+			RETURN IF ( _n > 0 && _ratio > 0, POWER ( _ratio, 1 / _n ) - 1 )
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 3 - Tendances
+		lineageTag: 0d082651-1f63-51c9-9b07-812328a8512f
+
+	/// Nombre de cas de la première année disponible.
+	measure 'Cas année de référence' =
+			VAR _ref = [Année de référence]
+			RETURN CALCULATE ( [Nombre de cas], Dim_Annee[Année] = _ref )
+		formatString: #,##0
+		displayFolder: 3 - Tendances
+		lineageTag: 387b94d2-c6a5-50fc-a6d3-f4a7755f3e62
+
+	/// Évolution du nombre de cas depuis l'année de référence (inclut l'effet du vieillissement).
+	measure 'Évolution des cas' =
+			DIVIDE ( [Nouveaux cas] - [Cas année de référence], [Cas année de référence] )
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 3 - Tendances
+		lineageTag: 170e8dde-af04-57e1-a48a-9397a76667e1
+
+	/// Évolution du nombre de cas par rapport à l'année précédente.
+	measure 'Évolution N-1' =
+			VAR _annee = [Année sélectionnée]
+			VAR _precedent = CALCULATE ( [Nombre de cas], Dim_Annee[Année] = _annee - 1 )
+			RETURN DIVIDE ( [Nouveaux cas] - _precedent, _precedent )
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 3 - Tendances
+		lineageTag: 04b8c060-2e8a-5809-9b42-617d7522504c
+
+	/// Nouveaux cas de l'année sélectionnée, par classe d'âge.
+	measure 'Cas par âge' =
+			VAR _annee = [Année sélectionnée]
+			RETURN CALCULATE ( [Nombre de cas (âge)], Dim_Annee[Année] = _annee )
+		formatString: #,##0
+		displayFolder: 4 - Âge
+		lineageTag: fcd70997-ed5f-5a7e-a7cc-41301d004c5a
+
+	/// Part des cas diagnostiqués entre 50 et 74 ans.
+	measure 'Part des 50-74 ans' =
+			DIVIDE (
+			    CALCULATE ( [Cas par âge], Dim_Age[Tranche] = "50-74 ans" ),
+			    CALCULATE ( [Cas par âge], REMOVEFILTERS ( Dim_Age ) )
+			)
+		formatString: 0.0 %
+		displayFolder: 4 - Âge
+		lineageTag: ddb9d5b1-bc65-51e0-b49b-d0148ecb5bd9
+
+	/// Part des cas diagnostiqués à 75 ans ou plus.
+	measure 'Part des 75 ans et +' =
+			DIVIDE (
+			    CALCULATE ( [Cas par âge], Dim_Age[Tranche] = "75 ans et +" ),
+			    CALCULATE ( [Cas par âge], REMOVEFILTERS ( Dim_Age ) )
+			)
+		formatString: 0.0 %
+		displayFolder: 4 - Âge
+		lineageTag: d65bda1e-8b5d-574f-9e68-a77993c10814
+
+	/// Âge médian au diagnostic, interpolé dans la classe quinquennale.
+	measure 'Âge médian (approx.)' =
+			VAR _t = ADDCOLUMNS ( ALL ( Dim_Age[Age_Min] ), "@cas", [Cas par âge] )
+			VAR _total = SUMX ( _t, [@cas] )
+			VAR _t2 =
+			    ADDCOLUMNS (
+			        _t,
+			        "@cumul",
+			            VAR _m = Dim_Age[Age_Min]
+			            RETURN SUMX ( FILTER ( _t, Dim_Age[Age_Min] <= _m ), [@cas] )
+			    )
+			VAR _classe = MINX ( FILTER ( _t2, [@cumul] >= _total / 2 ), Dim_Age[Age_Min] )
+			VAR _avant = SUMX ( FILTER ( _t, Dim_Age[Age_Min] < _classe ), [@cas] )
+			VAR _dans = SUMX ( FILTER ( _t, Dim_Age[Age_Min] = _classe ), [@cas] )
+			RETURN IF ( _total > 0, _classe + 5 * DIVIDE ( _total / 2 - _avant, _dans ) )
+		formatString: 0
+		displayFolder: 4 - Âge
+		lineageTag: d6b7b75d-e1ce-5014-a45f-19e44dc561eb
+
+	/// Titre qui suit les filtres.
+	measure 'Titre dynamique' =
+			VAR _site = SELECTEDVALUE ( Dim_Site[Localisation], "Tous cancers" )
+			VAR _sexe = SELECTEDVALUE ( Dim_Sexe[Sexe], "Hommes et femmes" )
+			VAR _annee = [Année sélectionnée]
+			RETURN
+			    _site & " · " & _sexe & " · " & _annee
+			        & IF ( _annee >= 2019, " (projection)", " (observé)" )
+		displayFolder: 5 - Textes
+		lineageTag: e7eb6985-46b6-5812-9634-e8c835f067c3
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 3a1f88b8-7e83-5d21-8249-02c53b8f0ad6
+		summarizeBy: none
+		sourceColumn: Colonne
+
+		annotation SummarizationSetBy = User
+
+	partition Mesures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Colonne = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

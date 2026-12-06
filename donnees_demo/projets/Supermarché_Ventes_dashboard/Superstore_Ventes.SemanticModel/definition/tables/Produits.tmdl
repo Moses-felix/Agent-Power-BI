@@ -1,0 +1,105 @@
+table Produits
+	lineageTag: 9a4416e2-569b-497c-a61a-8930be208688
+
+	column 'ID produit'
+		dataType: string
+		lineageTag: 9d0b4bd9-985a-4fe1-a0e1-8f59791e8bec
+		summarizeBy: none
+		sourceColumn: ID produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nom produit'
+		dataType: string
+		lineageTag: e3b7695f-b4c0-4794-b8af-137f2f84c592
+		summarizeBy: none
+		sourceColumn: Nom produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sous-catégorie (EN)'
+		dataType: string
+		isHidden
+		lineageTag: ed389806-530a-423a-9f0d-617261864db4
+		summarizeBy: none
+		sourceColumn: Sous-catégorie (EN)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Catégorie (EN)'
+		dataType: string
+		isHidden
+		lineageTag: c2493d20-864e-4910-87fe-bda30f03a2c0
+		summarizeBy: none
+		sourceColumn: Catégorie (EN)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Catégorie
+		dataType: string
+		lineageTag: 376df9f6-4426-416d-a842-5467fe8ad76d
+		summarizeBy: none
+		sourceColumn: Catégorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sous-catégorie
+		dataType: string
+		lineageTag: 7fa9ac81-11e6-4afe-9564-4e78bfe16978
+		summarizeBy: none
+		sourceColumn: Sous-catégorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produit
+		dataType: string
+		lineageTag: 303f0505-436b-426c-b7be-e4577b3492a6
+		summarizeBy: none
+		sourceColumn: Produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'URL icône' =
+			-- Icône trouvée dans le dossier « Dashboard Icons » : fichier nommé comme l'ID produit,
+			-- la sous-catégorie (anglais ou français) ou la catégorie.
+			        COALESCE(
+			            LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(Produits[ID produit])),
+			            LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(Produits[Sous-catégorie (EN)])),
+			            LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(Produits[Sous-catégorie])),
+			            LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(Produits[Catégorie (EN)])),
+			            LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(Produits[Catégorie]))
+			        )
+		dataType: string
+		lineageTag: 9b7c4adc-968c-4b94-92fd-b8cb069aa91c
+		dataCategory: ImageUrl
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Feuille = let _f = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and List.Contains({"Product_", "Product", "Products"}, [Item])) in if Table.IsEmpty(_f) then error Error.Record("Feuille introuvable", "Le fichier Excel (paramètre FichierExcel) ne contient pas la feuille Product_") else _f{0}[Data],
+				    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true]),
+				    Colonnes = Table.SelectColumns(EnTetes, {"Product ID", "Product Name", "Sub-Category", "Category"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"Product ID", type text}, {"Product Name", type text}, {"Sub-Category", type text}, {"Category", type text}}),
+				    TradCategorie = [Furniture = "Mobilier", #"Office Supplies" = "Fournitures de bureau", Technology = "Technologie"],
+				    TradSousCategorie = [
+				        Accessories = "Accessoires", Appliances = "Électroménager", Art = "Art", Binders = "Classeurs",
+				        Bookcases = "Bibliothèques", Chairs = "Chaises", Copiers = "Copieurs", Envelopes = "Enveloppes",
+				        Fasteners = "Attaches", Furnishings = "Ameublement", Labels = "Étiquettes", Machines = "Machines",
+				        Paper = "Papier", Phones = "Téléphones", Storage = "Rangement", Supplies = "Fournitures", Tables = "Tables"],
+				    AvecCategorie = Table.AddColumn(Types, "Catégorie", each Record.FieldOrDefault(TradCategorie, [Category], [Category]), type text),
+				    AvecSousCategorie = Table.AddColumn(AvecCategorie, "Sous-catégorie", each Record.FieldOrDefault(TradSousCategorie, [#"Sub-Category"], [#"Sub-Category"]), type text),
+				    Renomme = Table.RenameColumns(AvecSousCategorie, {{"Product ID", "ID produit"}, {"Product Name", "Nom produit"}, {"Sub-Category", "Sous-catégorie (EN)"}, {"Category", "Catégorie (EN)"}}),
+				    AvecLibelle = Table.AddColumn(Renomme, "Produit", each [ID produit] & " (" & [Nom produit] & ")", type text),
+				    Final = AvecLibelle,
+				    Unique = Table.Distinct(Final, {"ID produit"})
+				in
+				    Unique
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

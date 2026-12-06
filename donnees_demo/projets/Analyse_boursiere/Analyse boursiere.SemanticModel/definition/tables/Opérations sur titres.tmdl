@@ -1,0 +1,59 @@
+table 'Opérations sur titres'
+	lineageTag: 615f7369-fef8-5ecd-bea5-c23d62499069
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c805dce8-0190-5d47-aa6f-b69dbe47bb44
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Type
+		dataType: string
+		lineageTag: 40625e4d-e246-5f36-8fd6-6308ccdde43d
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbole
+		dataType: string
+		lineageTag: 8aaa3f4e-ef8e-51b3-a319-d2c6a42add1a
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opération
+		dataType: string
+		lineageTag: 49d02846-e33c-58a4-a16c-2f5f8c2bdd7e
+		summarizeBy: none
+		sourceColumn: Opération
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date et société'
+		dataType: string
+		lineageTag: 38764819-56e2-543c-bb5f-d554aeeee7f5
+		summarizeBy: none
+		sourceColumn: Date et société
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Opérations sur titres' = m
+		mode: import
+		source =
+				let
+				    // Fichier « Opérations sur titres.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Opérations sur titres.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Date", type date}, {"Type", type text}, {"Symbole", type text}, {"Opération", type text}, {"Date et société", type text}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

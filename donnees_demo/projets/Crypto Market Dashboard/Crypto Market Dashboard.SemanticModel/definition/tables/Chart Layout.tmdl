@@ -1,0 +1,33 @@
+/// Candlestick / line toggle on the Trade page.
+table 'Chart Layout'
+	lineageTag: e96d703a-c069-52f2-8467-278a507b8730
+
+	column Layout
+		dataType: string
+		lineageTag: 1980416d-164c-5d6b-8ae9-b4137b2c092e
+		summarizeBy: none
+		sourceColumn: [Layout]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7cc1f303-a54b-5bbb-ad67-e8a08b7cff65
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Chart Layout' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Layout", STRING, "Order", INTEGER,
+				    { { "Candlestick", 1 }, { "Line", 2 } }
+				)
+
+	annotation PBI_Id = a269ee259a345e1c920e4abab106ebd5
+

@@ -1,0 +1,26 @@
+table ASC/DESC
+	lineageTag: 87cc51db-7c6d-5b0e-a2ad-5e3184fa447f
+
+	column ASC/DESC
+		dataType: string
+		lineageTag: 7f40f4d8-7057-5eee-b500-539fa5d96e73
+		summarizeBy: none
+		sourceColumn: [ASC/DESC]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 921fbde5-455d-5849-be29-dcfb95134cf5
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ASC/DESC = calculated
+		mode: import
+		source = DATATABLE("ASC/DESC", STRING, "Order", INTEGER, {{"Croissant", 1}, {"Décroissant", 2}})
+

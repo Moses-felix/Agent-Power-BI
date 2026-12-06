@@ -1,0 +1,122 @@
+expression fnChargerCSV =
+		// Télécharge un CSV de data.gouv.fr (lien stable /api/1/datasets/r/<id>)
+		// et détecte automatiquement : encodage (UTF-8 / Windows-1252), séparateur (; , tabulation)
+		// et séparateur décimal (point ou virgule).
+		(idRessource as text, colonnes as list) as table =>
+		let
+		    Binaire = Binary.Buffer(
+		        Web.Contents("https://www.data.gouv.fr/api/1/datasets/r/", [RelativePath = idRessource])
+		    ),
+		    TexteUtf8 = Text.FromBinary(Binaire, TextEncoding.Utf8),
+		    Encodage = if Text.Contains(TexteUtf8, Character.FromNumber(65533)) then 1252 else 65001,
+		    Lignes = Lines.FromBinary(Binaire, null, null, Encodage),
+		    Entete = Lignes{0},
+		    Separateur =
+		        if Text.Contains(Entete, ";") then ";"
+		        else if Text.Contains(Entete, "#(tab)") then "#(tab)"
+		        else ",",
+		    Echantillon = Text.Combine(List.FirstN(List.Skip(Lignes, 1), 50), " "),
+		    Culture = if Separateur <> "," and Text.Contains(Echantillon, ",") then "fr-FR" else "en-US",
+		    Csv = Csv.Document(Binaire, [Delimiter = Separateur, Encoding = Encodage, QuoteStyle = QuoteStyle.Csv]),
+		    Entetes = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+		    NomsPropres = Table.TransformColumnNames(
+		        Entetes,
+		        each Text.Upper(Text.Trim(Text.Remove(_, {Character.FromNumber(65279), """"})))
+		    ),
+		    NomsVoulus = List.Transform(colonnes, each _{0}),
+		    Selection = Table.SelectColumns(NomsPropres, NomsVoulus, MissingField.UseNull),
+		    ColonnesTexte = List.Intersect({NomsVoulus, {"SITE", "NUMERO_SITE", "AGECLASSE", "LABEL_SITE"}}),
+		    TexteNettoye = Table.TransformColumns(
+		        Selection,
+		        List.Transform(
+		            ColonnesTexte,
+		            (c) => {c, each if _ = null then null else Text.Trim(Text.From(_)), type nullable text}
+		        )
+		    ),
+		    SiteMinuscule =
+		        if List.Contains(NomsVoulus, "SITE") then
+		            Table.TransformColumns(TexteNettoye, {{"SITE", each if _ = null then null else Text.Lower(_), type nullable text}})
+		        else TexteNettoye,
+		    Types = Table.TransformColumnTypes(SiteMinuscule, colonnes, Culture),
+		    SansErreurs = Table.ReplaceErrorValues(Types, List.Transform(NomsVoulus, each {_, null})),
+		    SansVides = Table.SelectRows(SansErreurs, each List.NonNullCount(Record.FieldValues(_)) > 0)
+		in
+		    SansVides
+	lineageTag: 5ed53835-34fd-5833-b50b-8d4992769b45
+
+	annotation PBI_ResultType = Function
+
+expression stg_Sites =
+		let
+		    Source = fnChargerCSV("2ee2fef2-9793-40d3-9493-084e31be35d6", {
+		        {"SITE", type text}, {"NUMERO_SITE", type text},
+		        {"LABEL_SITE", type text}, {"ANNEE_DEBUT", Int64.Type}
+		    }),
+		    Filtre = Table.SelectRows(Source, each [SITE] <> null and [SITE] <> "")
+		in
+		    Filtre
+	lineageTag: 7fcb9c0a-c094-5913-950b-cbdb31e4ac79
+
+	annotation PBI_ResultType = Table
+
+expression stg_Solides_TousAges =
+		let
+		    Source = fnChargerCSV("61394ada-d465-49c5-ba2d-4f2f4735ed7c", {
+		    {"SITE", type text}, {"NUMERO_SITE", type text}, {"LABEL_SITE", type text},
+		    {"SEXE", Int64.Type}, {"ANNEE", Int64.Type}, {"PA", type number},
+		    {"CAS_PRED", type number}, {"CAS_PRED_INF", type number}, {"CAS_PRED_SUP", type number},
+		    {"TSM_I_PRED", type number}, {"TSM_I_PRED_INF", type number}, {"TSM_I_PRED_SUP", type number},
+		    {"TSE_I_PRED", type number}, {"TSE_I_PRED_INF", type number}, {"TSE_I_PRED_SUP", type number},
+		    {"TB_I_PRED", type number}, {"TB_I_PRED_INF", type number}, {"TB_I_PRED_SUP", type number}
+		})
+		in
+		    Source
+	lineageTag: 9e2122c4-0ab2-5079-98ba-a285aaf5bcf4
+
+	annotation PBI_ResultType = Table
+
+expression stg_Hemato_TousAges =
+		let
+		    Source = fnChargerCSV("fdf9e56a-32ca-42ae-9199-21d17ba2c63f", {
+		    {"SITE", type text}, {"NUMERO_SITE", type text}, {"LABEL_SITE", type text},
+		    {"SEXE", Int64.Type}, {"ANNEE", Int64.Type}, {"PA", type number},
+		    {"CAS_PRED", type number}, {"CAS_PRED_INF", type number}, {"CAS_PRED_SUP", type number},
+		    {"TSM_I_PRED", type number}, {"TSM_I_PRED_INF", type number}, {"TSM_I_PRED_SUP", type number},
+		    {"TSE_I_PRED", type number}, {"TSE_I_PRED_INF", type number}, {"TSE_I_PRED_SUP", type number},
+		    {"TB_I_PRED", type number}, {"TB_I_PRED_INF", type number}, {"TB_I_PRED_SUP", type number}
+		})
+		in
+		    Source
+	lineageTag: fdfc5f01-52ec-5cca-94e0-60bb525dd8ca
+
+	annotation PBI_ResultType = Table
+
+expression stg_Solides_CA5 =
+		let
+		    Source = fnChargerCSV("b9bae6e7-b9d6-437f-8335-361ec464a66a", {
+		    {"SITE", type text}, {"NUMERO_SITE", type text}, {"LABEL_SITE", type text},
+		    {"SEXE", Int64.Type}, {"ANNEE", Int64.Type}, {"AGECLASSE", type text},
+		    {"POIDS_MONDE", type number}, {"POIDS_EUROPE", type number}, {"PA", type number},
+		    {"CAS_PRED", type number}, {"CAS_PRED_INF", type number}, {"CAS_PRED_SUP", type number},
+		    {"TAUX_I_PRED", type number}, {"TAUX_I_PRED_INF", type number}, {"TAUX_I_PRED_SUP", type number}
+		})
+		in
+		    Source
+	lineageTag: 02e3a800-d6af-5754-9651-646900b31325
+
+	annotation PBI_ResultType = Table
+
+expression stg_Hemato_CA5 =
+		let
+		    Source = fnChargerCSV("7dac36e8-2b2c-47a4-9a4b-8000a1fd8a73", {
+		    {"SITE", type text}, {"NUMERO_SITE", type text}, {"LABEL_SITE", type text},
+		    {"SEXE", Int64.Type}, {"ANNEE", Int64.Type}, {"AGECLASSE", type text},
+		    {"POIDS_MONDE", type number}, {"POIDS_EUROPE", type number}, {"PA", type number},
+		    {"CAS_PRED", type number}, {"CAS_PRED_INF", type number}, {"CAS_PRED_SUP", type number},
+		    {"TAUX_I_PRED", type number}, {"TAUX_I_PRED_INF", type number}, {"TAUX_I_PRED_SUP", type number}
+		})
+		in
+		    Source
+	lineageTag: c4c55886-3b31-5e54-a095-22dfcd9e4491
+
+	annotation PBI_ResultType = Table

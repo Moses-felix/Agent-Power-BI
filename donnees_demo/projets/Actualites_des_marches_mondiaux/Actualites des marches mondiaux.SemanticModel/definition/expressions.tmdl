@@ -1,0 +1,31 @@
+expression DossierSource = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/Actualites_des_marches_mondiaux/Data Source/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 670c42ad-44e5-4078-98a7-8bff77d1c388
+
+	annotation PBI_ResultType = Text
+
+expression FichierExcel = "Actualites_marches_mondiaux.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 86b9a0dc-7309-4030-9124-884938f92b00
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Q_Fueille =
+		let
+		    Source = (nom as text) as table =>
+		let
+		    Lignes = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and [Item] = nom),
+		    Feuille = if Table.IsEmpty(Lignes)
+		        then error Error.Record("Feuille introuvable", "Le classeur ne contient pas la feuille « " & nom & " ».")
+		        else Lignes{0}[Data],
+		    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true])
+		in
+		    EnTetes
+		in
+		    Source
+	lineageTag: 353035e4-363b-43e6-b45c-9449d8e89658
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

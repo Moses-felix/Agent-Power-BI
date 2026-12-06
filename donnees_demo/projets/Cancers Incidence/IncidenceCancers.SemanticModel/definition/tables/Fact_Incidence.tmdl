@@ -1,0 +1,168 @@
+/// Nouveaux cas et taux par localisation, sexe et année (tous âges).
+table Fact_Incidence
+	lineageTag: d1d5ac6a-e422-5838-9fc6-d6e883160d59
+
+	column SITE
+		dataType: string
+		isHidden
+		lineageTag: 9b1b319c-b485-535f-9796-8f537ffa4e96
+		summarizeBy: none
+		sourceColumn: SITE
+
+		annotation SummarizationSetBy = User
+
+	column SEXE
+		dataType: int64
+		isHidden
+		lineageTag: 033f3869-49b9-5a6e-882d-f7c384915845
+		summarizeBy: none
+		sourceColumn: SEXE
+
+		annotation SummarizationSetBy = User
+
+	column ANNEE
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d25117c-ed1f-5a28-bc5c-543229f66bbb
+		summarizeBy: none
+		sourceColumn: ANNEE
+
+		annotation SummarizationSetBy = User
+
+	/// Personnes-années (population)
+	column PA
+		dataType: double
+		formatString: #,##0
+		lineageTag: c608967b-ec3f-57fd-a9a5-8095637fc3f8
+		summarizeBy: sum
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED
+		dataType: double
+		formatString: #,##0
+		lineageTag: 67553d48-dd24-5f2a-ab9a-cf189ef89578
+		summarizeBy: sum
+		sourceColumn: CAS_PRED
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED_INF
+		dataType: double
+		formatString: #,##0
+		lineageTag: 1dc713b1-9ea5-5604-9806-64dfa8657002
+		summarizeBy: sum
+		sourceColumn: CAS_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED_SUP
+		dataType: double
+		formatString: #,##0
+		lineageTag: 1a5182bc-0b1c-587a-a494-c24cd3bbc671
+		summarizeBy: sum
+		sourceColumn: CAS_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	column TSM_I_PRED
+		dataType: double
+		formatString: 0.0
+		lineageTag: 99af886f-1642-5cc3-be3c-8d3c3bd74df6
+		summarizeBy: none
+		sourceColumn: TSM_I_PRED
+
+		annotation SummarizationSetBy = User
+
+	column TSM_I_PRED_INF
+		dataType: double
+		formatString: 0.0
+		lineageTag: be811952-539e-5c35-bae8-4290bbda35b8
+		summarizeBy: none
+		sourceColumn: TSM_I_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column TSM_I_PRED_SUP
+		dataType: double
+		formatString: 0.0
+		lineageTag: ddaf3315-f795-55c9-9c30-a66744aa7a6d
+		summarizeBy: none
+		sourceColumn: TSM_I_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	column TSE_I_PRED
+		dataType: double
+		formatString: 0.0
+		lineageTag: b64707f4-9174-5d4e-b610-1fe8af6b1b67
+		summarizeBy: none
+		sourceColumn: TSE_I_PRED
+
+		annotation SummarizationSetBy = User
+
+	column TSE_I_PRED_INF
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8b928b24-5bbd-5407-84f5-ffe0c5ac1251
+		summarizeBy: none
+		sourceColumn: TSE_I_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column TSE_I_PRED_SUP
+		dataType: double
+		formatString: 0.0
+		lineageTag: 51f7f7d6-596c-5901-b7b9-afe3578247cb
+		summarizeBy: none
+		sourceColumn: TSE_I_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	column TB_I_PRED
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8ce754cf-aaf9-59a4-86de-2e01e1c7f1c4
+		summarizeBy: none
+		sourceColumn: TB_I_PRED
+
+		annotation SummarizationSetBy = User
+
+	column TB_I_PRED_INF
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2c6d0a22-600e-5bc9-af2c-e7ba12c397ed
+		summarizeBy: none
+		sourceColumn: TB_I_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column TB_I_PRED_SUP
+		dataType: double
+		formatString: 0.0
+		lineageTag: 24c37df8-62c3-5464-8e28-c9a37b0d34f3
+		summarizeBy: none
+		sourceColumn: TB_I_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	partition Fact_Incidence = m
+		mode: import
+		source =
+				let
+				    Combine = Table.Combine({stg_Solides_TousAges, stg_Hemato_TousAges}),
+				    // 1 = Homme, 2 = Femme (une éventuelle ligne "ensemble" est écartée pour éviter les doublons)
+				    Sexes = Table.SelectRows(Combine, each [SEXE] = 1 or [SEXE] = 2),
+				    Colonnes = Table.SelectColumns(Sexes, {
+				        "SITE", "SEXE", "ANNEE", "PA",
+				        "CAS_PRED", "CAS_PRED_INF", "CAS_PRED_SUP",
+				        "TSM_I_PRED", "TSM_I_PRED_INF", "TSM_I_PRED_SUP",
+				        "TSE_I_PRED", "TSE_I_PRED_INF", "TSE_I_PRED_SUP",
+				        "TB_I_PRED", "TB_I_PRED_INF", "TB_I_PRED_SUP"
+				    })
+				in
+				    Colonnes
+
+	annotation PBI_ResultType = Table

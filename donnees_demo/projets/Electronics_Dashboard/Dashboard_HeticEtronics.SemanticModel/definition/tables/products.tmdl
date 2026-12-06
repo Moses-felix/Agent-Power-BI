@@ -1,0 +1,42 @@
+table products
+	lineageTag: 1a3ce089-a7f9-45c1-8fd3-ba20094be8f3
+
+	column product
+		dataType: string
+		lineageTag: 1b47eb4b-d33a-4d10-a015-ad03c8cdc38e
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column series
+		dataType: string
+		lineageTag: b4ad6c3a-3fd1-415a-9eba-0a0d4a893ea8
+		summarizeBy: none
+		sourceColumn: series
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_price
+		dataType: int64
+		formatString: 0
+		lineageTag: 46d8c603-ae03-44e0-bc11-6e73f74c0147
+		summarizeBy: none
+		sourceColumn: sales_price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierSource & "products.csv"),[Delimiter=",", Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"product", type text}, {"series", type text}, {"sales_price", Int64.Type}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

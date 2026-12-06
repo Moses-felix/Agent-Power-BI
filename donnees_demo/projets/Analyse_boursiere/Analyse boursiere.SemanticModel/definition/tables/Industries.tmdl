@@ -1,0 +1,129 @@
+table Industries
+	lineageTag: a3e57d0f-d23c-56ae-9779-5db9b24773db
+
+	measure 'SVG industrie' =
+			VAR _n = SELECTEDVALUE ( 'Industries'[Industrie] )
+			VAR _court = IF ( LEN ( _n ) > 22, LEFT ( _n, 21 ) & "…", _n )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='56' viewBox='0 0 200 56'>"
+			            & "<text x='2' y='24' font-family='Arial' font-size='26' font-weight='bold' fill='%237F56F2'>" & _court & "</text>"
+			            & "<text x='2' y='45' font-family='Arial' font-size='18' fill='%238C8C8C'>" & SUM ( 'Industries'[Actions] ) & " actions</text></svg>" )
+		lineageTag: 732061d3-c102-5bbd-8f53-d526ba12623f
+		dataCategory: ImageUrl
+
+	measure 'SVG capitalisation (industrie)' =
+			VAR _v = SUM ( 'Industries'[Capitalisation (Md)] )
+			VAR _m = CALCULATE ( MAX ( 'Industries'[Capitalisation (Md)] ), ALL ( 'Industries' ) )
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='56' viewBox='0 0 180 56'>"
+			            & "<text x='4' y='22' font-family='Arial' font-size='18' fill='" & _txt & "'>" & FORMAT ( _v, "#,0.00" ) & " Md</text>"
+			            & "<rect x='4' y='32' width='160' height='9' rx='4.5' fill='%23E5E7EB'/>"
+			            & "<rect x='4' y='32' width='" & INT ( 160 * _v / _m ) & "' height='9' rx='4.5' fill='%239342E5'/></svg>" )
+		lineageTag: 03c323df-71cc-5b4e-bbf1-2489ba1f0789
+		dataCategory: ImageUrl
+
+	measure 'SVG rendement' =
+			VAR _v = SUM ( 'Industries'[Rendement] )
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='56' viewBox='0 0 170 56'>"
+			            & "<text x='4' y='22' font-family='Arial' font-size='18' fill='" & _txt & "'>" & FORMAT ( _v * 100, "0.00" ) & " %25</text>"
+			            & "<rect x='4' y='32' width='150' height='9' rx='4.5' fill='%23E5E7EB'/>"
+			            & "<rect x='4' y='32' width='" & INT ( MIN ( 150, 150 * _v / 0.04 ) ) & "' height='9' rx='4.5' fill='%239342E5'/></svg>" )
+		lineageTag: a853d6d3-2b76-53cc-83aa-363ee05d3e93
+		dataCategory: ImageUrl
+
+	measure 'SVG variation (industrie)' =
+			VAR _a = SUM ( 'Industries'[Var. 1 jour] )
+			VAR _b = SUM ( 'Industries'[Var. 1 an] )
+			VAR _ca = IF ( _a >= 0, "%2316A34A", "%23DC2626" )
+			VAR _cb = IF ( _b >= 0, "%2316A34A", "%23DC2626" )
+			RETURN
+			    IF ( NOT ISBLANK ( _a ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='56' viewBox='0 0 140 56'>"
+			            & "<text x='4' y='22' font-family='Arial' font-size='18' fill='%238C8C8C'>1 j :</text>"
+			            & "<text x='48' y='22' font-family='Arial' font-size='18' font-weight='bold' fill='" & _ca & "'>" & IF ( _a >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( _a ) * 100, "0.00" ) & " %25</text>"
+			            & "<text x='4' y='44' font-family='Arial' font-size='18' fill='%238C8C8C'>1 an :</text>"
+			            & "<text x='48' y='44' font-family='Arial' font-size='18' font-weight='bold' fill='" & _cb & "'>" & IF ( _b >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( _b ) * 100, "0.00" ) & " %25</text></svg>" )
+		lineageTag: 3a674e12-24e3-5fc0-baeb-0f26d024081d
+		dataCategory: ImageUrl
+
+	column Ordre
+		dataType: int64
+		formatString: 0
+		lineageTag: 099ccec9-6f8d-5c43-8853-28a984480dd7
+		summarizeBy: sum
+		sourceColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Industrie
+		dataType: string
+		lineageTag: 8ac352c2-50fc-527d-ae1b-c0f7551baff2
+		summarizeBy: none
+		sourceColumn: Industrie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actions
+		dataType: int64
+		formatString: #,0
+		lineageTag: bf32c062-2ac8-5865-974a-1f5678bc63c8
+		summarizeBy: sum
+		sourceColumn: Actions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capitalisation (Md)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c15b184e-efd2-5cf4-a515-510b5bc9849b
+		summarizeBy: sum
+		sourceColumn: Capitalisation (Md)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rendement
+		dataType: double
+		formatString: 0.00 %
+		lineageTag: 46dea47b-f08c-5065-a248-7215cdfb1c64
+		summarizeBy: sum
+		sourceColumn: Rendement
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Var. 1 jour'
+		dataType: double
+		formatString: 0.00 %
+		lineageTag: fc3adb77-0c34-5f16-8bcb-ef9862e47d0a
+		summarizeBy: sum
+		sourceColumn: Var. 1 jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Var. 1 an'
+		dataType: double
+		formatString: 0.00 %
+		lineageTag: 3b097f5d-297e-5308-ab08-7ad579548f27
+		summarizeBy: sum
+		sourceColumn: Var. 1 an
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Industries = m
+		mode: import
+		source =
+				let
+				    // Fichier « Industries.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Industries.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Ordre", Int64.Type}, {"Industrie", type text}, {"Actions", Int64.Type}, {"Capitalisation (Md)", type number}, {"Rendement", type number}, {"Var. 1 jour", type number}, {"Var. 1 an", type number}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

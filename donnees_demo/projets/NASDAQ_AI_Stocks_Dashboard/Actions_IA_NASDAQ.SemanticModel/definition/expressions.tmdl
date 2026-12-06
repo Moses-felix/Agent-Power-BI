@@ -1,0 +1,39 @@
+/// Dossier contenant le fichier Excel de données (terminer par \)
+expression DossierSource = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/NASDAQ_AI_Stocks_Dashboard/Data Source/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ae4ab8e5-bf4b-5a15-9742-b1ac2aeee787
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Nom du classeur Excel
+expression FichierExcel = "AI Stock List.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 40364ecd-0ba9-528d-8e25-70fce3b13d5d
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression Q_Classeur =
+		// Classeur Excel source (non chargé) : modifiez les paramètres DossierSource / FichierExcel
+		let
+		    Source = Excel.Workbook(File.Contents(DossierSource & FichierExcel), null, true)
+		in
+		    Source
+	lineageTag: c6f4339c-b6d1-529d-8c82-998a9dcdb6e2
+
+	annotation PBI_ResultType = Table
+
+expression Q_Feuille =
+		// Renvoie une feuille du classeur avec ses en-têtes ; message clair si la feuille manque
+		(nom as text) as table =>
+		let
+		    Lignes = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and [Item] = nom),
+		    Feuille = if Table.IsEmpty(Lignes) then error Error.Record("Feuille introuvable", "Le classeur ne contient pas la feuille « " & nom & " ». Lancez le notebook de mise à jour des données.") else Lignes{0}[Data],
+		    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true])
+		in
+		    EnTetes
+	lineageTag: 7941d99d-2fce-52c8-a1cd-b4c7da9714a8
+
+	annotation PBI_ResultType = Function
+

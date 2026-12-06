@@ -1,0 +1,48 @@
+table Période
+	lineageTag: 6faf3742-98a3-5bd5-be2a-ab4b68709407
+
+	column Période
+		lineageTag: d5ba4926-2ee1-5fe5-85db-7fbb7c203f15
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Ordre période'
+
+		relatedColumnDetails
+			groupByColumn: 'Champs période'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Champs période'
+		isHidden
+		lineageTag: 6d3b132b-ee33-5309-a49a-ea966dde6b7e
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Ordre période'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordre période'
+		isHidden
+		formatString: 0
+		lineageTag: 14cdae74-867a-5228-a604-038aa34db498
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Période = calculated
+		mode: import
+		source =
+				{
+				    ("Quotidien", NAMEOF('Cours'[Date]), 0),
+				    ("Hebdomadaire", NAMEOF('Cours'[Semaine]), 1)
+				}
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,51 @@
+# Chaîne de relais des IA : les modèles sont essayés dans l'ordre. Quand l'un atteint son quota (ou est en
+# panne), le suivant prend le relais automatiquement ; il redevient prioritaire dès que son quota est revenu.
+#
+# Une ligne n'est utilisée que si la clé de son fournisseur est renseignée dans .env (ou dans les secrets du
+# Space en ligne). Pour ajouter une IA : créer une clé gratuite (lien « inscription »), la mettre dans .env, et
+# vérifier avec :  python scripts/tester_modeles.py   (il liste aussi les modèles disponibles chez chaque fournisseur).
+
+fournisseurs:
+  groq:
+    cle: GROQ_API_KEY
+    url: https://api.groq.com/openai/v1
+    inscription: https://console.groq.com/keys
+  cerebras:
+    cle: CEREBRAS_API_KEY
+    url: https://api.cerebras.ai/v1
+    inscription: https://cloud.cerebras.ai
+  google:
+    cle: GEMINI_API_KEY
+    url: https://generativelanguage.googleapis.com/v1beta/openai/
+    inscription: https://aistudio.google.com/apikey
+  mistral:
+    cle: MISTRAL_API_KEY
+    url: https://api.mistral.ai/v1
+    inscription: https://console.mistral.ai/api-keys
+  openrouter:
+    cle: OPENROUTER_API_KEY
+    url: https://openrouter.ai/api/v1
+    inscription: https://openrouter.ai/settings/keys
+  github:
+    cle: GITHUB_MODELS_TOKEN
+    url: https://models.github.ai/inference
+    inscription: https://github.com/settings/personal-access-tokens
+
+# Agent d'analyse (doit savoir appeler des outils), du plus fiable au plus économique
+agent:
+  - {nom: GPT-OSS 120B · Groq, fournisseur: groq, modele: openai/gpt-oss-120b}
+  - {nom: GPT-OSS 120B · Cerebras, fournisseur: cerebras, modele: gpt-oss-120b}
+  - {nom: Gemini Flash · Google, fournisseur: google, modele: gemini-flash-latest}
+  - {nom: Qwen 3.8 27B · Groq, fournisseur: groq, modele: qwen/qwen3.8-27b}
+  - {nom: Mistral Medium · Mistral, fournisseur: mistral, modele: mistral-medium-latest}
+  - {nom: GPT-OSS 120B · GitHub, fournisseur: github, modele: openai/gpt-oss-120b}
+  - {nom: GPT-OSS 20B · Groq, fournisseur: groq, modele: openai/gpt-oss-20b}
+  - {nom: Routeur gratuit · OpenRouter, fournisseur: openrouter, modele: openrouter/free}
+
+# Petites tâches rapides (titres des conversations, questions de relance)
+rapide:
+  - {nom: GPT-OSS 20B · Groq, fournisseur: groq, modele: openai/gpt-oss-20b}
+  - {nom: Gemini Flash Lite · Google, fournisseur: google, modele: gemini-flash-lite-latest}
+  - {nom: Mistral Small · Mistral, fournisseur: mistral, modele: mistral-small-latest}
+  - {nom: Qwen 3.8 27B · Groq, fournisseur: groq, modele: qwen/qwen3.8-27b}
+  - {nom: GPT-OSS 120B · Cerebras, fournisseur: cerebras, modele: gpt-oss-120b}

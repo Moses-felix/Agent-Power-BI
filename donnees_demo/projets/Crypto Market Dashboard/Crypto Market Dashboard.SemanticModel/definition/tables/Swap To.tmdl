@@ -1,0 +1,55 @@
+/// Disconnected copy of Coins for the 'To' selector of the Exchange page.
+table 'Swap To'
+	lineageTag: b626127e-8ae4-53e7-b329-4331bd19b3b3
+
+	column CoinId
+		dataType: string
+		isHidden
+		lineageTag: 156bc202-abed-5c25-99dd-da6c0e373450
+		summarizeBy: none
+		sourceColumn: [CoinId]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Coin
+		dataType: string
+		lineageTag: 6e461738-eabf-54bc-9bb6-3f25173d5412
+		summarizeBy: none
+		sourceColumn: [Coin]
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b1714105-32f0-51d6-b4c6-3f34a6dc10d2
+		summarizeBy: none
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Image URL'
+		dataType: string
+		isHidden
+		lineageTag: c708a0a6-4359-5615-ab42-063f62630f33
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: [Image URL]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Swap To' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    Coins,
+				    "CoinId", Coins[CoinId],
+				    "Coin", Coins[Coin Label],
+				    "Sort Order", Coins[Sort Order],
+				    "Image URL", Coins[Image URL]
+				)
+
+	annotation PBI_Id = 06fad96691d85c14b242d554503f17de
+

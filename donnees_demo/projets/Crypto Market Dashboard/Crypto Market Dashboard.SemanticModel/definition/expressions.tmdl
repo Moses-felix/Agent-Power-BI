@@ -1,0 +1,218 @@
+/// Chemin complet du dossier « data sources » contenant les fichiers Excel (Pair Data, Coin Data, Category Data).
+expression DataFolder = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/Crypto Market Dashboard/data sources/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: a9049a02-dd7f-5344-96ac-7ef7815c5b30
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Yahoo Finance host for historical prices (query1 or query2).
+expression YahooHost = "https://query1.finance.yahoo.com" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
+	lineageTag: 17eda580-026c-5210-9e5a-94b29fc9b16e
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// History range requested from Yahoo Finance: max, 10y, 5y, 2y, 1y...
+expression HistoryRange = "max" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = false]
+	lineageTag: b77a3053-2f8f-5849-aaa4-18d34129c838
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Downloads daily OHLCV history of a Yahoo Finance ticker.
+expression fxYahooChart =
+		(ticker as text) as table =>
+		let
+		    // Daily OHLCV history from Yahoo Finance (chart API). Returns an empty table if the ticker fails.
+		    Empty = #table(type table [Date = date, Open = number, High = number, Low = number, Close = number, Volume = number], {}),
+		    NowUnix = Number.RoundDown(Duration.TotalSeconds(DateTimeZone.UtcNow() - #datetimezone(1970, 1, 1, 0, 0, 0, 0, 0))),
+		    Years = if HistoryRange = "max" then 16 else (try Number.From(Text.Select(HistoryRange, {"0".."9"})) otherwise 16),
+		    Period1 = Text.From(NowUnix - Years * 366 * 86400),
+		    Period2 = Text.From(NowUnix),
+		    Raw = try Json.Document(Web.Contents(YahooHost, [
+		            RelativePath = "v8/finance/chart/" & ticker,
+		            // period1/period2 instead of range=max: with range=max Yahoo silently returns monthly candles
+		            Query = [period1 = Period1, period2 = Period2, interval = "1d", events = "history"],
+		            Headers = [#"User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"],
+		            ManualStatusHandling = {400, 401, 403, 404, 429, 500, 502, 503}
+		          ])) otherwise null,
+		    Result = try Raw[chart][result]{0} otherwise null,
+		    Quote = try Result[indicators][quote]{0} otherwise null,
+		    Table0 = if Quote = null or Record.FieldOrDefault(Result, "timestamp", null) = null then Empty
+		        else Table.FromColumns(
+		            {Result[timestamp], Quote[open], Quote[high], Quote[low], Quote[close], Quote[volume]},
+		            {"Timestamp", "Open", "High", "Low", "Close", "Volume"}),
+		    WithDate = if Table.IsEmpty(Table0) then Empty else
+		        let
+		            Filtered = Table.SelectRows(Table0, each [Close] <> null and [Open] <> null),
+		            AddDate = Table.AddColumn(Filtered, "Date", each Date.From(#datetime(1970, 1, 1, 0, 0, 0) + #duration(0, 0, 0, [Timestamp])), type date),
+		            Latest = Table.Sort(AddDate, {{"Timestamp", Order.Descending}}),
+		            Dedup = Table.Distinct(Table.Buffer(Latest), {"Date"}),
+		            Cols = Table.SelectColumns(Dedup, {"Date", "Open", "High", "Low", "Close", "Volume"}),
+		            Typed = Table.TransformColumnTypes(Cols, {{"Open", type number}, {"High", type number}, {"Low", type number}, {"Close", type number}, {"Volume", type number}})
+		        in
+		            Typed
+		in
+		    WithDate
+	lineageTag: 8f6f4977-70b2-5336-861c-f71925fde68b
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+/// Offre, logo et liens officiels (Coin Data.xlsx).
+expression 'Coin Data' =
+		let
+		    // Fichier généré par le notebook Python (dossier « data sources »)
+		    Folder = if Text.EndsWith(DataFolder, "") then DataFolder else DataFolder & "\",
+		    Source = Excel.Workbook(File.Contents(Folder & "Coin Data.xlsx"), null, true),
+		    Sheet = try Source{[Item = "Sheet1", Kind = "Sheet"]}[Data] otherwise Source{[Kind = "Sheet"]}[Data],
+		    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+		    HasSymbol = List.Contains(Table.ColumnNames(Promoted), "Symbol"),
+		    // symboles en MAJUSCULES et sans espaces (le notebook peut les écrire en minuscules)
+		    Upper = if HasSymbol then Table.TransformColumns(Promoted, {{"Symbol", each if _ = null then null else Text.Upper(Text.Trim(Text.From(_))), type nullable text}}) else Promoted,
+		    NonEmpty = if HasSymbol then Table.SelectRows(Upper, each [Symbol] <> null and [Symbol] <> "") else Upper
+		in
+		    NonEmpty
+	lineageTag: 730d6366-52ad-5ca6-81bd-6a59cfdada57
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Prix et variations par devise (Pair Data.xlsx).
+expression 'Pair Data' =
+		let
+		    // Fichier généré par le notebook Python (dossier « data sources »)
+		    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+		    Source = Excel.Workbook(File.Contents(Folder & "Pair Data.xlsx"), null, true),
+		    Sheet = try Source{[Item = "Sheet1", Kind = "Sheet"]}[Data] otherwise Source{[Kind = "Sheet"]}[Data],
+		    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+		    HasSymbol = List.Contains(Table.ColumnNames(Promoted), "Symbol"),
+		    // symboles en MAJUSCULES et sans espaces (le notebook peut les écrire en minuscules)
+		    Upper = if HasSymbol then Table.TransformColumns(Promoted, {{"Symbol", each if _ = null then null else Text.Upper(Text.Trim(Text.From(_))), type nullable text}}) else Promoted,
+		    NonEmpty = if HasSymbol then Table.SelectRows(Upper, each [Symbol] <> null and [Symbol] <> "") else Upper
+		in
+		    NonEmpty
+	lineageTag: 8741634c-2c11-51e8-ba13-6f2276d99409
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+/// Catégories, protocoles et descriptions en français (Category Data.xlsx).
+expression 'Category Data' =
+		let
+		    // Fichier généré par le notebook Python (dossier « data sources »)
+		    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+		    Source = Excel.Workbook(File.Contents(Folder & "Category Data.xlsx"), null, true),
+		    Sheet = try Source{[Item = "Sheet1", Kind = "Sheet"]}[Data] otherwise Source{[Kind = "Sheet"]}[Data],
+		    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars = true]),
+		    HasSymbol = List.Contains(Table.ColumnNames(Promoted), "Symbol"),
+		    // symboles en MAJUSCULES et sans espaces (le notebook peut les écrire en minuscules)
+		    Upper = if HasSymbol then Table.TransformColumns(Promoted, {{"Symbol", each if _ = null then null else Text.Upper(Text.Trim(Text.From(_))), type nullable text}}) else Promoted,
+		    NonEmpty = if HasSymbol then Table.SelectRows(Upper, each [Symbol] <> null and [Symbol] <> "") else Upper
+		in
+		    NonEmpty
+	lineageTag: d4b51a9a-955c-5f69-b0a1-06834cd0e5f0
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+
+/// Daily candles from Yahoo Finance in USD, EUR and GBP.
+expression 'History Daily' =
+		let
+		    // Daily OHLCV for every coin in USD (Yahoo Finance), converted to EUR and GBP with daily FX rates.
+		    Tickers = #table(type table [CoinId = text, YahooTicker = text], {
+		        {"bitcoin", "BTC-USD"},
+		        {"ethereum", "ETH-USD"},
+		        {"tether", "USDT-USD"},
+		        {"binancecoin", "BNB-USD"},
+		        {"solana", "SOL-USD"},
+		        {"ripple", "XRP-USD"},
+		        {"usd-coin", "USDC-USD"},
+		        {"dogecoin", "DOGE-USD"},
+		        {"cardano", "ADA-USD"},
+		        {"avalanche-2", "AVAX-USD"},
+		        {"shiba-inu", "SHIB-USD"},
+		        {"polkadot", "DOT-USD"},
+		        {"chainlink", "LINK-USD"},
+		        {"tron", "TRX-USD"},
+		        {"matic-network", "MATIC-USD"},
+		        {"litecoin", "LTC-USD"},
+		        {"internet-computer", "ICP-USD"},
+		        {"dai", "DAI-USD"},
+		        {"filecoin", "FIL-USD"},
+		        {"ethereum-classic", "ETC-USD"},
+		        {"stellar", "XLM-USD"},
+		        {"crypto-com-chain", "CRO-USD"},
+		        {"hedera-hashgraph", "HBAR-USD"},
+		        {"vechain", "VET-USD"},
+		        {"fantom", "FTM-USD"},
+		        {"maker", "MKR-USD"},
+		        {"theta-token", "THETA-USD"},
+		        {"thorchain", "RUNE-USD"},
+		        {"fetch-ai", "FET-USD"},
+		        {"monero", "XMR-USD"},
+		        {"algorand", "ALGO-USD"},
+		        {"flow", "FLOW-USD"},
+		        {"quant-network", "QNT-USD"},
+		        {"aave", "AAVE-USD"},
+		        {"the-sandbox", "SAND-USD"},
+		        {"axie-infinity", "AXS-USD"},
+		        {"tezos", "XTZ-USD"},
+		        {"chiliz", "CHZ-USD"},
+		        {"eos", "EOS-USD"},
+		        {"decentraland", "MANA-USD"},
+		        {"helium", "HNT-USD"},
+		        {"neo", "NEO-USD"},
+		        {"pancakeswap-token", "CAKE-USD"},
+		        {"kava", "KAVA-USD"},
+		        {"iota", "IOTA-USD"},
+		        {"oasis-network", "ROSE-USD"},
+		        {"nervos-network", "CKB-USD"},
+		        {"gnosis", "GNO-USD"},
+		        {"bitcoin-gold", "BTG-USD"},
+		        {"curve-dao-token", "CRV-USD"}
+		    }),
+		    Prices = Table.AddColumn(Tickers, "Data", each fxYahooChart([YahooTicker])),
+		    Expanded = Table.ExpandTableColumn(Prices, "Data", {"Date", "Open", "High", "Low", "Close", "Volume"}),
+		    Usd = Table.TransformColumnTypes(Table.RemoveColumns(Expanded, {"YahooTicker"}),
+		        {{"Date", type date}, {"Open", type number}, {"High", type number}, {"Low", type number}, {"Close", type number}, {"Volume", type number}}),
+		    NonEmpty = Table.Buffer(Table.SelectRows(Usd, each [Date] <> null)),
+		    // FX: USD value of 1 EUR / 1 GBP, forward-filled on weekends (crypto trades 7/7)
+		    FxSeries = (pair as text, cur as text, fallback as number) as table =>
+		        let
+		            Hist = Table.SelectColumns(fxYahooChart(pair), {"Date", "Close"}),
+		            MinD = List.Min(NonEmpty[Date]),
+		            MaxD = List.Max(NonEmpty[Date]),
+		            Calendar = Table.FromList(List.Dates(MinD, Duration.Days(MaxD - MinD) + 1, #duration(1, 0, 0, 0)), Splitter.SplitByNothing(), {"Date"}),
+		            Joined = Table.NestedJoin(Calendar, {"Date"}, Hist, {"Date"}, "Fx", JoinKind.LeftOuter),
+		            Rate = Table.ExpandTableColumn(Joined, "Fx", {"Close"}, {"Rate"}),
+		            Sorted = Table.Sort(Rate, {{"Date", Order.Ascending}}),
+		            Filled = Table.FillUp(Table.FillDown(Sorted, {"Rate"}), {"Rate"}),
+		            Safe = Table.TransformColumns(Filled, {{"Rate", each if _ = null then fallback else _, type number}})
+		        in
+		            Table.AddColumn(Safe, "Currency", each cur, type text),
+		    Fx = Table.Buffer(Table.Combine({FxSeries("EURUSD=X", "EUR", 1.10), FxSeries("GBPUSD=X", "GBP", 1.30)})),
+		    UsdRows = Table.AddColumn(NonEmpty, "Currency", each "USD", type text),
+		    Cross = Table.Combine({Table.AddColumn(NonEmpty, "Currency", each "EUR", type text), Table.AddColumn(NonEmpty, "Currency", each "GBP", type text)}),
+		    WithRate = Table.ExpandTableColumn(Table.NestedJoin(Cross, {"Currency", "Date"}, Fx, {"Currency", "Date"}, "Fx", JoinKind.LeftOuter), "Fx", {"Rate"}),
+		    Converted = Table.FromRecords(Table.TransformRows(WithRate, each [
+		        CoinId = [CoinId], Currency = [Currency], Date = [Date],
+		        Open = [Open] / [Rate], High = [High] / [Rate], Low = [Low] / [Rate], Close = [Close] / [Rate], Volume = [Volume] / [Rate]])),
+		    All = Table.Combine({UsdRows, Converted}),
+		    Typed = Table.TransformColumnTypes(All, {{"CoinId", type text}, {"Currency", type text}, {"Date", type date},
+		        {"Open", type number}, {"High", type number}, {"Low", type number}, {"Close", type number}, {"Volume", type number}})
+		in
+		    Typed
+	lineageTag: f52db246-def0-50d9-99f1-5b71371b3260
+	queryGroup: Staging
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,233 @@
+table 'Stock Info (Calculations)'
+	lineageTag: 5f1cca0b-c203-5fff-af98-1afe812dc7c9
+
+	measure #Rank = "#" & SELECTEDVALUE('Stock Info'[Rank])
+		lineageTag: 760a03b8-b057-57b5-b57b-cdf34d465da0
+
+	measure 'Name (Symbol)' = SELECTEDVALUE('Stock Info'[Name (Symbol)])
+		lineageTag: 5e007163-3066-5d4e-86f4-6eaeaf725756
+
+	measure Symbol/Currency = SELECTEDVALUE('Stock Info'[Symbol]) & " / " & [Cur Code]
+		lineageTag: 816465d3-88e4-5cdc-b7c4-4bbae28e8cc3
+
+	measure 'Exchange - Currency' = SELECTEDVALUE('Stock Info'[Exchange]) & "  •  " & [Cur Name] & " (" & [Cur Code] & ")"
+		lineageTag: 9877c9be-4d67-5955-8a5c-525d21795895
+
+	measure 'Name - Date Diff' = SELECTEDVALUE('Stock Info'[Name]) & " (variation sur " & [Interval Days] & " j)"
+		lineageTag: d8a2ea6b-4519-57f7-9a01-b19827ab6f1f
+
+	measure $Price = VAR __p = [Px Last] RETURN IF(NOT ISBLANK(__p), FORMAT(__p, "#,0.00") & " " & [Cur Sym])
+		lineageTag: fd0cc99c-7d45-5ee6-8a55-fde36ab0a5fa
+
+	measure Custom_Price = VAR __p = [Px Last] RETURN IF(NOT ISBLANK(__p), FORMAT(__p, "#,0.00") & " " & [Cur Sym])
+		lineageTag: 3b11c273-08dc-521e-a1b4-8fe0ad5b5e7a
+
+	measure Custom_Change =
+			VAR __c = [Chg]
+			VAR __p = [Chg %]
+			RETURN IF(NOT ISBLANK(__c), IF(__c >= 0, "+ ", "- ") & FORMAT(ABS(__c), "#,0.00") & " " & [Cur Sym] & " (" & FORMAT(ABS(__p), "0.00 %") & ")")
+		lineageTag: 7ac700bf-327e-5bf5-b659-1ff495c916b9
+
+	measure 'Custom_Change (1)' =
+			VAR __c = [Chg]
+			VAR __p = [Chg %]
+			RETURN IF(NOT ISBLANK(__c), IF(__c >= 0, "+", "-") & FORMAT(ABS(__c), "#,0.00") & " " & [Cur Sym] & " (" & FORMAT(ABS(__p), "0.00 %") & ")")
+		lineageTag: c50ba014-9a83-525f-8ca1-b1f2c2f3fa10
+
+	measure 'Custom_Change %' = VAR __p = [Chg %] RETURN IF(NOT ISBLANK(__p), IF(__p >= 0, "▲ ", "▼ ") & FORMAT(ABS(__p), "0.00 %"))
+		lineageTag: d8b32542-2fd6-51d6-bf90-3f03d9261e69
+
+	measure 'Price Change Color' = IF([Chg] >= 0, "#00D26A", "#F8312F")
+		lineageTag: d45312a5-d79a-5e3f-94a4-6bcf374016f1
+
+	measure $Open =
+			VAR __d = [Vis Last Date]
+			VAR __v = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), FORMAT(__v, "#,0.00") & " " & [Cur Sym])
+		lineageTag: cad024bd-9138-5789-94ee-7a070853f723
+
+	measure $Low =
+			VAR __d = [Vis Last Date]
+			VAR __v = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), FORMAT(__v, "#,0.00") & " " & [Cur Sym])
+		lineageTag: 234c258f-21cd-5b3a-b620-9384c2284ec4
+
+	measure $High =
+			VAR __d = [Vis Last Date]
+			VAR __v = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), FORMAT(__v, "#,0.00") & " " & [Cur Sym])
+		lineageTag: 0ced8b39-4d1e-56d7-baea-af721bdbcc74
+
+	measure Custom_OLHC =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			VAR __l = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			VAR __h = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), "Ouv. " & FORMAT(__o, "#,0.00") & " " & [Cur Sym] & "     Bas " & FORMAT(__l, "#,0.00") & " " & [Cur Sym] & "     Haut " & FORMAT(__h, "#,0.00") & " " & [Cur Sym] & "     Clôt. " & FORMAT(__c, "#,0.00") & " " & [Cur Sym])
+		lineageTag: a3c3caa8-8284-5eba-bfd6-e1ddd6d3ac9b
+
+	measure Custom_Indicators =
+			VAR __d = [Vis Last Date]
+			VAR __cap = [Cap USD] * [Rate]
+			VAR __vol = [Vol Last]
+			VAR __m20 = CALCULATE(SUM(OLHC[MA 20]), OLHC[Date] = __d) * [Rate]
+			VAR __m50 = CALCULATE(SUM(OLHC[SMA 50]), OLHC[Date] = __d) * [Rate]
+			VAR __vw = CALCULATE(SUM(OLHC[VWAP]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), "Capi. " & IF(ISBLANK(__cap), BLANK(), SWITCH(TRUE(), ABS(__cap) >= 1E12, FORMAT(__cap / 1E12, "#,0.0") & " T", ABS(__cap) >= 1E9, FORMAT(__cap / 1E9, "#,0.0") & " Md", ABS(__cap) >= 1E6, FORMAT(__cap / 1E6, "#,0.0") & " M", ABS(__cap) >= 1E3, FORMAT(__cap / 1E3, "#,0.0") & " k", FORMAT(__cap, "#,0.00")) & [Cur Sym]) & "     Vol. " & IF(ISBLANK(__vol), BLANK(), SWITCH(TRUE(), ABS(__vol) >= 1E12, FORMAT(__vol / 1E12, "#,0.0") & " T", ABS(__vol) >= 1E9, FORMAT(__vol / 1E9, "#,0.0") & " Md", ABS(__vol) >= 1E6, FORMAT(__vol / 1E6, "#,0.0") & " M", ABS(__vol) >= 1E3, FORMAT(__vol / 1E3, "#,0.0") & " k", FORMAT(__vol, "#,0.00"))) & "     MM20 " & FORMAT(__m20, "#,0") & "     MM50 " & FORMAT(__m50, "#,0") & "     VWAP " & FORMAT(__vw, "#,0"))
+		lineageTag: d98fc52b-d0ed-5626-b4cf-da1a469ba7fd
+
+	measure Custom_Interval = IF(NOT ISBLANK([Vis Last Date]), "Intervalle     " & FORMAT([Vis First Date], "d mmm yyyy") & " au " & FORMAT([Vis Last Date], "d mmm yyyy") & " (" & [Interval Days] & " j)")
+		lineageTag: c8a9a85d-6083-50fc-8348-f363aef2fc1b
+
+	measure Custom_Refresh = "Dernière actualisation     " & FORMAT([Global Last Date], "d mmm yyyy") & " (clôture)"
+		lineageTag: c7bc4dc0-2683-5b3e-bfc9-25794ddf32b1
+
+	measure Custom_MACD =
+			VAR __d = [Vis Last Date]
+			VAR __v = IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[MACD]), OLHC[Date] = __d) * [Rate])
+			RETURN IF(NOT ISBLANK(__v), "MACD " & FORMAT(__v, "#,0.00"))
+		lineageTag: 7419f540-4977-5439-bd4e-1283295a8504
+
+	measure Custom_Signal =
+			VAR __d = [Vis Last Date]
+			VAR __v = IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Signal]), OLHC[Date] = __d) * [Rate])
+			RETURN IF(NOT ISBLANK(__v), "Ligne de signal " & FORMAT(__v, "#,0.00"))
+		lineageTag: cd92abcf-ed72-5c09-9360-1183c58b6b98
+
+	measure Custom_RSI =
+			VAR __d = [Vis Last Date]
+			VAR __v = IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[RSI]), OLHC[Date] = __d))
+			RETURN IF(NOT ISBLANK(__v), "RSI (14 périodes) " & FORMAT(__v, "0.00"))
+		lineageTag: b2987353-85d1-5b46-8bca-a1bc9c87c0e8
+
+	measure 'Custom_Price Label' =
+			VAR __d = MAX(OLHC[Date])
+			VAR __l = [Last Visible Date]
+			RETURN IF(__d = __l, [Close (Last)])
+		formatString: #,0.00
+		lineageTag: 7506f925-2fdb-5962-b073-721b609b74b2
+
+	measure 'Market Cap (Short)' = VAR __v = [Cap USD] * [Rate] RETURN IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")) & [Cur Sym])
+		lineageTag: af52b674-3a2f-5bad-83fc-c61e0d635a57
+
+	measure 'Volume (Short)' = VAR __v = [Vol Last] RETURN IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")))
+		lineageTag: 87fc01d5-80ca-5fb9-bfcd-d7495d84b429
+
+	measure 'Revenue (Short)' = VAR __v = [Rev USD] * [Rate] RETURN IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")) & [Cur Sym])
+		lineageTag: 7b8dc11e-65c2-5733-964f-e49665443f9e
+
+	measure 'Revenue (ttm)' = [Rev USD] * [Rate]
+		formatString: #,0
+		lineageTag: 2d66e44d-9c8e-5272-ab6f-9db68de683b4
+
+	measure 'Price Range' =
+			VAR __s = [Start Date]
+			VAR __lo = CALCULATE(MIN(OLHC[Low]), KEEPFILTERS(OLHC[Date] >= __s)) * [Rate]
+			VAR __hi = CALCULATE(MAX(OLHC[High]), KEEPFILTERS(OLHC[Date] >= __s)) * [Rate]
+			RETURN IF(NOT ISBLANK(__lo), FORMAT(__lo, "#,0.00") & " " & [Cur Sym] & " - " & FORMAT(__hi, "#,0.00") & " " & [Cur Sym])
+		lineageTag: f36264b0-0695-5aa9-9558-2f08e3daa352
+
+	measure '52-Week Range' =
+			VAR __l = [Global Last Date]
+			VAR __lo = CALCULATE(MIN(OLHC[Low]), REMOVEFILTERS(OLHC[Date]), OLHC[Date] > __l - 365) * [Rate]
+			VAR __hi = CALCULATE(MAX(OLHC[High]), REMOVEFILTERS(OLHC[Date]), OLHC[Date] > __l - 365) * [Rate]
+			RETURN IF(NOT ISBLANK(__lo), FORMAT(__lo, "#,0.00") & " " & [Cur Sym] & " - " & FORMAT(__hi, "#,0.00") & " " & [Cur Sym])
+		lineageTag: 07757133-6be1-57ac-9f72-b8a174b1352a
+
+	measure 'Net Income (ttm)' = VAR __v = SUM('Stock Info'[Net Income TTM]) * [Rate] RETURN IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")) & [Cur Sym])
+		lineageTag: d778c359-c661-59dd-b0db-521fc9736a27
+
+	measure 'Shares Out' = VAR __v = SUM('Stock Info'[Shares Outstanding]) RETURN IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")))
+		lineageTag: 5491a82b-37d1-50f5-bfb2-91473d0d5c3e
+
+	measure 'EPS (ttm)' = FORMAT(SUM('Stock Info'[EPS TTM]) * [Rate], "#,0.00")
+		lineageTag: 98a11666-da52-56bc-93d6-c51b5ae6d6d3
+
+	measure 'Forward PE' = FORMAT(SUM('Stock Info'[Forward PE Ratio]), "0.00")
+		lineageTag: 26485d2e-decc-59c3-87a4-6ede74935fa9
+
+	measure Beta = FORMAT(SUM('Stock Info'[Beta Value]), "0.00")
+		lineageTag: ab17faed-961f-5d8f-81e5-8ebd100e7647
+
+	measure 'Price Target' =
+			VAR __t = SUM('Stock Info'[Target Price]) * [Rate]
+			VAR __p = [Px Last]
+			VAR __e = DIVIDE(__t - __p, __p)
+			RETURN IF(NOT ISBLANK(__t), FORMAT(__t, "#,0.00") & " " & [Cur Sym] & " (" & IF(__e >= 0, "+", "-") & FORMAT(ABS(__e), "0.00 %") & ")")
+		lineageTag: 956e987c-5e35-57d3-9a14-68f50bc1d975
+
+	measure 'Earnings Date' = FORMAT(MAX('Stock Info'[Last Earnings]), "dd/mm/yy")
+		lineageTag: 56985378-861d-5fe7-8c5c-68774f3495e6
+
+	measure 'Dividend & Yield' =
+			VAR __y = CALCULATE(MAX(Dividend[Year]))
+			VAR __usd = CALCULATE(SUM(Dividend[Dividend]), Dividend[Year] = __y)
+			VAR __d = __usd * [Rate]
+			VAR __px = DIVIDE([Px Last], [Rate])
+			RETURN IF(ISBLANK(__usd), "Aucun dividende", FORMAT(__d, "#,0.00") & " " & [Cur Sym] & " (" & FORMAT(DIVIDE(__usd, __px), "0.00 %") & ")")
+		lineageTag: 0ef91fc3-f40a-5a95-b51f-f17c3524416f
+
+	measure 'Ex-Dividend Date' = VAR __d = CALCULATE(MAX(Dividend[Ex-Dividend Date])) RETURN IF(ISBLANK(__d), "-", FORMAT(__d, "dd/mm/yy"))
+		lineageTag: 862e85ce-4181-5310-bf19-365eb3c052b2
+
+	measure 'Market Cap Growth' =
+			VAR __d0 = CALCULATE(MIN('Market Cap'[Date]))
+			VAR __v0 = CALCULATE(SUM('Market Cap'[Market Cap]), 'Market Cap'[Date] = __d0)
+			RETURN DIVIDE([Cap USD] - __v0, __v0)
+		formatString: 0 %
+		isHidden
+		lineageTag: 1ecf934d-51ac-51a2-9da9-e3c5d9b35e52
+
+	measure 'Custom_Market Cap (Change %)' = VAR __g = [Market Cap Growth] RETURN IF(NOT ISBLANK(__g), IF(__g >= 0, "▲ ", "▼ ") & FORMAT(ABS(__g), "#,0 %"))
+		lineageTag: 19cab171-a115-5656-8f57-39f6b24bc28e
+
+	measure 'Market Cap Change Color' = IF([Market Cap Growth] >= 0, "#00D26A", "#F8312F")
+		lineageTag: 8976e805-68ed-5bd7-a4fb-7e29777d7228
+
+	measure 'Website Note' = "Site de " & SELECTEDVALUE('Stock Info'[Symbol]) & " ↗"
+		lineageTag: 0c145522-410b-5243-8d98-3e1837113afb
+
+	measure 'Sort Price' = [Px Last]
+		formatString: #,0.00
+		isHidden
+		lineageTag: a4891b5e-e769-58a6-b3e4-252ff8513122
+
+	measure 'Sort Change' = [Chg %]
+		formatString: 0.00 %
+		isHidden
+		lineageTag: 6ec3f9f4-08a1-5a3d-87f3-d9564e8eeabf
+
+	measure 'Market Cap' = [Cap USD]
+		formatString: #,0
+		isHidden
+		lineageTag: 9b776d4b-9608-58fa-8160-f239f113efbc
+
+	measure 'Market Cap (Last)' = [Cap USD]
+		formatString: #,0
+		isHidden
+		lineageTag: 066bb6c0-50c9-5813-8e43-24f958d71a04
+
+	measure 'Sort Volume' = [Vol Last]
+		formatString: #,0
+		isHidden
+		lineageTag: 5854cc60-d833-5f3c-9fb5-6b699b84f72b
+
+	measure 'Sort Revenue' = [Rev USD]
+		formatString: #,0
+		isHidden
+		lineageTag: e1c49b64-7e56-51bb-b578-cb6a63d10b3f
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 20035d20-7dad-50a1-b446-3594ccef265c
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Stock Info (Calculations)' = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

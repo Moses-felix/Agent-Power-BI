@@ -1,0 +1,108 @@
+table 'OLHC (Calculations)'
+	lineageTag: aff99662-7018-5004-b1c3-27991f1ffc0e
+
+	measure 'Close (Last)' = [Px Last]
+		formatString: #,0.00
+		lineageTag: f8520aa0-aa7a-56ac-bdf5-a5a75f7dadc4
+
+	measure 'Low (Last)' = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: 87a81161-6a18-5be5-b067-31cfabc6bd59
+
+	measure 'High (Last)' = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		lineageTag: ab9448ff-d8ff-5c63-8fcc-b556b6f06d3f
+
+	measure 'Volume (Last)' = [Vol Last]
+		formatString: #,0
+		lineageTag: 4d2e995d-e983-529d-b6dc-06883ce3b170
+
+	measure 'Low Distance' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			VAR __h = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			VAR __l = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), MIN(__o, __c) - __l)
+		formatString: #,0.00
+		lineageTag: 1fd6bdbe-a2a7-5d08-ae07-4d5233c15b37
+
+	measure 'High Distance' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			VAR __h = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			VAR __l = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d), MAX(__o, __c) - __h)
+		formatString: #,0.00
+		lineageTag: 38b61fbd-61cb-57ac-9be3-ce98ea8fc91b
+
+	measure 'Bearish Candle' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			VAR __h = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			VAR __l = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d) && __c < __o, __o - __c)
+		formatString: #,0.00
+		lineageTag: 988a4043-c113-522b-97a4-d3e26958ff4a
+
+	measure 'Bullish Candle' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d) * [Rate]
+			VAR __h = CALCULATE(SUM(OLHC[High]), OLHC[Date] = __d) * [Rate]
+			VAR __l = CALCULATE(SUM(OLHC[Low]), OLHC[Date] = __d) * [Rate]
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * [Rate]
+			RETURN IF(NOT ISBLANK(__d) && __c >= __o, __c - __o)
+		formatString: #,0.00
+		lineageTag: e6453cf8-8ffd-5626-a97d-556378f30550
+
+	measure 'Date (First)' = CALCULATE([Vis First Date], ALLSELECTED(OLHC[Date]))
+		formatString: dd/mm/yyyy
+		lineageTag: 5812dee1-5435-5c6b-85bc-17c14bd0a137
+
+	measure 'Date (Last)' = CALCULATE([Vis Last Date], ALLSELECTED(OLHC[Date]))
+		formatString: dd/mm/yyyy
+		lineageTag: 7f918db8-9dba-52a7-9701-d23944dd8912
+
+	measure 'Low (Min)' =
+			VAR __s = [Start Date]
+			RETURN CALCULATE(MIN(OLHC[Low]), ALLSELECTED(OLHC[Date]), KEEPFILTERS(OLHC[Date] >= __s)) * [Rate] * 0.98
+		formatString: #,0.00
+		lineageTag: a1350fca-7ed0-5768-962c-00727ae7bf4d
+
+	measure 'High (Max)' =
+			VAR __s = [Start Date]
+			RETURN CALCULATE(MAX(OLHC[High]), ALLSELECTED(OLHC[Date]), KEEPFILTERS(OLHC[Date] >= __s)) * [Rate] * 1.02
+		formatString: #,0.00
+		lineageTag: 961c8421-63a6-5575-b5f7-03da9ba704ba
+
+	measure 'Volume (Green)' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d)
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d)
+			RETURN IF(ISFILTERED(Indicators[Volume]) && NOT ISBLANK(__d) && __c >= __o, CALCULATE(SUM(OLHC[Volume]), OLHC[Date] = __d))
+		formatString: #,0
+		lineageTag: 7b26932a-dafc-5ff6-a503-ca4cc64de77a
+
+	measure 'Volume (Red)' =
+			VAR __d = [Vis Last Date]
+			VAR __o = CALCULATE(SUM(OLHC[Open]), OLHC[Date] = __d)
+			VAR __c = CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d)
+			RETURN IF(ISFILTERED(Indicators[Volume]) && NOT ISBLANK(__d) && __c < __o, CALCULATE(SUM(OLHC[Volume]), OLHC[Date] = __d))
+		formatString: #,0
+		lineageTag: d29370bd-ac55-527d-b0c5-64716b939751
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 97d83698-c4c7-53b3-9057-423d28d79675
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'OLHC (Calculations)' = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

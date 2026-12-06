@@ -1,0 +1,239 @@
+/// Données de marché (fichier Pair Data), une ligne par crypto et par devise (USD, EUR, GBP).
+table Market
+	lineageTag: 7c5e72d1-b444-5382-a63a-cae99903967d
+
+	column CoinId
+		dataType: string
+		lineageTag: 632afe28-3c5d-5528-be83-b93fba6b98c2
+		summarizeBy: none
+		sourceColumn: CoinId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 758a4286-5227-569b-a5f8-a49847676d23
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		isHidden
+		lineageTag: 362619db-c87f-519f-a67e-900e4b247f95
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price
+		dataType: double
+		lineageTag: 204b9846-4d5e-552a-a7b9-9615debf47e4
+		summarizeBy: sum
+		sourceColumn: Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Chg 24h'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: ee5ce4f8-7d8c-5968-bc67-7c6613128c39
+		summarizeBy: none
+		sourceColumn: Chg 24h
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Chg 7d'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: add3f14d-217c-5293-920f-a3b4066aea64
+		summarizeBy: none
+		sourceColumn: Chg 7d
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Chg 30d'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 05e9b96a-bd88-54da-bcbd-8470bb5523cd
+		summarizeBy: none
+		sourceColumn: Chg 30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Volume 24h'
+		dataType: double
+		lineageTag: 2679f62f-4e4a-5315-9ad5-f36be55e6ea3
+		summarizeBy: sum
+		sourceColumn: Volume 24h
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Market Cap'
+		dataType: double
+		lineageTag: 3ca6d549-30f4-516e-8147-5882ed358b79
+		summarizeBy: sum
+		sourceColumn: Market Cap
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'All Time High'
+		dataType: double
+		lineageTag: dc065087-fb5c-5a5c-9824-1d3e8413145c
+		summarizeBy: none
+		sourceColumn: All Time High
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'All Time Low'
+		dataType: double
+		lineageTag: c6421460-61c2-561f-b514-78488542d854
+		summarizeBy: none
+		sourceColumn: All Time Low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Circulating Supply'
+		dataType: double
+		lineageTag: 3793cc0e-c435-5a62-bff3-b9dc97a2045b
+		summarizeBy: none
+		sourceColumn: Circulating Supply
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Supply'
+		dataType: double
+		lineageTag: 302ba789-8a72-5044-a487-3ebe70bde70c
+		summarizeBy: none
+		sourceColumn: Total Supply
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Max Supply'
+		dataType: double
+		lineageTag: 97f0693a-498e-5797-800e-8c0be7f2f376
+		summarizeBy: none
+		sourceColumn: Max Supply
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Last Updated'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 17e2a48a-9ba9-5037-a822-faa19beb2a39
+		summarizeBy: none
+		sourceColumn: Last Updated
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pair
+		dataType: string
+		lineageTag: c7ce8826-0879-5372-8166-ff21ceba8927
+		summarizeBy: none
+		sourceColumn: Pair
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Market = m
+		mode: import
+		source =
+				let
+				    // Prix, variations, volume et capitalisation par crypto et par devise (Pair Data) + offre (Coin Data), limités aux 50 cryptos
+				    List = #table(type table [CoinId = text, Symbol = text, #"List Order" = Int64.Type], {
+				        {"bitcoin", "BTC", 1},
+				        {"ethereum", "ETH", 2},
+				        {"tether", "USDT", 3},
+				        {"binancecoin", "BNB", 4},
+				        {"solana", "SOL", 5},
+				        {"ripple", "XRP", 6},
+				        {"usd-coin", "USDC", 7},
+				        {"dogecoin", "DOGE", 8},
+				        {"cardano", "ADA", 9},
+				        {"avalanche-2", "AVAX", 10},
+				        {"shiba-inu", "SHIB", 11},
+				        {"polkadot", "DOT", 12},
+				        {"chainlink", "LINK", 13},
+				        {"tron", "TRX", 14},
+				        {"matic-network", "MATIC", 15},
+				        {"litecoin", "LTC", 16},
+				        {"internet-computer", "ICP", 17},
+				        {"dai", "DAI", 18},
+				        {"filecoin", "FIL", 19},
+				        {"ethereum-classic", "ETC", 20},
+				        {"stellar", "XLM", 21},
+				        {"crypto-com-chain", "CRO", 22},
+				        {"hedera-hashgraph", "HBAR", 23},
+				        {"vechain", "VET", 24},
+				        {"fantom", "FTM", 25},
+				        {"maker", "MKR", 26},
+				        {"theta-token", "THETA", 27},
+				        {"thorchain", "RUNE", 28},
+				        {"fetch-ai", "FET", 29},
+				        {"monero", "XMR", 30},
+				        {"algorand", "ALGO", 31},
+				        {"flow", "FLOW", 32},
+				        {"quant-network", "QNT", 33},
+				        {"aave", "AAVE", 34},
+				        {"the-sandbox", "SAND", 35},
+				        {"axie-infinity", "AXS", 36},
+				        {"tezos", "XTZ", 37},
+				        {"chiliz", "CHZ", 38},
+				        {"eos", "EOS", 39},
+				        {"decentraland", "MANA", 40},
+				        {"helium", "HNT", 41},
+				        {"neo", "NEO", 42},
+				        {"pancakeswap-token", "CAKE", 43},
+				        {"kava", "KAVA", 44},
+				        {"iota", "IOTA", 45},
+				        {"oasis-network", "ROSE", 46},
+				        {"nervos-network", "CKB", 47},
+				        {"gnosis", "GNO", 48},
+				        {"bitcoin-gold", "BTG", 49},
+				        {"curve-dao-token", "CRV", 50}
+				    }),
+				    Up = Table.TransformColumns(#"Pair Data", {{"Currency", each Text.Upper(Text.Trim(Text.From(_))), type text}}),
+				    Src = Table.TransformColumnTypes(Up, {{"Symbol", type text}, {"Price", type number},
+				        {"Price Chg (24h)", type number}, {"Price Chg (7d)", type number}, {"Price Chg (30d)", type number}, {"Volume", type number},
+				        {"Market Cap", type number}, {"All Time High", type number}, {"All Time Low", type number}, {"Last Updated At", type number}}, "en-US"),
+				    Ids = Table.NestedJoin(Src, {"Symbol"}, List, {"Symbol"}, "L", JoinKind.Inner),
+				    IdsX = Table.ExpandTableColumn(Ids, "L", {"CoinId"}),
+				    // si un symbole apparaît plusieurs fois (fichier top 250), on garde la plus grosse capitalisation
+				    Ranked = Table.Sort(IdsX, {{"Market Cap", Order.Descending}}),
+				    Dedup = Table.Distinct(Table.Buffer(Ranked), {"Symbol", "Currency"}),
+				    WithPair = Table.AddColumn(Dedup, "PairX", each [Symbol] & "-" & [Currency], type text),
+				    Renamed = Table.RenameColumns(Table.RemoveColumns(WithPair, List.Intersect({{"Pair"}, Table.ColumnNames(WithPair)})),
+				        {{"PairX", "Pair"}, {"Price Chg (24h)", "Chg 24h"}, {"Price Chg (7d)", "Chg 7d"}, {"Price Chg (30d)", "Chg 30d"}, {"Volume", "Volume 24h"}}),
+				    Pct = Table.TransformColumns(Renamed, {{"Chg 24h", each if _ = null then null else _ / 100, type number},
+				        {"Chg 7d", each if _ = null then null else _ / 100, type number}, {"Chg 30d", each if _ = null then null else _ / 100, type number}}),
+				    Updated = Table.TransformColumns(Pct, {{"Last Updated At", each if _ = null then null else #datetime(1970, 1, 1, 0, 0, 0) + #duration(0, 0, 0, _), type datetime}}),
+				    UpdatedR = Table.RenameColumns(Updated, {{"Last Updated At", "Last Updated"}}),
+				    SupD = Table.Distinct(#"Coin Data", {"Symbol"}),
+				    Supply = Table.NestedJoin(UpdatedR, {"Symbol"}, SupD, {"Symbol"}, "Sup", JoinKind.LeftOuter),
+				    SupplyX = Table.ExpandTableColumn(Supply, "Sup", {"Circulating Supply", "Total Supply", "Max Supply"}),
+				    Typed = Table.TransformColumnTypes(SupplyX, {{"CoinId", type text}, {"Circulating Supply", type number}, {"Total Supply", type number}, {"Max Supply", type number}}, "en-US"),
+				    Cols = Table.SelectColumns(Typed, {"CoinId", "Currency", "Symbol", "Price", "Chg 24h", "Chg 7d", "Chg 30d", "Volume 24h", "Market Cap",
+				        "All Time High", "All Time Low", "Circulating Supply", "Total Supply", "Max Supply", "Last Updated", "Pair"})
+				in
+				    Cols
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

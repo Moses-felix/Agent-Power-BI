@@ -1,0 +1,27 @@
+relationship d0d9ed61-56ac-53f2-a7b5-1ccbd0af1c66
+	fromColumn: Fact_Incidence.SITE
+	toColumn: Dim_Site.SITE
+
+relationship 5ec83fed-a135-57ef-bff7-83f22fad569b
+	fromColumn: Fact_Incidence.SEXE
+	toColumn: Dim_Sexe.Code_Sexe
+
+relationship b7e1c1eb-9cc3-5858-9034-4628aeae5dd5
+	fromColumn: Fact_Incidence.ANNEE
+	toColumn: Dim_Annee.'Année'
+
+relationship d658dc3b-b82f-5162-809d-896571a16959
+	fromColumn: Fact_Incidence_Age.SITE
+	toColumn: Dim_Site.SITE
+
+relationship 87c295bb-fd4d-55d7-bba7-9a89fd3bac69
+	fromColumn: Fact_Incidence_Age.SEXE
+	toColumn: Dim_Sexe.Code_Sexe
+
+relationship ea7c5fac-bf22-59b6-8f07-36264a5dd9dc
+	fromColumn: Fact_Incidence_Age.ANNEE
+	toColumn: Dim_Annee.'Année'
+
+relationship ff32d6c4-6cf3-5fd2-8673-246efa346c82
+	fromColumn: Fact_Incidence_Age.AGECLASSE
+	toColumn: Dim_Age.AGECLASSE

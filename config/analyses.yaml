@@ -1,0 +1,257 @@
+# Analyses prêtes à l'emploi de chaque tableau de bord : utilisées par le Catalogue (historique)
+# et par le générateur de rapports (l'utilisateur coche ce qu'il veut voir).
+#
+# series       : évolution dans le temps. La requête renvoie « periode » (date ou année) et « valeur ».
+# repartitions : classement / parts. La requête renvoie « categorie » et « valeur » (triée, 15 lignes max).
+# format       : comme pour les KPI (entier | nombre | pourcentage | monnaie | monnaie_abrege | abrege)
+# periodicite  : mois | jour | annee (sert aux commentaires : « meilleur mois », dernière période incomplète...)
+# somme        : true si les parts du total ont un sens (ventes, cas...) ; false pour des taux ou des cours.
+
+nasdaq:
+  series:
+    - id: capitalisation
+      libelle: Capitalisation totale des 25 actions
+      format: monnaie_abrege
+      periodicite: mois
+      sql: |
+        WITH x AS (SELECT date_trunc('month', "Date") AS periode, Symbol, "Market Cap",
+                          row_number() OVER (PARTITION BY Symbol, date_trunc('month', "Date") ORDER BY "Date" DESC) AS rn
+                   FROM nasdaq.capitalisation)
+        SELECT periode, sum("Market Cap") AS valeur FROM x WHERE rn = 1 GROUP BY 1 ORDER BY 1
+    - id: chiffre_affaires
+      libelle: Chiffre d'affaires annuel cumulé
+      format: monnaie_abrege
+      periodicite: annee
+      sql: SELECT Year AS periode, sum(Revenue) AS valeur FROM nasdaq.chiffre_affaires GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: capitalisation_action
+      libelle: Capitalisation par action (dernier relevé)
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT Symbol AS categorie, "Market Cap" AS valeur FROM (
+          SELECT *, row_number() OVER (PARTITION BY Symbol ORDER BY "Date" DESC) AS rn FROM nasdaq.capitalisation)
+        WHERE rn = 1 ORDER BY valeur DESC LIMIT 15
+    - id: capitalisation_secteur
+      libelle: Capitalisation par secteur
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(s.Sector, 'Non renseigné') AS categorie, sum(c."Market Cap") AS valeur FROM (
+          SELECT *, row_number() OVER (PARTITION BY Symbol ORDER BY "Date" DESC) AS rn FROM nasdaq.capitalisation) c
+        LEFT JOIN nasdaq.stocks s ON s.Symbol = c.Symbol WHERE rn = 1 GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+
+superstore:
+  series:
+    - id: ventes
+      libelle: Ventes mensuelles
+      format: monnaie_abrege
+      periodicite: mois
+      sql: SELECT date_trunc('month', "Order Date") AS periode, sum("Sales") AS valeur FROM superstore.transactions GROUP BY 1 ORDER BY 1
+    - id: profit
+      libelle: Profit mensuel
+      format: monnaie_abrege
+      periodicite: mois
+      sql: SELECT date_trunc('month', "Order Date") AS periode, sum("Profit") AS valeur FROM superstore.transactions GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: ventes_region
+      libelle: Ventes par région
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(l."Region", 'Non renseignée') AS categorie, sum(t."Sales") AS valeur
+        FROM superstore.transactions t LEFT JOIN superstore.localisation l ON l."Postal Code" = t."Postal Code"
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: ventes_categorie
+      libelle: Ventes par catégorie de produits
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(p."Category", 'Non renseignée') AS categorie, sum(t."Sales") AS valeur
+        FROM superstore.transactions t LEFT JOIN superstore.produits p ON p."Product ID" = t."Product ID"
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: profit_sous_categorie
+      libelle: Profit par sous-catégorie
+      format: monnaie_abrege
+      somme: false
+      sql: |
+        SELECT coalesce(p."Sub-Category", 'Non renseignée') AS categorie, sum(t."Profit") AS valeur
+        FROM superstore.transactions t LEFT JOIN superstore.produits p ON p."Product ID" = t."Product ID"
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: ventes_segment
+      libelle: Ventes par segment de clientèle
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(c."Customer Segment", 'Non renseigné') AS categorie, sum(t."Sales") AS valeur
+        FROM superstore.transactions t LEFT JOIN superstore.clients c ON c."Customer ID" = t."Customer ID"
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+
+crypto:
+  repartitions:
+    - id: capitalisation_crypto
+      libelle: Capitalisation par cryptomonnaie
+      format: monnaie_abrege
+      somme: true
+      sql: SELECT Symbol AS categorie, "Market Cap" AS valeur FROM crypto.pair_data WHERE Currency = 'USD' ORDER BY 2 DESC LIMIT 15
+    - id: capitalisation_categorie
+      libelle: Capitalisation par catégorie
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(c.Category, 'Non classée') AS categorie, sum(p."Market Cap") AS valeur
+        FROM crypto.pair_data p LEFT JOIN crypto.category_data c ON c.Symbol = p.Symbol
+        WHERE p.Currency = 'USD' GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: variation_30j
+      libelle: Variation sur 30 jours par cryptomonnaie
+      format: pourcentage
+      somme: false
+      sql: |
+        SELECT Symbol AS categorie, "Price Chg (30d)" / 100 AS valeur FROM crypto.pair_data
+        WHERE Currency = 'USD' AND "Price Chg (30d)" IS NOT NULL ORDER BY 2 DESC LIMIT 15
+
+bourse:
+  series:
+    - id: capitalisation
+      libelle: Capitalisation cumulée des 25 actions
+      format: monnaie_abrege
+      periodicite: annee
+      sql: SELECT "Année" AS periode, sum("Capitalisation (#)") AS valeur FROM bourse.capitalisation_historique GROUP BY 1 ORDER BY 1
+    - id: chiffre_affaires
+      libelle: Chiffre d'affaires cumulé
+      format: monnaie_abrege
+      periodicite: annee
+      sql: SELECT "Année" AS periode, sum("CA (#)") AS valeur FROM bourse.revenus GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: capitalisation_industrie
+      libelle: Capitalisation par industrie (milliards $)
+      format: nombre
+      somme: true
+      sql: SELECT Industrie AS categorie, "Capitalisation (Md)" AS valeur FROM bourse.industries ORDER BY 2 DESC LIMIT 15
+    - id: rendement_action
+      libelle: Rendement cumulé par action
+      format: pourcentage
+      somme: false
+      sql: |
+        SELECT Symbole AS categorie, "Rendement cumulé %" AS valeur FROM bourse.cours
+        WHERE "Date" = (SELECT max("Date") FROM bourse.cours) ORDER BY 2 DESC LIMIT 15
+
+listes:
+  series:
+    - id: capitalisation
+      libelle: Capitalisation des valeurs suivies
+      format: monnaie_abrege
+      periodicite: jour
+      sql: |
+        SELECT "Date des cours" AS periode, sum(cap) AS valeur FROM (
+          SELECT "Date des cours", Symbole, any_value("Capitalisation (#)") AS cap FROM listes.historique GROUP BY 1, 2)
+        GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: variation_liste
+      libelle: Variation par liste
+      format: pourcentage
+      somme: false
+      sql: SELECT Liste AS categorie, "Variation %" AS valeur FROM listes.toutes_les_listes WHERE "Classée" ORDER BY 2 DESC LIMIT 15
+    - id: capitalisation_liste
+      libelle: Capitalisation par liste
+      format: monnaie_abrege
+      somme: false
+      sql: SELECT Liste AS categorie, sum("Capitalisation (#)") AS valeur FROM listes.valeurs_des_listes GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+
+marches:
+  series:
+    - id: apple
+      libelle: Cours de clôture d'Apple
+      format: monnaie
+      periodicite: jour
+      sql: SELECT "Date" AS periode, "Clôture" AS valeur FROM marches.aapl ORDER BY 1
+  repartitions:
+    - id: variation_marches
+      libelle: Variation du jour par marché
+      format: pourcentage
+      somme: false
+      sql: SELECT Nom AS categorie, "Variation %" AS valeur FROM marches.marches WHERE "Variation %" IS NOT NULL ORDER BY 2 DESC LIMIT 15
+    - id: articles_categorie
+      libelle: Articles d'actualité par catégorie
+      format: entier
+      somme: true
+      sql: SELECT "Catégorie" AS categorie, count(*) AS valeur FROM marches.actualites GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+
+cancers:
+  series:
+    - id: cas_tous
+      libelle: Nouveaux cas de cancer par an (tumeurs solides)
+      format: abrege
+      periodicite: annee
+      sql: SELECT ANNEE AS periode, sum(CAS_PRED) AS valeur FROM cancers.tsolides_tous_ages WHERE SITE = 'allcancer' GROUP BY 1 ORDER BY 1
+    - id: cas_hemato
+      libelle: Nouveaux cas d'hémopathies par an
+      format: abrege
+      periodicite: annee
+      sql: SELECT ANNEE AS periode, sum(CAS_PRED) AS valeur FROM cancers.hemato_tous_ages GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: cas_localisation
+      libelle: Nouveaux cas par localisation (dernière année)
+      format: abrege
+      somme: true
+      sql: |
+        SELECT coalesce(s.LABEL_SITE, t.SITE) AS categorie, sum(t.CAS_PRED) AS valeur
+        FROM cancers.tsolides_tous_ages t LEFT JOIN cancers.table_sites s ON s.SITE = t.SITE
+        WHERE t.SITE <> 'allcancer' AND t.ANNEE = (SELECT max(ANNEE) FROM cancers.tsolides_tous_ages)
+        GROUP BY 1 ORDER BY 2 DESC NULLS LAST LIMIT 15
+    - id: cas_sexe
+      libelle: Nouveaux cas par sexe (dernière année)
+      format: abrege
+      somme: true
+      sql: |
+        SELECT CASE SEXE WHEN 1 THEN 'Hommes' WHEN 2 THEN 'Femmes' ELSE 'Autre' END AS categorie, sum(CAS_PRED) AS valeur
+        FROM cancers.tsolides_tous_ages
+        WHERE SITE = 'allcancer' AND ANNEE = (SELECT max(ANNEE) FROM cancers.tsolides_tous_ages)
+        GROUP BY 1 ORDER BY 2 DESC
+    - id: cas_age
+      libelle: Nouveaux cas par classe d'âge (dernière année)
+      format: abrege
+      somme: true
+      sql: |
+        SELECT AGECLASSE AS categorie, sum(CAS_PRED) AS valeur FROM cancers.tsolides_par_age
+        WHERE SITE = 'allcancer' AND ANNEE = (SELECT max(ANNEE) FROM cancers.tsolides_par_age)
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+
+electronics:
+  series:
+    - id: ca_gagne
+      libelle: CA gagné par mois
+      format: monnaie_abrege
+      periodicite: mois
+      sql: |
+        SELECT date_trunc('month', close_date) AS periode, sum(close_value) AS valeur
+        FROM electronics.sales_pipeline WHERE deal_stage = 'Won' AND close_date IS NOT NULL GROUP BY 1 ORDER BY 1
+    - id: affaires_creees
+      libelle: Nouvelles affaires par mois
+      format: entier
+      periodicite: mois
+      sql: |
+        SELECT date_trunc('month', engage_date) AS periode, count(*) AS valeur
+        FROM electronics.sales_pipeline WHERE engage_date IS NOT NULL GROUP BY 1 ORDER BY 1
+  repartitions:
+    - id: ca_produit
+      libelle: CA gagné par produit
+      format: monnaie_abrege
+      somme: true
+      sql: SELECT product AS categorie, sum(close_value) AS valeur FROM electronics.sales_pipeline WHERE deal_stage = 'Won' GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: ca_bureau
+      libelle: CA gagné par bureau régional
+      format: monnaie_abrege
+      somme: true
+      sql: |
+        SELECT coalesce(e.regional_office, 'Non renseigné') AS categorie, sum(p.close_value) AS valeur
+        FROM electronics.sales_pipeline p LEFT JOIN electronics.sales_teams e ON e.sales_agent = p.sales_agent
+        WHERE p.deal_stage = 'Won' GROUP BY 1 ORDER BY 2 DESC LIMIT 15
+    - id: conversion_produit
+      libelle: Taux de conversion par produit
+      format: pourcentage
+      somme: false
+      sql: |
+        SELECT product AS categorie,
+               count(*) FILTER (WHERE deal_stage = 'Won') / nullif(count(*) FILTER (WHERE deal_stage IN ('Won', 'Lost')), 0) AS valeur
+        FROM electronics.sales_pipeline GROUP BY 1 ORDER BY 2 DESC NULLS LAST LIMIT 15

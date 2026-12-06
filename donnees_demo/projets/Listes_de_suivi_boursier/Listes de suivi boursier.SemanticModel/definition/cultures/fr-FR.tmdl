@@ -1,0 +1,155 @@
+cultureInfo fr-FR
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "toutes_les_listes.liste": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Toutes les listes",
+			          "ConceptualProperty": "Liste"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Listes": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dernière_actualisation.date_du_jour": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dernière actualisation",
+			          "ConceptualProperty": "Date du jour"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Aujourd'hui": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "valeurs_des_listes.svg_variation_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "SVG variation %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Var. %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "valeurs_des_listes.cours_veille": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "Cours veille"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Veille": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "valeurs_des_listes.variation__": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "Variation % (+)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variation %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "valeurs_des_listes.variation__1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "Variation % (-)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variation %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "valeurs_des_listes.symbole": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "Symbole"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "valeurs_des_listes.zéro": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Valeurs des listes",
+			          "ConceptualProperty": "Zéro"
+			        }
+			      },
+			      "State": "Generated"
+			    }
+			  }
+			}
+		contentType: json
+

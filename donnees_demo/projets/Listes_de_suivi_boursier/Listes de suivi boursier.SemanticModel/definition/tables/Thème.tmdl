@@ -1,0 +1,74 @@
+table Thème
+	lineageTag: 54f6902f-b7ae-595f-9dd2-c161e5884eb4
+
+	/// Couleur d'accent (violet)
+	measure 'Couleur principale' = "#9342E5"
+		lineageTag: 98c80a99-9d15-5e35-82c9-f474206d9274
+
+	/// 1 = bandeau défilant clair, 0 = bandeau défilant sombre
+	measure 'Afficher défilant' = IF ( SELECTEDVALUE ( 'Thème'[Thème], "Clair" ) = "Sombre", 0, 1 )
+		formatString: 0
+		lineageTag: c0adb917-fc0b-5bb9-82ea-cd4872361163
+
+	/// Couleur entièrement transparente (masque le texte de la colonne Zéro)
+	measure Transparent = "#FFFFFF00"
+		lineageTag: 1e494846-c685-5ea2-8a5e-b3c59916c8bb
+
+	column Thème
+		dataType: string
+		lineageTag: 2750de21-f479-5b38-91d0-67ff8e1af3dc
+		summarizeBy: none
+		sourceColumn: Thème
+
+		annotation SummarizationSetBy = Automatic
+
+	column Icône
+		dataType: string
+		lineageTag: 8378e122-189f-59f7-9422-7cc4e22c3c56
+		summarizeBy: none
+		sourceColumn: Icône
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fond 1'
+		dataType: string
+		lineageTag: 9137bf40-dc2a-5ff5-ad92-3607d4798a9e
+		summarizeBy: none
+		sourceColumn: Fond 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fond 2'
+		dataType: string
+		lineageTag: 037ccb8b-c932-59a1-b305-1fe5dbed0042
+		summarizeBy: none
+		sourceColumn: Fond 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Texte 2'
+		dataType: string
+		lineageTag: 2dfbdd4f-1045-518a-bb49-7f09a74aa574
+		summarizeBy: none
+		sourceColumn: Texte 2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Thème = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Thème" = text, #"Icône" = text, #"Fond 1" = text, #"Fond 2" = text, #"Texte 2" = text],
+				        {
+				            {"Clair", "☀", "#F2F2F2", "#E0E0E0", "#000000"},
+				            {"Sombre", "☾", "#000000", "#0D0D0D", "#FFFFFF"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

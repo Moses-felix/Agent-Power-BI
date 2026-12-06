@@ -1,0 +1,33 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DossierSource","FichierExcel","DossierIcones","Q_Classeur","Q_ModesExpedition","Transactions","Clients","Produits","Localisation","Icônes"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Transactions
+ref table Clients
+ref table Produits
+ref table Localisation
+ref table Icônes
+ref table Calendrier
+ref table _Mesures
+ref table 'Sélecteur métrique'
+ref table 'Top N'
+ref table 'Type acheteur'
+ref table 'Mode affichage'
+ref table 'Param Période'
+ref table 'Param Dimension'
+ref table 'Param Mesure'
+ref table 'Colonne migration'
+
+ref cultureInfo fr-FR
+

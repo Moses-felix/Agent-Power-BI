@@ -1,0 +1,126 @@
+table sales_pipeline
+	lineageTag: 96580493-38d8-4356-b57b-4fbaaddb6e22
+
+	column opportunity_id
+		dataType: string
+		lineageTag: e38201db-5086-4c77-ae79-00945a3e677b
+		summarizeBy: none
+		sourceColumn: opportunity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_agent
+		dataType: string
+		lineageTag: 5bae5266-4b48-4a40-9a8d-eaff4828946e
+		summarizeBy: none
+		sourceColumn: sales_agent
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: f23856ed-e6b1-44db-ab3c-bf9eb4aff2ab
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column account
+		dataType: string
+		lineageTag: 10c1a6da-a3b7-43de-b50d-c912caf480b2
+		summarizeBy: none
+		sourceColumn: account
+
+		annotation SummarizationSetBy = Automatic
+
+	column deal_stage
+		dataType: string
+		lineageTag: 8bdade05-8042-4b7d-93c9-712940b30666
+		summarizeBy: none
+		sourceColumn: deal_stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column engage_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: dc93a9f6-185e-4d9c-b79d-c60cbbdd575c
+		summarizeBy: none
+		sourceColumn: engage_date
+
+		variation Variation
+			isDefault
+			relationship: deeecea4-156d-4d51-9eda-ac0a25b2e3e7
+			defaultHierarchy: LocalDateTable_3fb10583-18dd-45e1-a705-bef6df0413e1.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column close_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7f4a2e9e-ebc1-4e72-8f7a-39c1e4b4a0c2
+		summarizeBy: none
+		sourceColumn: close_date
+
+		variation Variation
+			isDefault
+			relationship: 865c3fea-a544-4dc0-a1f3-2c4aaed71312
+			defaultHierarchy: LocalDateTable_00045eb5-7cea-4422-81b2-cd3dbe980735.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column close_value
+		dataType: int64
+		formatString: 0
+		lineageTag: 87ecfe72-5109-467e-ae4f-24d5e4b8225f
+		summarizeBy: sum
+		sourceColumn: close_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 18ad132f-d265-446b-bdb2-755d264bcd6a
+		summarizeBy: sum
+		sourceColumn: Année
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fin du mois'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: a9831316-b29e-4dc5-834f-9c7e2d9529b5
+		summarizeBy: none
+		sourceColumn: Fin du mois
+
+		variation Variation
+			isDefault
+			relationship: f58f1828-d2a8-41eb-8733-b4d5b645d9d1
+			defaultHierarchy: LocalDateTable_09a57108-fb65-46f2-b148-f9f2365db02d.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition sales_pipeline = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierSource & "sales_pipeline.csv"),[Delimiter=",", Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Type modifié" = Table.TransformColumnTypes(#"En-têtes promus",{{"opportunity_id", type text}, {"sales_agent", type text}, {"product", type text}, {"account", type text}, {"deal_stage", type text}, {"engage_date", type date}, {"close_date", type date}, {"close_value", Int64.Type}}),
+				    #"Valeur remplacée" = Table.ReplaceValue(#"Type modifié","GTXPro","GTX Pro",Replacer.ReplaceText,{"product"}),
+				    #"Ajoute de l'année" = Table.AddColumn(#"Valeur remplacée", "Année", each Date.Year([close_date]), Int64.Type),
+				    #"Fin de mois insérée" = Table.AddColumn(#"Ajoute de l'année", "Fin du mois", each Date.EndOfMonth([close_date]), type date)
+				in
+				    #"Fin de mois insérée"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

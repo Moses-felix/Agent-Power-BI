@@ -1,0 +1,80 @@
+table Thème
+	lineageTag: 148bdb4e-57c6-5c6a-8a64-f5379f93177b
+
+	/// Violet d'accent
+	measure 'Couleur principale' = "#7F56F2"
+		lineageTag: f6f10dce-695f-5771-959e-72f63475b4e7
+
+	/// Rose du dégradé
+	measure 'Couleur principale 2' = "#D861F8"
+		lineageTag: 010a7551-01b9-5128-b8ae-e13037250d62
+
+	measure Gris = "#8C8C8C"
+		lineageTag: 2660a1c7-d2c4-5f42-b6ce-7b90c67249ae
+
+	measure Transparent = "#FFFFFF00"
+		lineageTag: c2b3748e-cec4-5a50-8ca3-069754a69a2d
+
+	/// 1 = bandeau défilant clair, 0 = bandeau défilant sombre
+	measure 'Afficher défilant' = IF ( SELECTEDVALUE ( 'Thème'[Thème], "Clair" ) = "Sombre", 0, 1 )
+		formatString: 0
+		lineageTag: 2abf08e9-c811-5cba-96ff-fdc4fbda632b
+
+	column Thème
+		dataType: string
+		lineageTag: 27cf5588-9fb5-53da-b98a-644b26dddd0f
+		summarizeBy: none
+		sourceColumn: Thème
+
+		annotation SummarizationSetBy = Automatic
+
+	column Icône
+		dataType: string
+		lineageTag: a3919543-6a32-5e07-bc2a-0c1d2db44ad9
+		summarizeBy: none
+		sourceColumn: Icône
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fond 1'
+		dataType: string
+		lineageTag: f59daf25-1d51-5e58-9a07-e3d746b91bc4
+		summarizeBy: none
+		sourceColumn: Fond 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fond 2'
+		dataType: string
+		lineageTag: 20af5b6c-6c06-5590-849f-a566ffdcff95
+		summarizeBy: none
+		sourceColumn: Fond 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Texte 2'
+		dataType: string
+		lineageTag: 41c3ea20-641b-5468-97b0-56e2b8eff98a
+		summarizeBy: none
+		sourceColumn: Texte 2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Thème = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Thème" = text, #"Icône" = text, #"Fond 1" = text, #"Fond 2" = text, #"Texte 2" = text],
+				        {
+				            {"Clair", "☀", "#F2F2F2", "#E0E0E0", "#000000"},
+				            {"Sombre", "☾", "#000000", "#0D0D0D", "#FFFFFF"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

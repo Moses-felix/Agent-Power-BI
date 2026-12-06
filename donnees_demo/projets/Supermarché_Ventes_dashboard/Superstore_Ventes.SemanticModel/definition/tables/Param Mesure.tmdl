@@ -1,0 +1,50 @@
+table 'Param Mesure'
+	lineageTag: 1088fafb-49ba-4ccd-9dbc-19e95af39294
+
+	column 'Param Mesure'
+		dataType: string
+		lineageTag: 88ca8dc0-e33f-474b-8bae-9084e09582d2
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Param Mesure Ordre'
+
+		relatedColumnDetails
+			groupByColumn: 'Param Mesure Champs'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Mesure Champs'
+		dataType: string
+		isHidden
+		lineageTag: 52116434-7d5a-4ce0-9fd5-f1ba5ef25faf
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Param Mesure Ordre'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Mesure Ordre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44d6e814-4db8-4f27-9157-3532392c4580
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Param Mesure' = calculated
+		mode: import
+		source =
+				{
+				    ("Commandes", NAMEOF('_Mesures'[Nb commandes]), 0),
+				    ("Clients", NAMEOF('_Mesures'[Nb clients]), 1),
+				    ("Unités", NAMEOF('_Mesures'[Unités]), 2)
+				}
+

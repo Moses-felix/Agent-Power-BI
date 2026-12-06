@@ -1,0 +1,166 @@
+table Indicateurs
+	lineageTag: 1b6900c2-9023-54ff-a8e4-a38f143ce666
+
+	/// Moyenne mobile 7 séances (si le bouton est actif)
+	measure MM7 = IF ( ISFILTERED ( 'Indicateurs'[MM (7)] ), AVERAGE ( 'Cours'[Val MM7] ) )
+		formatString: #,0.00
+		lineageTag: c749c650-d7b9-5eb3-ab94-d06c26458387
+
+	measure MM25 = IF ( ISFILTERED ( 'Indicateurs'[MM (25)] ), AVERAGE ( 'Cours'[Val MM25] ) )
+		formatString: #,0.00
+		lineageTag: 511f4a69-28f9-5e80-bdc5-50d70f734283
+
+	measure MM99 = IF ( ISFILTERED ( 'Indicateurs'[MM (99)] ), AVERAGE ( 'Cours'[Val MM99] ) )
+		formatString: #,0.00
+		lineageTag: 467bfee2-f1d3-526c-9fdf-05ef3d679888
+
+	measure MM50 = IF ( ISFILTERED ( 'Indicateurs'[Croisement MM] ), AVERAGE ( 'Cours'[Val MM50] ) )
+		formatString: #,0.00
+		lineageTag: ea1a4cb8-9af6-5d47-a1fb-23600d885b59
+
+	measure 'Bollinger MM20' = IF ( ISFILTERED ( 'Indicateurs'[Bollinger] ), AVERAGE ( 'Cours'[Val MM20] ) )
+		formatString: #,0.00
+		lineageTag: c1adb881-f5f5-5c8f-bd76-477696fa5c13
+
+	measure 'Bollinger haut' = IF ( ISFILTERED ( 'Indicateurs'[Bollinger] ), AVERAGE ( 'Cours'[Val Boll haut] ) )
+		formatString: #,0.00
+		lineageTag: ae1542c9-03aa-5a2c-b140-767045dcf6e7
+
+	measure 'Bollinger bas' = IF ( ISFILTERED ( 'Indicateurs'[Bollinger] ), AVERAGE ( 'Cours'[Val Boll bas] ) )
+		formatString: #,0.00
+		lineageTag: ea3e049a-4bc5-59df-9908-f44e977f7993
+
+	/// MM20 au-dessus de la MM50 (ruban vert)
+	measure 'Ruban vert' =
+			IF ( ISFILTERED ( 'Indicateurs'[Croisement MM] ),
+			    VAR _a = AVERAGE ( 'Cours'[Val MM20] )
+			    VAR _b = AVERAGE ( 'Cours'[Val MM50] )
+			    RETURN IF ( _a >= _b, _a ) )
+		formatString: #,0.00
+		lineageTag: a248e532-5060-5889-aa0d-f831a179c650
+
+	/// MM20 sous la MM50 (ruban rouge)
+	measure 'Ruban rouge' =
+			IF ( ISFILTERED ( 'Indicateurs'[Croisement MM] ),
+			    VAR _a = AVERAGE ( 'Cours'[Val MM20] )
+			    VAR _b = AVERAGE ( 'Cours'[Val MM50] )
+			    RETURN IF ( _a < _b, _a ) )
+		formatString: #,0.00
+		lineageTag: 8239ccc8-35fe-5395-ba46-96a28362aa99
+
+	measure 'VWAP (courbe)' = IF ( ISFILTERED ( 'Indicateurs'[VWAP] ), AVERAGE ( 'Cours'[Val VWAP] ) )
+		formatString: #,0.00
+		lineageTag: ebdd15d9-fc4d-5645-a4ee-a64945cdfc97
+
+	measure MACD = AVERAGE ( 'Cours'[Val MACD] )
+		formatString: 0.00
+		lineageTag: 31594b31-80df-588a-b979-c60181498f8e
+
+	measure 'Ligne de signal' = AVERAGE ( 'Cours'[Val signal] )
+		formatString: 0.00
+		lineageTag: 0d3298a6-13c6-50d4-8766-726653575cfb
+
+	measure 'Histogramme vert' =
+			VAR _h = [MACD] - [Ligne de signal]
+			RETURN IF ( _h >= 0, _h )
+		formatString: 0.00
+		lineageTag: ec1e3fef-5f49-51be-8248-ebc5ab02adb9
+
+	measure 'Histogramme rouge' =
+			VAR _h = [MACD] - [Ligne de signal]
+			RETURN IF ( _h < 0, _h )
+		formatString: 0.00
+		lineageTag: 6084a2c1-abab-5295-94a5-74af7bffe1fb
+
+	measure RSI = AVERAGE ( 'Cours'[Val RSI] )
+		formatString: 0.00
+		lineageTag: c9700e98-80db-51ad-87db-992785a540cb
+
+	measure 'RSI surachat' = 70
+		formatString: 0
+		lineageTag: e0347816-4e70-5ff8-97df-d8ae08e48336
+
+	measure 'RSI survente' = 30
+		formatString: 0
+		lineageTag: a477b571-8927-5ca7-bc30-59960a21c79e
+
+	measure 'RSI vert' = IF ( [RSI] <= 30, [RSI] )
+		formatString: 0.00
+		lineageTag: ff0f70eb-7084-5227-b7c8-c83fa5e06852
+
+	measure 'RSI rouge' = IF ( [RSI] >= 70, [RSI] )
+		formatString: 0.00
+		lineageTag: 36a14bf7-3aa6-5744-8a50-0f0c45253015
+
+	column Volume
+		dataType: string
+		lineageTag: 3d62637b-b2b6-5135-947c-a08b6da92510
+		summarizeBy: none
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MM (7)'
+		dataType: string
+		lineageTag: e52dc917-5ff2-5671-997e-5b39c3588f71
+		summarizeBy: none
+		sourceColumn: MM (7)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MM (25)'
+		dataType: string
+		lineageTag: 48fe99c0-40dc-5c22-a383-86fd619d26f1
+		summarizeBy: none
+		sourceColumn: MM (25)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MM (99)'
+		dataType: string
+		lineageTag: 61daaf53-30d4-558d-b094-60b9df89c301
+		summarizeBy: none
+		sourceColumn: MM (99)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bollinger
+		dataType: string
+		lineageTag: 2df756a2-a4e8-574f-940a-e824b3c5e3b0
+		summarizeBy: none
+		sourceColumn: Bollinger
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Croisement MM'
+		dataType: string
+		lineageTag: c51f2152-588e-5f64-9044-eead4665b87e
+		summarizeBy: none
+		sourceColumn: Croisement MM
+
+		annotation SummarizationSetBy = Automatic
+
+	column VWAP
+		dataType: string
+		lineageTag: f483418c-05fb-53de-8957-9bfe82879bb1
+		summarizeBy: none
+		sourceColumn: VWAP
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Indicateurs = m
+		mode: import
+		source =
+				let
+				    // Une ligne : chaque colonne alimente un bouton (sélectionné = indicateur affiché)
+				    Source = #table(
+				        type table [#"Volume" = text, #"MM (7)" = text, #"MM (25)" = text, #"MM (99)" = text, #"Bollinger" = text, #"Croisement MM" = text, #"VWAP" = text],
+				        {
+				            {"Volume", "MM (7)", "MM (25)", "MM (99)", "Bandes de Bollinger", "Croisement de moyennes", "VWAP"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,1357 @@
+table _Mesures
+	lineageTag: b6373d1c-b3ba-465a-b83a-b3d009fb41f8
+
+	measure Ventes = SUM(Transactions[Montant ventes])
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs
+		lineageTag: 1bd955e6-1f61-42bd-8c3d-9256a5f8506b
+
+	measure 'Ventes AP' = CALCULATE([Ventes], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 40546417-1e14-4fdd-b0b8-cdbc2610ab46
+
+	measure 'Var Ventes' = [Ventes] - [Ventes AP]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 1f058ab1-2b26-4e76-a062-4813a14e0d0c
+
+	measure 'Var % Ventes' = DIVIDE([Ventes] - [Ventes AP], [Ventes AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: ccc1e249-451e-4a7d-8981-5e2adc3cb35a
+
+	measure 'Libellé var Ventes' =
+			VAR _ap = [Ventes AP]
+			VAR _d = [Var Ventes]
+			VAR _p = [Var % Ventes]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 4ad8ab41-b025-4438-89e5-9412f6e3985a
+
+	measure 'Couleur var Ventes' = IF([Mode actif] = "Sombre", IF([Var Ventes] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Ventes] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 60cd597f-f147-4a4e-8a3e-1855aa4d9ba3
+
+	measure 'Couleur var Ventes (fond bleu)' = IF([Var Ventes] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: e186ba58-56c2-456c-a3b4-6af62c3af7ad
+
+	measure Unités = SUM(Transactions[Quantité])
+		formatString: #,0
+		displayFolder: 1. Indicateurs
+		lineageTag: ccb08098-37d2-4f73-bc74-41a654df1f4b
+
+	measure 'Unités AP' = CALCULATE([Unités], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 14ef87c8-46a3-45bd-9fb4-875ab9387a45
+
+	measure 'Var Unités' = [Unités] - [Unités AP]
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: e88a7ac6-e182-433e-94cf-6575a97be75f
+
+	measure 'Var % Unités' = DIVIDE([Unités] - [Unités AP], [Unités AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 7980b4b9-2bd4-4548-b4eb-3ad81b99f4b7
+
+	measure 'Libellé var Unités' =
+			VAR _ap = [Unités AP]
+			VAR _d = [Var Unités]
+			VAR _p = [Var % Unités]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 4e5e16c2-f7b4-4ab4-8938-70eed2538e14
+
+	measure 'Couleur var Unités' = IF([Mode actif] = "Sombre", IF([Var Unités] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Unités] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: b707d459-95e8-444d-ba41-089b26e995c3
+
+	measure 'Couleur var Unités (fond bleu)' = IF([Var Unités] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: c528b339-331f-4e55-8925-f04447b6426d
+
+	measure Profit = SUM(Transactions[Montant profit])
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs
+		lineageTag: c2eca442-fc25-43f0-b993-68aa797a2f93
+
+	measure 'Profit AP' = CALCULATE([Profit], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 7a49b2a0-09da-46d1-a4d8-857603d72a0f
+
+	measure 'Var Profit' = [Profit] - [Profit AP]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 668d9d15-97c7-4910-8635-036bddaa551c
+
+	measure 'Var % Profit' = DIVIDE([Profit] - [Profit AP], [Profit AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 25298c6b-8705-4b94-ac8b-37206e96b702
+
+	measure 'Libellé var Profit' =
+			VAR _ap = [Profit AP]
+			VAR _d = [Var Profit]
+			VAR _p = [Var % Profit]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: aa6484cc-3a49-4736-a391-3e3d025eb851
+
+	measure 'Couleur var Profit' = IF([Mode actif] = "Sombre", IF([Var Profit] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Profit] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 5da8e1ab-88c7-4ccb-b278-00c3a86f8934
+
+	measure 'Couleur var Profit (fond bleu)' = IF([Var Profit] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 835b4391-1520-42fd-a6e7-8ca7d34657f7
+
+	measure CMV = [Ventes] - [Profit]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs
+		lineageTag: 2e5cce2c-5e3e-423c-9d3f-3b3d3208f734
+
+	measure 'CMV AP' = [Ventes AP] - [Profit AP]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 6c5b6928-b91b-4c46-a9f2-69929a04297e
+
+	measure 'Var CMV' = [CMV] - [CMV AP]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 3fe98426-858a-4baf-8e66-6ff7f543d19d
+
+	measure 'Var % CMV' = DIVIDE([CMV] - [CMV AP], [CMV AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 80421a91-342e-4b8b-b45d-538aecf4c55a
+
+	measure 'Libellé var CMV' =
+			VAR _ap = [CMV AP]
+			VAR _d = [Var CMV]
+			VAR _p = [Var % CMV]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 1a25d085-bf4b-426f-a84e-a7008e1dab11
+
+	measure 'Couleur var CMV' = IF([Mode actif] = "Sombre", IF([Var CMV] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var CMV] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 62cc756b-a2c7-48e4-a019-2fc9673e2c7a
+
+	measure 'Couleur var CMV (fond bleu)' = IF([Var CMV] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 4ad935ab-cbb4-454c-8a49-f93c985745c6
+
+	measure 'Nb commandes' = CALCULATE(DISTINCTCOUNT(Transactions[ID commande]), KEEPFILTERS(Transactions[Montant ventes] <> 0 || Transactions[Quantité] <> 0))
+		formatString: #,0
+		displayFolder: 1. Indicateurs
+		lineageTag: a41515f4-20e9-4411-bd42-db6df89e9840
+
+	measure 'Nb commandes AP' = CALCULATE([Nb commandes], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: b8022023-caf7-4ee2-93d0-59796b0f1896
+
+	measure 'Var Nb commandes' = [Nb commandes] - [Nb commandes AP]
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 9573714d-8b4e-40e4-ac7a-40ce0c25fde1
+
+	measure 'Var % Nb commandes' = DIVIDE([Nb commandes] - [Nb commandes AP], [Nb commandes AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 960dca43-cbc7-4d60-8a72-595214d44da4
+
+	measure 'Libellé var Nb commandes' =
+			VAR _ap = [Nb commandes AP]
+			VAR _d = [Var Nb commandes]
+			VAR _p = [Var % Nb commandes]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 0133623f-8eaf-407c-8589-c0ee88b03e82
+
+	measure 'Couleur var Nb commandes' = IF([Mode actif] = "Sombre", IF([Var Nb commandes] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Nb commandes] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 1ed0d4da-b49d-458e-b7b9-4f4b1562b1cc
+
+	measure 'Couleur var Nb commandes (fond bleu)' = IF([Var Nb commandes] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 5291db01-b40b-4c9b-a02f-bc0a01a2d9c3
+
+	measure 'Nb clients' = CALCULATE(DISTINCTCOUNT(Transactions[ID client]), KEEPFILTERS(Transactions[Montant ventes] <> 0 || Transactions[Quantité] <> 0))
+		formatString: #,0
+		displayFolder: 1. Indicateurs
+		lineageTag: 05ea8c3e-2be4-458e-8374-c4b6d92e1874
+
+	measure 'Nb clients AP' = CALCULATE([Nb clients], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 4a47b1ba-9e80-497f-a972-b6ebe2129041
+
+	measure 'Var Nb clients' = [Nb clients] - [Nb clients AP]
+		formatString: #,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: e8734ee5-878c-4491-962a-1afabdd91e58
+
+	measure 'Var % Nb clients' = DIVIDE([Nb clients] - [Nb clients AP], [Nb clients AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: aa2861ed-1c4d-46a7-9cc9-b3cedaef815d
+
+	measure 'Libellé var Nb clients' =
+			VAR _ap = [Nb clients AP]
+			VAR _d = [Var Nb clients]
+			VAR _p = [Var % Nb clients]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "#,0")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: eaaf6bee-23d9-4019-88bd-ee198841f6a0
+
+	measure 'Couleur var Nb clients' = IF([Mode actif] = "Sombre", IF([Var Nb clients] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Nb clients] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 5cc3d589-5b05-4996-97d6-7c42666bfa07
+
+	measure 'Couleur var Nb clients (fond bleu)' = IF([Var Nb clients] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: d4f66592-c8c2-40fd-8962-8b7c718a9c26
+
+	measure 'Prix moyen' = DIVIDE([Ventes], [Unités])
+		formatString: \$#,0.00
+		displayFolder: 1. Indicateurs
+		lineageTag: d62cd085-5243-4d12-81fc-89bd3076d27f
+
+	measure 'Prix moyen AP' = DIVIDE([Ventes AP], [Unités AP])
+		formatString: \$#,0.00
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 89f92246-fdd2-4619-94b8-967cd87ab1ed
+
+	measure 'Var Prix moyen' = [Prix moyen] - [Prix moyen AP]
+		formatString: \$#,0.00
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 59a46e84-020e-4cc7-a148-74c72ffdbd4b
+
+	measure 'Var % Prix moyen' = DIVIDE([Prix moyen] - [Prix moyen AP], [Prix moyen AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: dc9ffd00-608e-4efc-8d2a-d128097ac5a1
+
+	measure 'Libellé var Prix moyen' =
+			VAR _ap = [Prix moyen AP]
+			VAR _d = [Var Prix moyen]
+			VAR _p = [Var % Prix moyen]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0.00")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 0d5802f2-9b90-4b34-acd4-38810509da45
+
+	measure 'Couleur var Prix moyen' = IF([Mode actif] = "Sombre", IF([Var Prix moyen] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Prix moyen] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: b535933b-6af6-4839-8247-4d72a83bb587
+
+	measure 'Couleur var Prix moyen (fond bleu)' = IF([Var Prix moyen] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 6408c6b4-4641-45e7-bcfb-954951f4a06c
+
+	measure Démarque = SUM(Transactions[Taux remise])
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs
+		lineageTag: 03447f2f-21bb-4f8f-bc47-dfb47c9e10ab
+
+	measure 'Démarque AP' = CALCULATE([Démarque], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 3680f12f-d7a4-4cdf-a8a4-cca81d366593
+
+	measure 'Var Démarque' = [Démarque] - [Démarque AP]
+		formatString: \$#,0
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: 9ee32e47-dce9-4138-abda-7ba68ddb8454
+
+	measure 'Var % Démarque' = DIVIDE([Démarque] - [Démarque AP], [Démarque AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: bdbef04c-65f9-4dff-8c61-2be624220c63
+
+	measure 'Libellé var Démarque' =
+			VAR _ap = [Démarque AP]
+			VAR _d = [Var Démarque]
+			VAR _p = [Var % Démarque]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0.00")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: cdcdd654-5590-4d30-889f-959be20324bc
+
+	measure 'Couleur var Démarque' = IF([Mode actif] = "Sombre", IF([Var Démarque] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Démarque] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 34372aef-6b18-4519-b105-70215e030d31
+
+	measure 'Couleur var Démarque (fond bleu)' = IF([Var Démarque] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: e7c6ac93-4fcf-4438-8579-5394180cf9e9
+
+	measure 'Délai livraison' = CALCULATE(AVERAGE(Transactions[Délai livraison (jours)]), KEEPFILTERS(Transactions[Montant ventes] <> 0 || Transactions[Quantité] <> 0))
+		formatString: 0.00 "jours"
+		displayFolder: 1. Indicateurs
+		lineageTag: 4ee69581-900f-4d28-a256-e986fb70c823
+
+	measure 'Délai livraison AP' = CALCULATE([Délai livraison], SAMEPERIODLASTYEAR(Calendrier[Date]))
+		formatString: 0.00 "jours"
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: c2ae9a70-f1d3-48fc-88ab-d77dd87db6bd
+
+	measure 'Var Délai livraison' = [Délai livraison] - [Délai livraison AP]
+		formatString: 0.00 "jours"
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: e782e329-6bef-45ce-908f-820864ea076c
+
+	measure 'Var % Délai livraison' = DIVIDE([Délai livraison] - [Délai livraison AP], [Délai livraison AP])
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: f8042762-ef15-42de-b333-14ef35f99ece
+
+	measure 'Libellé var Délai livraison' =
+			VAR _ap = [Délai livraison AP]
+			VAR _d = [Var Délai livraison]
+			VAR _p = [Var % Délai livraison]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "0.00")
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: e5d79d0d-c1b8-4817-8e5e-8ab5142f083f
+
+	measure 'Couleur var Délai livraison' = IF([Mode actif] = "Sombre", IF([Var Délai livraison] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Délai livraison] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 2de456b4-d891-45e3-9c7d-35dac799a166
+
+	measure 'Couleur var Délai livraison (fond bleu)' = IF([Var Délai livraison] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: f87232a2-4e7a-4f3c-b1b3-75d1123d593e
+
+	measure Marge = DIVIDE([Profit], [Ventes])
+		formatString: 0.0%
+		displayFolder: 1. Indicateurs
+		lineageTag: 22e9c17a-9987-4000-a459-df741612bd2e
+
+	measure 'Marge AP' = DIVIDE([Profit AP], [Ventes AP])
+		formatString: 0.0%
+		displayFolder: 1. Indicateurs\Année précédente
+		lineageTag: 17366660-9a22-42b5-b1ad-26abb1de21eb
+
+	measure 'Var Marge' = [Marge] - [Marge AP]
+		formatString: 0.00%
+		displayFolder: 1. Indicateurs\Écarts
+		lineageTag: a7f2b48d-b13c-44cd-aa2b-f44bcf780fc2
+
+	measure 'Libellé var Marge' =
+			VAR _ap = [Marge AP]
+			VAR _d = [Var Marge]
+			RETURN
+			    IF(
+			        ISBLANK(_ap),
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_d) * 100, "0.00") & " % pts"
+			    )
+		displayFolder: 1. Indicateurs\Libellés
+		lineageTag: 9bc1f382-9f59-4902-bd5a-6998ea92f7d7
+
+	measure 'Couleur var Marge' = IF([Mode actif] = "Sombre", IF([Var Marge] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Marge] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 67a48635-7a24-4781-91af-31fd818b65ae
+
+	measure 'Couleur var Marge (fond bleu)' = IF([Var Marge] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 1. Indicateurs\Couleurs
+		lineageTag: 762c9d41-ddf9-4513-8f4b-d8fe821ff55e
+
+	measure 'Ventes par client' = DIVIDE([Ventes], [Nb clients])
+		formatString: \$#,0
+		displayFolder: 4. Clients
+		lineageTag: 5521391f-2d53-4b96-99f7-fe18e0ddb846
+
+	measure 'Ventes par client AP' = DIVIDE([Ventes AP], [Nb clients AP])
+		formatString: \$#,0
+		displayFolder: 4. Clients\Année précédente
+		lineageTag: 9c5e4c07-9aa2-49d8-afa8-bdf4342b6c6b
+
+	measure 'Var Ventes par client' = [Ventes par client] - [Ventes par client AP]
+		formatString: \$#,0
+		displayFolder: 4. Clients\Écarts
+		lineageTag: a2792732-0c85-4383-b99a-55f580cf8090
+
+	measure 'Var % Ventes par client' = DIVIDE([Ventes par client] - [Ventes par client AP], [Ventes par client AP])
+		formatString: 0.00%
+		displayFolder: 4. Clients\Écarts
+		lineageTag: 66213bd2-2499-4b25-b260-d2f21317898e
+
+	measure 'Libellé var Ventes par client' =
+			VAR _ap = [Ventes par client AP]
+			VAR _d = [Var Ventes par client]
+			VAR _p = [Var % Ventes par client]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0")
+			    )
+		displayFolder: 4. Clients\Libellés
+		lineageTag: 625342fa-3500-4a82-908c-ae2759efc763
+
+	measure 'Couleur var Ventes par client' = IF([Mode actif] = "Sombre", IF([Var Ventes par client] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Ventes par client] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: 7764e0bc-6e08-4e63-80fa-7babe2ed11f8
+
+	measure 'Couleur var Ventes par client (fond bleu)' = IF([Var Ventes par client] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: f2c0f054-d39f-42bb-8332-94e857e7f587
+
+	measure 'Unités par client' = DIVIDE([Unités], [Nb clients])
+		formatString: #,0
+		displayFolder: 4. Clients
+		lineageTag: 15eb4dab-2a5a-45cc-9a52-ef4b5049435e
+
+	measure 'Unités par client AP' = DIVIDE([Unités AP], [Nb clients AP])
+		formatString: #,0
+		displayFolder: 4. Clients\Année précédente
+		lineageTag: dc0beeaf-4229-4534-8ecd-6529cb583376
+
+	measure 'Var Unités par client' = [Unités par client] - [Unités par client AP]
+		formatString: #,0
+		displayFolder: 4. Clients\Écarts
+		lineageTag: 46d755a8-33e9-4644-b28f-e4df31bfd92e
+
+	measure 'Var % Unités par client' = DIVIDE([Unités par client] - [Unités par client AP], [Unités par client AP])
+		formatString: 0.00%
+		displayFolder: 4. Clients\Écarts
+		lineageTag: 9669067e-d63c-4cd4-abf5-f38abb5856de
+
+	measure 'Libellé var Unités par client' =
+			VAR _ap = [Unités par client AP]
+			VAR _d = [Var Unités par client]
+			VAR _p = [Var % Unités par client]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "#,0.0")
+			    )
+		displayFolder: 4. Clients\Libellés
+		lineageTag: dbe21c4b-41e5-46c1-830b-86c47b244e40
+
+	measure 'Couleur var Unités par client' = IF([Mode actif] = "Sombre", IF([Var Unités par client] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Unités par client] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: 179eb28c-8ca5-45cc-be77-941f54f281c8
+
+	measure 'Couleur var Unités par client (fond bleu)' = IF([Var Unités par client] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: be4e540f-6f42-40e1-b447-48c0d340b695
+
+	measure 'Profit par client' = DIVIDE([Profit], [Nb clients])
+		formatString: \$#,0
+		displayFolder: 4. Clients
+		lineageTag: e70145f1-2bc7-4565-bb36-896e7fc436a0
+
+	measure 'Profit par client AP' = DIVIDE([Profit AP], [Nb clients AP])
+		formatString: \$#,0
+		displayFolder: 4. Clients\Année précédente
+		lineageTag: ede44d44-c2de-40d1-87f9-76047dc7b182
+
+	measure 'Var Profit par client' = [Profit par client] - [Profit par client AP]
+		formatString: \$#,0
+		displayFolder: 4. Clients\Écarts
+		lineageTag: a659477f-0583-47cd-aec4-99b1e3189a19
+
+	measure 'Var % Profit par client' = DIVIDE([Profit par client] - [Profit par client AP], [Profit par client AP])
+		formatString: 0.00%
+		displayFolder: 4. Clients\Écarts
+		lineageTag: dce31102-c78d-4ee0-a956-9bc965b21119
+
+	measure 'Libellé var Profit par client' =
+			VAR _ap = [Profit par client AP]
+			VAR _d = [Var Profit par client]
+			VAR _p = [Var % Profit par client]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "$#,0")
+			    )
+		displayFolder: 4. Clients\Libellés
+		lineageTag: b0ceefd6-9a50-4a1b-a3e6-3d0385764821
+
+	measure 'Couleur var Profit par client' = IF([Mode actif] = "Sombre", IF([Var Profit par client] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Profit par client] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: d03dc5ba-4631-4b26-9aa7-b7a7be6f4bcc
+
+	measure 'Couleur var Profit par client (fond bleu)' = IF([Var Profit par client] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: b7753449-d266-4576-aac8-6ef393a93457
+
+	measure 'Commandes par client' = DIVIDE([Nb commandes], [Nb clients])
+		formatString: 0
+		displayFolder: 4. Clients
+		lineageTag: d66c765b-a307-413f-9388-3069c0c90d39
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Commandes par client AP' = DIVIDE([Nb commandes AP], [Nb clients AP])
+		formatString: 0.0
+		displayFolder: 4. Clients\Année précédente
+		lineageTag: e6260619-77e6-42c6-8302-02ad5a78ddff
+
+	measure 'Var Commandes par client' = [Commandes par client] - [Commandes par client AP]
+		formatString: 0.0
+		displayFolder: 4. Clients\Écarts
+		lineageTag: 837236a6-8178-4a79-acbd-9f6575a76b03
+
+	measure 'Var % Commandes par client' = DIVIDE([Commandes par client] - [Commandes par client AP], [Commandes par client AP])
+		formatString: 0.00%
+		displayFolder: 4. Clients\Écarts
+		lineageTag: fe9fdc52-0910-476c-9861-d23596316fe0
+
+	measure 'Libellé var Commandes par client' =
+			VAR _ap = [Commandes par client AP]
+			VAR _d = [Var Commandes par client]
+			VAR _p = [Var % Commandes par client]
+			RETURN
+			    IF(
+			        ISBLANK(_ap) || _ap = 0,
+			        "Pas de données AP",
+			        IF(_d >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0.00%") & " | " & IF(_d >= 0, "+", "-") & FORMAT(ABS(_d), "0.0")
+			    )
+		displayFolder: 4. Clients\Libellés
+		lineageTag: 7c6fc545-f6fb-4d9e-bbb2-9e7255f06954
+
+	measure 'Couleur var Commandes par client' = IF([Mode actif] = "Sombre", IF([Var Commandes par client] >= 0, "#7CF0A4", "#FF9AA5"), IF([Var Commandes par client] >= 0, "#15803D", "#DC2626"))
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: f79d580d-98c8-4c38-8158-8db83ca7f268
+
+	measure 'Couleur var Commandes par client (fond bleu)' = IF([Var Commandes par client] >= 0, "#B7F7C9", "#FFC9CE")
+		displayFolder: 4. Clients\Couleurs
+		lineageTag: 8ff47d29-6ddd-4bcb-9e36-aae742b1b6c7
+
+	measure 'Métrique sélectionnée' =
+			VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+			RETURN
+			    SWITCH(
+			        _m,
+			        "Ventes", [Ventes],
+			        "Unités", [Unités],
+			        "Profit", [Profit],
+			        "Marge", [Marge],
+			        "Commandes", [Nb commandes],
+			        "Clients", [Nb clients],
+			        "Démarque", [Démarque],
+			        "CMV", [CMV],
+			        "Prix", [Prix moyen],
+			        "Délai", [Délai livraison]
+			    )
+		displayFolder: 2. Sélecteur de métrique
+		lineageTag: c47f0dc9-d698-4555-8000-6ead79214d08
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Métrique sélectionnée AP' =
+			VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+			RETURN
+			    SWITCH(
+			        _m,
+			        "Ventes", [Ventes AP],
+			        "Unités", [Unités AP],
+			        "Profit", [Profit AP],
+			        "Marge", [Marge AP],
+			        "Commandes", [Nb commandes AP],
+			        "Clients", [Nb clients AP],
+			        "Démarque", [Démarque AP],
+			        "CMV", [CMV AP],
+			        "Prix", [Prix moyen AP],
+			        "Délai", [Délai livraison AP]
+			    )
+		displayFolder: 2. Sélecteur de métrique
+		lineageTag: 8241349a-0d63-45ee-8015-aa50f2dc74e3
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Var % métrique sélectionnée' = DIVIDE([Métrique sélectionnée] - [Métrique sélectionnée AP], [Métrique sélectionnée AP])
+		formatString: 0.0%
+		displayFolder: 2. Sélecteur de métrique
+		lineageTag: 7e5351df-c74f-4029-8c36-17aab2c9c179
+
+	measure 'Libellé classement' = "classement selon : " & LOWER(SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes"))
+		displayFolder: 2. Sélecteur de métrique
+		lineageTag: 562d585a-c08d-48c4-ab87-605748b81353
+
+	measure 'Valeur Top N' = SELECTEDVALUE('Top N'[Top N], 15)
+		formatString: 0
+		displayFolder: 2. Sélecteur de métrique
+		lineageTag: dfa9e201-3380-47b1-ab46-0fe996befe64
+
+	measure 'Top 10 clients' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Clients[Client]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Clients[Client]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= 10, _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: fb337d5d-a3ed-4240-b5a8-92c9db0bee10
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top 10 clients' =
+			IF(
+			    ISINSCOPE(Clients[Client]) && NOT ISBLANK([Top 10 clients]),
+			    RANKX(ALLSELECTED(Clients[Client]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: 37f60a40-641f-4741-8edd-5ec7d8cb3436
+
+	measure 'Top 10 produits' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Produits[Produit]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Produits[Produit]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= 10, _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: 082ed1a2-2873-4216-90cb-c11591cb281a
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top 10 produits' =
+			IF(
+			    ISINSCOPE(Produits[Produit]) && NOT ISBLANK([Top 10 produits]),
+			    RANKX(ALLSELECTED(Produits[Produit]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: 3525df12-5321-4b6b-b86b-6d1f1a7f2d55
+
+	measure 'Top N clients' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Clients[Client]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Clients[Client]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= [Valeur Top N], _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: 5df64ff1-b1d8-4000-ad1f-54072436c00d
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top N clients' =
+			IF(
+			    ISINSCOPE(Clients[Client]) && NOT ISBLANK([Top N clients]),
+			    RANKX(ALLSELECTED(Clients[Client]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: 1fdc8fd2-9e95-4e84-bca6-d9ba8d372e46
+
+	measure 'Top N produits' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Produits[Produit]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Produits[Produit]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= [Valeur Top N], _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: 3db734a9-f14d-4b87-b84d-3e56923a33d7
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top N produits' =
+			IF(
+			    ISINSCOPE(Produits[Produit]) && NOT ISBLANK([Top N produits]),
+			    RANKX(ALLSELECTED(Produits[Produit]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: 2ac2cf67-12ae-4d1b-a904-f765e7ab9c3d
+
+	measure 'Top 10 états' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Localisation[État]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Localisation[État]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= 10, _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: f66c85a4-06e9-41fb-a12c-13f5b25b3c94
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top 10 états' =
+			IF(
+			    ISINSCOPE(Localisation[État]) && NOT ISBLANK([Top 10 états]),
+			    RANKX(ALLSELECTED(Localisation[État]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: b0fb97d1-1b78-46fc-9ed0-fa226e4c5b77
+
+	measure 'Top 10 villes' =
+			VAR _v = [Métrique sélectionnée]
+			RETURN
+			    IF(
+			        ISINSCOPE(Localisation[Ville]) && NOT ISBLANK(_v),
+			        VAR _r = RANKX(ALLSELECTED(Localisation[Ville]), [Métrique sélectionnée], , DESC, Dense)
+			        RETURN IF(_r <= 10, _v)
+			    )
+		displayFolder: 3. Classements
+		lineageTag: 94dcb5a6-7859-417a-9615-c628a5bb3a3e
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				RETURN
+				    SWITCH(
+				        _m,
+				        "Ventes", "\$#,0",
+				        "Unités", "#,0",
+				        "Profit", "\$#,0",
+				        "Marge", "0.0%",
+				        "Commandes", "#,0",
+				        "Clients", "#,0",
+				        "Démarque", "\$#,0",
+				        "CMV", "\$#,0",
+				        "Prix", "\$#,0.00",
+				        "Délai", "0.00",
+				        "#,0"
+				    )
+
+	measure 'Rang top 10 villes' =
+			IF(
+			    ISINSCOPE(Localisation[Ville]) && NOT ISBLANK([Top 10 villes]),
+			    RANKX(ALLSELECTED(Localisation[Ville]), [Métrique sélectionnée], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 3. Classements
+		lineageTag: 6bf0f97a-09bb-4093-9b0d-7d94c2f532a8
+
+	measure 'Acheteurs fidèles' = COUNTROWS(FILTER(VALUES(Clients[ID client]), [Nb commandes] > 0 && [Nb commandes AP] > 0)) + 0
+		formatString: #,0
+		displayFolder: 4. Clients
+		lineageTag: 84f8e60c-d943-4e1b-a358-22337ce1abd4
+
+	measure 'Nouveaux acheteurs' = COUNTROWS(FILTER(VALUES(Clients[ID client]), [Nb commandes] > 0 && NOT ([Nb commandes AP] > 0))) + 0
+		formatString: #,0
+		displayFolder: 4. Clients
+		lineageTag: d823ee02-b198-4aaf-9f9f-d191c062ad8d
+
+	measure 'Acheteurs perdus' = COUNTROWS(FILTER(VALUES(Clients[ID client]), NOT ([Nb commandes] > 0) && [Nb commandes AP] > 0)) + 0
+		formatString: #,0
+		displayFolder: 4. Clients
+		lineageTag: 73065f2b-e2bb-4baa-8a14-4732fbd2acda
+
+	measure 'Libellé % fidèles' = FORMAT(DIVIDE([Acheteurs fidèles], [Nb clients]), "0%") & " des acheteurs AC"
+		displayFolder: 4. Clients
+		lineageTag: bcbaf9e8-cec0-4660-98bb-bc98cd111c1b
+
+	measure 'Libellé % nouveaux' = FORMAT(DIVIDE([Nouveaux acheteurs], [Nb clients]), "0%") & " des acheteurs AC"
+		displayFolder: 4. Clients
+		lineageTag: a90728d3-34b1-4ea1-b74e-4d0426507439
+
+	measure 'Libellé % perdus' = FORMAT(DIVIDE([Acheteurs perdus], [Nb clients AP]), "0%") & " des acheteurs AP"
+		displayFolder: 4. Clients
+		lineageTag: 0210efdd-27a1-4299-92b0-dc85476f92af
+
+	measure 'Nb acheteurs par type' =
+			SWITCH(
+			    SELECTEDVALUE('Type acheteur'[Type acheteur]),
+			    "Fidèle", [Acheteurs fidèles],
+			    "Nouveau", [Nouveaux acheteurs],
+			    "Perdu", [Acheteurs perdus]
+			)
+		formatString: #,0
+		displayFolder: 4. Clients
+		lineageTag: c3543b07-4518-476f-9533-441b279d3be2
+
+	measure 'Titre fiche client' = IF(HASONEVALUE(Clients[ID client]), SELECTEDVALUE(Clients[Nom client]), "Tous les clients")
+		displayFolder: 6. Fiches
+		lineageTag: 8614b9d9-7296-46e5-aab2-2f784a091350
+
+	measure 'Détail fiche client' =
+			IF(
+			    HASONEVALUE(Clients[ID client]),
+			    "ID client : " & SELECTEDVALUE(Clients[ID client]) & UNICHAR(10) &
+			    "Segment : " & SELECTEDVALUE(Clients[Segment]) & UNICHAR(10) &
+			    "Type : " & [Type client sélectionné],
+			    "Sélectionnez un client dans la recherche"
+			)
+		displayFolder: 6. Fiches
+		lineageTag: 34347e1c-816e-49d0-af7d-f3a178cc1d18
+
+	measure 'Type client sélectionné' =
+			SWITCH(
+			    TRUE(),
+			    [Nb commandes] > 0 && [Nb commandes AP] > 0, "Client fidèle",
+			    [Nb commandes] > 0, "Nouveau client",
+			    [Nb commandes AP] > 0, "Client perdu",
+			    "—"
+			)
+		displayFolder: 6. Fiches
+		lineageTag: 12ec2fb2-e4ee-4344-8895-703ccdd2c11c
+
+	measure 'Titre fiche produit' = IF(HASONEVALUE(Produits[ID produit]), SELECTEDVALUE(Produits[Nom produit]), "Tous les produits")
+		displayFolder: 6. Fiches
+		lineageTag: 6469f034-f80a-4ca0-a3de-fc488692f918
+
+	measure 'Détail fiche produit' =
+			IF(
+			    HASONEVALUE(Produits[ID produit]),
+			    "ID produit : " & SELECTEDVALUE(Produits[ID produit]) & UNICHAR(10) &
+			    "Catégorie : " & SELECTEDVALUE(Produits[Catégorie]) & UNICHAR(10) &
+			    "Sous-catégorie : " & SELECTEDVALUE(Produits[Sous-catégorie]),
+			    "Sélectionnez un produit dans la recherche"
+			)
+		displayFolder: 6. Fiches
+		lineageTag: e42264d4-ac1d-4d84-b9e4-e77aaccfa9a0
+
+	measure 'Image produit sélectionné' = IF(HASONEVALUE(Produits[ID produit]), SELECTEDVALUE(Produits[URL icône]))
+		displayFolder: 6. Fiches
+		lineageTag: 95dd5867-98cf-43c5-8a09-93f3a412580f
+		dataCategory: ImageUrl
+
+	measure 'Période des transactions' =
+			VAR _min = CALCULATE(MIN(Transactions[Date commande]), KEEPFILTERS(Transactions[Exercice] = "Année en cours"))
+			VAR _max = CALCULATE(MAX(Transactions[Date commande]), KEEPFILTERS(Transactions[Exercice] = "Année en cours"))
+			RETURN "Date de commande : " & FORMAT(_min, "dd/mm/yyyy") & " - " & FORMAT(_max, "dd/mm/yyyy")
+		displayFolder: 6. Fiches
+		lineageTag: bb73ad02-d5f4-4719-ac9e-cbca16645eea
+
+	measure 'Libellé commandes vs AP' =
+			VAR _d = [Var Nb commandes]
+			RETURN IF(ISBLANK([Nb commandes AP]), "Nouveau cette année", IF(_d >= 0, "▲ +", "▼ ") & FORMAT(_d, "0") & " vs AP")
+		displayFolder: 6. Fiches
+		lineageTag: d3aa0480-78b9-42ce-99aa-540d37e605ce
+
+	measure 'Meilleur produit (ID)' = MAXX(TOPN(1, VALUES(Produits[ID produit]), [Ventes], DESC), Produits[ID produit])
+		displayFolder: 5. Produits
+		lineageTag: 227376dc-74f9-497c-aea7-371de27b910b
+
+	measure 'Meilleur produit (nom)' = VAR _id = [Meilleur produit (ID)] RETURN LOOKUPVALUE(Produits[Nom produit], Produits[ID produit], _id)
+		displayFolder: 5. Produits
+		lineageTag: b8d2476b-570e-40b8-b339-9168b1ab1ab6
+
+	measure 'Meilleur produit (catégorie)' = VAR _id = [Meilleur produit (ID)] RETURN LOOKUPVALUE(Produits[Catégorie], Produits[ID produit], _id)
+		displayFolder: 5. Produits
+		lineageTag: 90e36306-dff9-4b75-877c-1973f5baf4f6
+
+	measure 'Meilleur produit (titre)' = [Meilleur produit (ID)] & UNICHAR(10) & "(" & [Meilleur produit (nom)] & ")"
+		displayFolder: 5. Produits
+		lineageTag: 120a0010-55b6-4602-88c2-f4800e46288e
+
+	measure 'Meilleur produit (image)' = VAR _id = [Meilleur produit (ID)] RETURN LOOKUPVALUE(Produits[URL icône], Produits[ID produit], _id)
+		displayFolder: 5. Produits
+		lineageTag: fb9f58a9-af0a-4362-abbb-ad974ec2aa8f
+		dataCategory: ImageUrl
+
+	measure 'Date du jour' =
+			
+			VAR _j = FORMAT(TODAY(), "dddd", "fr-FR")
+			VAR _m = FORMAT(TODAY(), "mmmm", "fr-FR")
+			RETURN
+			    UPPER(LEFT(_j, 1)) & MID(_j, 2, LEN(_j)) & " "
+			        & FORMAT(TODAY(), "d") & " "
+			        & UPPER(LEFT(_m, 1)) & MID(_m, 2, LEN(_m)) & " "
+			        & FORMAT(TODAY(), "yyyy")
+		displayFolder: 7. Affichage
+		lineageTag: 7150b523-bae0-4a35-ba38-dd25be271eb7
+
+	measure 'Dernière mise à jour' = "Mise à jour : " & FORMAT(CALCULATE(MAX(Transactions[Date commande]), ALL(Transactions)), "d mmm yyyy", "fr-FR")
+		displayFolder: 7. Affichage
+		lineageTag: c17137d1-6698-4b38-9cb6-61c6a21d2082
+
+	measure 'Titre graphique ventes' = "VENTES"
+		displayFolder: 7. Affichage
+		lineageTag: 9c8ea144-7142-4298-a9c6-0c2fd3e2e9d2
+
+	measure 'Mode actif' = "Sombre"
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: 249dcd48-8c54-4d3a-be1b-284efbee02fa
+
+	measure 'Couleur texte' = IF([Mode actif] = "Sombre", "#EAF1FF", "#1B2A4E")
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: dcc1ce7e-afb7-4650-b089-9e710cde3364
+
+	measure 'Couleur texte secondaire' = IF([Mode actif] = "Sombre", "#A9BCE0", "#5B6B8C")
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: e1d7bcbd-9fb3-4fef-8acb-fece45ad1d15
+
+	measure 'Couleur accent' = IF([Mode actif] = "Sombre", "#8FD3FF", "#0B2E6E")
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: d15e9efa-7167-4af4-85bd-b19f9a274e9f
+
+	measure 'Couleur étiquettes' = IF([Mode actif] = "Sombre", "#EAF1FF", "#1B2A4E")
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: ad69adaa-1acc-4acc-b209-fef7df61503e
+
+	measure 'Couleur axes' = IF([Mode actif] = "Sombre", "#B8C8E8", "#5B6B8C")
+		displayFolder: 8. Thème clair-sombre
+		lineageTag: d289be27-13ff-4696-a762-d91a7cdb05c3
+
+	measure 'Image segment' =
+			
+			VAR _fr = SELECTEDVALUE(Clients[Segment])
+			VAR _en = SELECTEDVALUE(Clients[Segment (EN)])
+			RETURN
+			    COALESCE(
+			        LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(_en)),
+			        LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(_fr))
+			    )
+		displayFolder: 4. Clients
+		lineageTag: cba7ba41-41b0-45af-828b-dc64cde4ff03
+
+	measure 'Image catégorie' =
+			
+			VAR _fr = SELECTEDVALUE(Produits[Catégorie])
+			VAR _en = SELECTEDVALUE(Produits[Catégorie (EN)])
+			RETURN
+			    COALESCE(
+			        LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(_en)),
+			        LOOKUPVALUE('Icônes'[URL image], 'Icônes'[Nom], LOWER(_fr))
+			    )
+		displayFolder: 5. Produits
+		lineageTag: 31bdec39-c37b-4446-9786-79df41df7998
+
+	measure 'Libellé var % métrique' =
+			VAR _p = [Var % métrique sélectionnée]
+			RETURN IF(ISBLANK(_p), BLANK(), IF(_p >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0%"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: c3bc6576-2d06-456e-8886-bf9744b67ad9
+
+	measure 'Fond badge Ventes' = IF(ISBLANK([Ventes AP]), "#C9D3E6", IF([Var Ventes] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 252b6e89-6a42-4268-a66d-b2806dd2912f
+
+	measure 'Texte badge Ventes' = IF(ISBLANK([Ventes AP]), "#33415C", IF([Var Ventes] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 72c1012a-92ec-4201-9684-1c39fe8de95e
+
+	measure 'Fond badge Unités' = IF(ISBLANK([Unités AP]), "#C9D3E6", IF([Var Unités] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: fa794b9b-8b7f-4bed-a90f-248bb7a77cb0
+
+	measure 'Texte badge Unités' = IF(ISBLANK([Unités AP]), "#33415C", IF([Var Unités] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 6bf6de13-a1e2-41ea-9402-45da759a6dbb
+
+	measure 'Fond badge Profit' = IF(ISBLANK([Profit AP]), "#C9D3E6", IF([Var Profit] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: a7c5785b-15b7-4e1d-9444-f68b68d0a0e6
+
+	measure 'Texte badge Profit' = IF(ISBLANK([Profit AP]), "#33415C", IF([Var Profit] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: dd043f02-262b-47c3-a9a1-f21aeff22e2d
+
+	measure 'Fond badge CMV' = IF(ISBLANK([CMV AP]), "#C9D3E6", IF([Var CMV] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 188c9155-bd66-4ba5-9e31-773c634e43bb
+
+	measure 'Texte badge CMV' = IF(ISBLANK([CMV AP]), "#33415C", IF([Var CMV] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 8affba30-f633-4b5f-93f1-89d50cd6e26f
+
+	measure 'Fond badge Nb commandes' = IF(ISBLANK([Nb commandes AP]), "#C9D3E6", IF([Var Nb commandes] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 6f47120a-88b5-4f94-998c-a5b6918e7b41
+
+	measure 'Texte badge Nb commandes' = IF(ISBLANK([Nb commandes AP]), "#33415C", IF([Var Nb commandes] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: e8b57d48-4099-4f6c-8437-1d42866214e0
+
+	measure 'Fond badge Nb clients' = IF(ISBLANK([Nb clients AP]), "#C9D3E6", IF([Var Nb clients] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: d165ee44-652b-40b8-b4a0-1f596369f9af
+
+	measure 'Texte badge Nb clients' = IF(ISBLANK([Nb clients AP]), "#33415C", IF([Var Nb clients] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 511c45f7-85a1-45d6-9688-481a09c57427
+
+	measure 'Fond badge Prix moyen' = IF(ISBLANK([Prix moyen AP]), "#C9D3E6", IF([Var Prix moyen] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: d27e09e2-3829-4a7b-a0d3-0ac8fe27d0d8
+
+	measure 'Texte badge Prix moyen' = IF(ISBLANK([Prix moyen AP]), "#33415C", IF([Var Prix moyen] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: f2371b3e-a90c-47b8-a892-c262a3f281e5
+
+	measure 'Fond badge Démarque' = IF(ISBLANK([Démarque AP]), "#C9D3E6", IF([Var Démarque] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 3554c44f-46e0-44bc-9e30-f3fcf8dd6187
+
+	measure 'Texte badge Démarque' = IF(ISBLANK([Démarque AP]), "#33415C", IF([Var Démarque] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: ffb186be-bfdb-41d4-9284-5fdf9d9239a7
+
+	measure 'Fond badge Délai livraison' = IF(ISBLANK([Délai livraison AP]), "#C9D3E6", IF([Var Délai livraison] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 37ea89f2-1ddb-4bec-a21a-ba7448145605
+
+	measure 'Texte badge Délai livraison' = IF(ISBLANK([Délai livraison AP]), "#33415C", IF([Var Délai livraison] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 7f7b7182-2003-4152-99c4-a5c0258a2024
+
+	measure 'Fond badge Marge' = IF(ISBLANK([Marge AP]), "#C9D3E6", IF([Var Marge] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 04dd2de5-bbf3-43d6-9f2c-1c2f97f441cc
+
+	measure 'Texte badge Marge' = IF(ISBLANK([Marge AP]), "#33415C", IF([Var Marge] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 8713ba05-5159-42ba-9d62-3ad4d94d9f91
+
+	measure 'Fond badge Ventes par client' = IF(ISBLANK([Ventes par client AP]), "#C9D3E6", IF([Var Ventes par client] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 38076cf7-1bd1-431c-98fc-295b4b3028df
+
+	measure 'Texte badge Ventes par client' = IF(ISBLANK([Ventes par client AP]), "#33415C", IF([Var Ventes par client] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 3e7d22db-f371-49c7-adc9-f7f7bc540593
+
+	measure 'Fond badge Unités par client' = IF(ISBLANK([Unités par client AP]), "#C9D3E6", IF([Var Unités par client] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: d30353f9-c46b-4c1e-94fb-4f58d51d7c2d
+
+	measure 'Texte badge Unités par client' = IF(ISBLANK([Unités par client AP]), "#33415C", IF([Var Unités par client] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 15253a21-fc41-4ce8-b5f0-17839525ac6c
+
+	measure 'Fond badge Profit par client' = IF(ISBLANK([Profit par client AP]), "#C9D3E6", IF([Var Profit par client] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: c8816054-25aa-4dda-bab9-ccdb65d1fc58
+
+	measure 'Texte badge Profit par client' = IF(ISBLANK([Profit par client AP]), "#33415C", IF([Var Profit par client] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: d049ad13-b10a-41d8-bda0-27e6fa25a2d5
+
+	measure 'Fond badge Commandes par client' = IF(ISBLANK([Commandes par client AP]), "#C9D3E6", IF([Var Commandes par client] >= 0, "#C8F7D4", "#FFD3D8"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 067990f3-020c-4ff3-93ad-2459d3b3e142
+
+	measure 'Texte badge Commandes par client' = IF(ISBLANK([Commandes par client AP]), "#33415C", IF([Var Commandes par client] >= 0, "#0E6B2E", "#B3141F"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: c1a5c7b6-8ef8-4c28-88a4-e726e99d7d73
+
+	measure 'Icône client' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4.2' fill='%239CC8FF'/><path d='M3.5 21.5c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z' fill='%239CC8FF'/></svg>"
+		displayFolder: 9. Mise en page V5
+		lineageTag: b305a8e8-f21f-463d-acd7-0f53888e84ab
+		dataCategory: ImageUrl
+
+	measure 'Icône produit' = COALESCE(SELECTEDVALUE(Produits[URL icône]), "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 3 6.5v11L12 22l9-4.5v-11z' fill='%23E9B872'/><path d='M12 11.5 3 6.5 12 2l9 4.5z' fill='%23F6D49A'/><path d='M12 11.5V22' stroke='%23B07D3A' stroke-width='1'/></svg>")
+		displayFolder: 9. Mise en page V5
+		lineageTag: 5a07c1db-25f0-445c-9ff7-a83d5f9f8a89
+		dataCategory: ImageUrl
+
+	measure 'Complément marge' = IF(ISBLANK([Marge]), BLANK(), 1 - [Marge])
+		formatString: 0%
+		displayFolder: 9. Mise en page V5
+		lineageTag: 44ee6ac9-d21f-4c7d-b2d9-0f4fd07f7b11
+
+	measure 'Ventes AC et AP' = SUM(Transactions[Montant ventes]) + SUM(Transactions[Montant ventes AP])
+		formatString: \$#,0
+		displayFolder: 9. Mise en page V5
+		lineageTag: 4da40cc1-251f-4823-b47e-a0845fc87c7a
+
+	measure 'Titre classement' = "classement selon : " & LOWER(SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 187e5070-53e5-4660-974f-3f614c349e0d
+
+	measure 'Total commandes' = [Nb commandes]
+		formatString: #,0
+		displayFolder: 9. Mise en page V5
+		lineageTag: a100e1fa-1789-45e2-8f7f-49b856cab368
+
+	measure 'Anneau Technologie' = CALCULATE([Métrique sélectionnée], KEEPFILTERS(Produits[Catégorie] = "Technologie"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: e3f184df-5f04-4427-b5c6-d7668b3c06c6
+
+	measure 'Anneau Technologie piste' = VAR _mx = MAXX(ALLSELECTED(Produits[Catégorie]), [Métrique sélectionnée]) RETURN MAX(0, _mx - [Anneau Technologie])
+		displayFolder: 9. Mise en page V5
+		lineageTag: e57201ec-9b51-431e-b892-2773fc73aae7
+
+	measure 'Libellé anneau Technologie' = VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes") VAR _v = [Anneau Technologie] RETURN "Technologie   " & SWITCH(TRUE(), _m = "Marge", FORMAT(_v, "0.0%"), _m = "Délai", FORMAT(_v, "0.00"), _m = "Prix", FORMAT(_v, "$#,0.00"), _m IN {"Ventes", "Profit", "CMV", "Démarque"}, FORMAT(_v / 1000, "$#,0") & "K", FORMAT(_v, "#,0"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: cce9010f-4892-4aea-89f4-53a2af908401
+
+	measure 'Anneau Fournitures' = CALCULATE([Métrique sélectionnée], KEEPFILTERS(Produits[Catégorie] = "Fournitures de bureau"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 232a16a1-ed94-4cd6-83d3-080969382d3e
+
+	measure 'Anneau Fournitures piste' = VAR _mx = MAXX(ALLSELECTED(Produits[Catégorie]), [Métrique sélectionnée]) RETURN MAX(0, _mx - [Anneau Fournitures])
+		displayFolder: 9. Mise en page V5
+		lineageTag: 3a8c9b3d-e877-42e6-bb07-91f71c030fe8
+
+	measure 'Libellé anneau Fournitures' = VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes") VAR _v = [Anneau Fournitures] RETURN "Fournitures de bureau   " & SWITCH(TRUE(), _m = "Marge", FORMAT(_v, "0.0%"), _m = "Délai", FORMAT(_v, "0.00"), _m = "Prix", FORMAT(_v, "$#,0.00"), _m IN {"Ventes", "Profit", "CMV", "Démarque"}, FORMAT(_v / 1000, "$#,0") & "K", FORMAT(_v, "#,0"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 78ba01cf-fd27-40a9-aec0-13a37a9e87bb
+
+	measure 'Anneau Mobilier' = CALCULATE([Métrique sélectionnée], KEEPFILTERS(Produits[Catégorie] = "Mobilier"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: 8e47f01d-e1d0-492f-b527-bbd6a1f039cd
+
+	measure 'Anneau Mobilier piste' = VAR _mx = MAXX(ALLSELECTED(Produits[Catégorie]), [Métrique sélectionnée]) RETURN MAX(0, _mx - [Anneau Mobilier])
+		displayFolder: 9. Mise en page V5
+		lineageTag: 422eacac-582c-44f4-99a1-81f34b7820fc
+
+	measure 'Libellé anneau Mobilier' = VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes") VAR _v = [Anneau Mobilier] RETURN "Mobilier   " & SWITCH(TRUE(), _m = "Marge", FORMAT(_v, "0.0%"), _m = "Délai", FORMAT(_v, "0.00"), _m = "Prix", FORMAT(_v, "$#,0.00"), _m IN {"Ventes", "Profit", "CMV", "Démarque"}, FORMAT(_v / 1000, "$#,0") & "K", FORMAT(_v, "#,0"))
+		displayFolder: 9. Mise en page V5
+		lineageTag: dde9a186-d769-49f9-b91c-466bb4688156
+
+	measure 'Anneau vide' = MAXX(ALLSELECTED(Produits[Catégorie]), [Métrique sélectionnée]) / 3
+		displayFolder: 9. Mise en page V5
+		lineageTag: c7b5316c-f77f-456b-8f9d-5a25c058911e
+
+	measure 'Acheteurs migration' =
+			VAR _c = SELECTEDVALUE('Colonne migration'[Colonne])
+			VAR _t = SELECTEDVALUE('Type acheteur'[Type acheteur])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        _t = "Fidèle", [Acheteurs fidèles],
+			        _c = "Acheteurs AP" && _t = "Perdu", [Acheteurs perdus],
+			        _c = "Acheteurs AC" && _t = "Nouveau", [Nouveaux acheteurs]
+			    )
+		formatString: #,0
+		displayFolder: 9. Mise en page V5
+		lineageTag: 02daee63-5641-44d8-be37-1435efc847e2
+
+	measure 'Métrique (étiquette)' = [Métrique sélectionnée]
+		displayFolder: 9. Mise en page V5
+		lineageTag: 8364e6c5-f9e5-45af-8ac9-5e12a8500ece
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				VAR _v = ABS([Métrique sélectionnée])
+				VAR _cur = IF(_m IN {"Ventes", "Profit", "CMV", "Démarque"}, "\$", "")
+				VAR _base =
+				    SWITCH(
+				        TRUE(),
+				        _m = "Marge", "0.0%",
+				        _m = "Délai", "0.00",
+				        _m = "Prix", "\$#,0.00",
+				        _v >= 100000, _cur & "#,0.00,,""M""",
+				        _cur & "#,0"
+				    )
+				VAR _p = [Var % métrique sélectionnée]
+				VAR _txt = IF(ISBLANK(_p), "", "  " & IF(_p >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0%"))
+				RETURN _base & """" & _txt & """"
+
+	measure 'Top 10 états (étiquette)' = [Top 10 états]
+		displayFolder: 9. Mise en page V5
+		lineageTag: fe997eac-f485-4acf-982f-679392470710
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				VAR _v = ABS([Métrique sélectionnée])
+				VAR _cur = IF(_m IN {"Ventes", "Profit", "CMV", "Démarque"}, "\$", "")
+				VAR _base =
+				    SWITCH(
+				        TRUE(),
+				        _m = "Marge", "0.0%",
+				        _m = "Délai", "0.00",
+				        _m = "Prix", "\$#,0.00",
+				        _v >= 10000, _cur & "#,0,""K""",
+				        _cur & "#,0"
+				    )
+				VAR _p = [Var % métrique sélectionnée]
+				VAR _txt = IF(ISBLANK(_p), "", " | " & IF(_p >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0%"))
+				RETURN _base & """" & _txt & """"
+
+	measure 'Top 10 villes (étiquette)' = [Top 10 villes]
+		displayFolder: 9. Mise en page V5
+		lineageTag: fe505e9b-1a0e-4af9-b56e-5d50dce2b264
+
+		formatStringDefinition =
+				VAR _m = SELECTEDVALUE('Sélecteur métrique'[Métrique], "Ventes")
+				VAR _v = ABS([Métrique sélectionnée])
+				VAR _cur = IF(_m IN {"Ventes", "Profit", "CMV", "Démarque"}, "\$", "")
+				VAR _base =
+				    SWITCH(
+				        TRUE(),
+				        _m = "Marge", "0.0%",
+				        _m = "Délai", "0.00",
+				        _m = "Prix", "\$#,0.00",
+				        _v >= 10000, _cur & "#,0,""K""",
+				        _cur & "#,0"
+				    )
+				VAR _p = [Var % métrique sélectionnée]
+				VAR _txt = IF(ISBLANK(_p), "", " | " & IF(_p >= 0, "▲ ", "▼ ") & FORMAT(ABS(_p), "0%"))
+				RETURN _base & """" & _txt & """"
+
+	measure 'Profit moyen par ligne' = DIVIDE([Profit], CALCULATE(COUNTROWS(Transactions), KEEPFILTERS(Transactions[Montant ventes] <> 0 || Transactions[Quantité] <> 0)))
+		formatString: \$#,0.00
+		displayFolder: 9. Mise en page V5
+		lineageTag: bc492f55-fb4b-4b47-be89-c9e49ec10c5c
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 2fa157ea-93d2-48df-b81d-b3c31a6ea005
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

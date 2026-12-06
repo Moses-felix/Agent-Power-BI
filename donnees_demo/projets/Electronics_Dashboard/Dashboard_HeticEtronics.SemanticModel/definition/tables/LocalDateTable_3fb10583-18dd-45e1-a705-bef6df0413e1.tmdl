@@ -1,0 +1,111 @@
+table LocalDateTable_3fb10583-18dd-45e1-a705-bef6df0413e1
+	isHidden
+	showAsVariationsOnly
+	lineageTag: 0d390f6c-a11a-4fba-9ece-16e35e6bfb1f
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: d5253733-0884-4841-8a1e-eae56e1fcb20
+		dataCategory: PaddedDateTableDates
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = User
+
+	column Année = YEAR([Date])
+		dataType: int64
+		isHidden
+		lineageTag: 0bd011e8-af1a-462b-b06a-234fe2567011
+		dataCategory: Years
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = Year
+
+	column NoMois = MONTH([Date])
+		dataType: int64
+		isHidden
+		lineageTag: f9e393ee-8c11-4bfc-b463-4b6b62843f16
+		dataCategory: MonthOfYear
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = MonthNumber
+
+	column Mois = FORMAT([Date], "MMMM")
+		dataType: string
+		isHidden
+		lineageTag: 05794c95-a5ba-4b4f-ba65-03f9431d5b69
+		dataCategory: Months
+		summarizeBy: none
+		sortByColumn: NoMois
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = Month
+
+	column NoTrimestre = INT(([NoMois] + 2) / 3)
+		dataType: int64
+		isHidden
+		lineageTag: 23ba52d2-c793-4a96-950d-406aa6693bfe
+		dataCategory: QuarterOfYear
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = QuarterNumber
+
+	column Trimestre = "Qtr " & [NoTrimestre]
+		dataType: string
+		isHidden
+		lineageTag: 7cbfdf5f-b676-4fef-b9b8-ac5176090302
+		dataCategory: Quarters
+		summarizeBy: none
+		sortByColumn: NoTrimestre
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = Quarter
+
+	column Jour = DAY([Date])
+		dataType: int64
+		isHidden
+		lineageTag: c8aa308c-9877-43d3-9848-b6788c0624fd
+		dataCategory: DayOfMonth
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+		annotation TemplateId = Day
+
+	hierarchy 'Hiérarchie de dates'
+		lineageTag: ad5f4613-712e-4b43-a721-5a00d92cc76b
+
+		level Année
+			lineageTag: ef4d0d72-8051-4013-9476-ac73d909618d
+			column: Année
+
+		level Trimestre
+			lineageTag: fa553721-add0-474d-8b94-a9bc0d203604
+			column: Trimestre
+
+		level Mois
+			lineageTag: 0809dffd-25e4-438c-8237-854da3583e34
+			column: Mois
+
+		level Jour
+			lineageTag: 884d935c-b647-460c-9736-a375bda5ddbe
+			column: Jour
+
+		annotation TemplateId = DateHierarchy
+
+	partition LocalDateTable_3fb10583-18dd-45e1-a705-bef6df0413e1 = calculated
+		mode: import
+		source = Calendar(Date(Year(MIN('sales_pipeline'[engage_date])), 1, 1), Date(Year(MAX('sales_pipeline'[engage_date])), 12, 31))
+
+	annotation __PBI_LocalDateTable = true
+

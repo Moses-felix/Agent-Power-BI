@@ -1,0 +1,19 @@
+table Calc_Others
+	lineageTag: 6308fc92-2b2e-5316-a2f3-0d3f2297125e
+
+	measure 'Transparent Color' = "#00000000"
+		lineageTag: 8fc51832-3c6b-55bc-afe2-da87401512e2
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: e4bb719c-060b-5c70-ad98-9cb80d2abf0c
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calc_Others = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

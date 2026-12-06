@@ -1,0 +1,24 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Actualités","Images","Marchés","Thème","Dernière actualisation","AAPL","DossierSource","FichierExcel","Q_Classeur","Q_Fueille"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Actualités
+ref table Images
+ref table Marchés
+ref table Thème
+ref table 'Dernière actualisation'
+ref table AAPL
+ref table Q_Classeur
+
+ref cultureInfo fr-FR
+

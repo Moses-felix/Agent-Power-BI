@@ -1,0 +1,40 @@
+table Ajustement
+	lineageTag: 7f1a15b3-4a95-53e5-8098-48fa53f21367
+
+	/// Fond de l'interrupteur « Ajustement des cours »
+	measure 'Couleur fond' = IF ( ISFILTERED ( 'Ajustement'[Ajustement] ), "#7F56F2", "#BFBFBF" )
+		lineageTag: 9b2fcee8-afdd-516c-9e3f-532cc52078de
+
+	column Ajustement
+		dataType: string
+		lineageTag: babfe56b-b9dd-5f46-9719-5797a488c81b
+		summarizeBy: none
+		sourceColumn: Ajustement
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Couleur pastille'
+		dataType: string
+		lineageTag: b662378a-7800-52de-b3a8-da8dd81317bf
+		summarizeBy: none
+		sourceColumn: Couleur pastille
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ajustement = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [#"Ajustement" = text, #"Couleur pastille" = text],
+				        {
+				            {" ⬤", "#FFFFFF"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

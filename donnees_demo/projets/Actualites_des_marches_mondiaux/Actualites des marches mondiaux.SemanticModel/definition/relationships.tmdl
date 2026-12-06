@@ -1,0 +1,4 @@
+relationship 2f41a2ba-5610-5248-83ff-927458fb8655
+	fromColumn: Images.Index
+	toColumn: Actualités.Index
+

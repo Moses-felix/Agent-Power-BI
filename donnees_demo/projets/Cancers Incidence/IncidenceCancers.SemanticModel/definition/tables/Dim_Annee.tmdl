@@ -1,0 +1,38 @@
+/// Années 1990-2023 (2019+ = projections).
+table Dim_Annee
+	lineageTag: 4dc915c5-7c3b-5ea6-b021-7c267c2f55b2
+
+	column 'Année'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ca4aee9-6313-5b51-a923-e7d337a7ccf6
+		summarizeBy: none
+		sourceColumn: Année
+
+		annotation SummarizationSetBy = User
+
+	column 'Type de donnée' = IF ( Dim_Annee[Année] >= 2019, "Projection", "Observée" )
+		lineageTag: e82e4e47-2e47-5360-90ba-66f0467490ec
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Décennie' = FORMAT ( FLOOR ( Dim_Annee[Année], 10 ), "0" ) & "s"
+		lineageTag: 64923771-6d47-534f-8d05-e149ca97345d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Annee = m
+		mode: import
+		source =
+				let
+				    Annees = List.RemoveNulls(stg_Solides_TousAges[ANNEE] & stg_Hemato_TousAges[ANNEE]),
+				    Debut = List.Min(Annees),
+				    Fin = List.Max(Annees),
+				    Liste = List.Numbers(Debut, Fin - Debut + 1),
+				    Resultat = Table.FromList(Liste, Splitter.SplitByNothing(), type table [#"Année" = Int64.Type])
+				in
+				    Resultat
+
+	annotation PBI_ResultType = Table

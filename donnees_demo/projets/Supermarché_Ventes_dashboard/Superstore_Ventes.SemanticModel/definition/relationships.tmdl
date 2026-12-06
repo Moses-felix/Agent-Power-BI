@@ -1,0 +1,16 @@
+relationship 806c219a-9925-4f52-9fe9-d99dbc92a3fc
+	fromColumn: Transactions.'Date commande'
+	toColumn: Calendrier.Date
+
+relationship e5ee1587-3ec7-46b4-a572-5339b9f1c521
+	fromColumn: Transactions.'ID client'
+	toColumn: Clients.'ID client'
+
+relationship 0f8af7de-3458-478b-8f35-79d2f9fc2c98
+	fromColumn: Transactions.'ID produit'
+	toColumn: Produits.'ID produit'
+
+relationship 752c4796-b51d-45fe-92f7-6e191af36896
+	fromColumn: Transactions.'Code postal'
+	toColumn: Localisation.'Code postal'
+

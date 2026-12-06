@@ -1,0 +1,28 @@
+relationship 49d3c2c5-9ee9-5ff0-b33c-fc08999a70e3
+	fromColumn: OLHC.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship 4fd6146e-ecb2-5b65-82ec-c854bb952acb
+	fromColumn: 'Market Cap'.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship abb9465c-3274-5332-9857-8648b8fe5ccc
+	fromColumn: Revenue.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship 02a07247-5084-544b-94be-f3948832e168
+	fromColumn: Dividend.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship 9149ca73-4e2b-5cbb-8cd9-6cd834c63d84
+	fromColumn: Ratings.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship 497b2497-ccd5-5f2c-9653-33f838dc13f7
+	fromColumn: 'SEC Filings'.Symbol
+	toColumn: 'Stock Info'.Symbol
+
+relationship 908b7044-ece7-52b0-b3d5-19e28d3d5afc
+	fromColumn: 'SEC Filings'.Date
+	toColumn: Calendar.Date
+

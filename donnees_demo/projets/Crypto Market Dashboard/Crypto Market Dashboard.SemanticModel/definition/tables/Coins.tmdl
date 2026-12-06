@@ -1,0 +1,307 @@
+/// Une ligne par crypto : liste fixe des 50 cryptos, catégorie et descriptions (FR), liens, logo et rang.
+table Coins
+	lineageTag: e7073c69-4598-52d7-a6d2-2ea2256bf1d4
+
+	column CoinId
+		dataType: string
+		lineageTag: e5c677ea-fdff-5ea5-8e4c-3b200554116d
+		summarizeBy: none
+		sourceColumn: CoinId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		lineageTag: f309ad89-0dc3-5afd-b63d-f599bb592b27
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 7e07139f-dbce-5f27-a7cf-b3ad458a6f4e
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Yahoo Ticker'
+		dataType: string
+		isHidden
+		lineageTag: acce5fbf-5ff9-5da4-a7b5-5532de781822
+		summarizeBy: none
+		sourceColumn: Yahoo Ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 2d207be2-120c-5000-990d-d3a53994d38f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Protocol
+		dataType: string
+		lineageTag: e0e9739e-358e-53c9-9c96-9fdf3a04179b
+		summarizeBy: none
+		sourceColumn: Protocol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Use Case'
+		dataType: string
+		lineageTag: bc222f14-c560-5b34-be8e-8e80f8aaf7c3
+		summarizeBy: none
+		sourceColumn: Use Case
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'What Is'
+		dataType: string
+		lineageTag: 9cf2292d-869e-53e3-9325-dc57ede2792e
+		summarizeBy: none
+		sourceColumn: What Is
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'How Started'
+		dataType: string
+		lineageTag: 40e50aba-65fc-5bdb-8c7a-d84ecb4ce43b
+		summarizeBy: none
+		sourceColumn: How Started
+
+		annotation SummarizationSetBy = Automatic
+
+	column Impact
+		dataType: string
+		lineageTag: 42606818-dc41-535b-bdcd-0854e45992e0
+		summarizeBy: none
+		sourceColumn: Impact
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Where To Buy'
+		dataType: string
+		lineageTag: 6e75acb8-22bb-57c9-8bd7-3c2fd52bfedf
+		summarizeBy: none
+		sourceColumn: Where To Buy
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Official Site'
+		dataType: string
+		lineageTag: 749cf04e-8c23-5265-a9b5-497546077e4c
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Official Site
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Blockchain Site'
+		dataType: string
+		lineageTag: efbcf07d-f8db-50c9-8aaa-ac8d163f3486
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Blockchain Site
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Official Forum'
+		dataType: string
+		lineageTag: e677c33a-c2f3-574c-966c-af80127bc109
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Official Forum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Twitter
+		dataType: string
+		lineageTag: f83a9ac5-ce4e-5ac1-a397-50aad54421de
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Twitter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Facebook
+		dataType: string
+		lineageTag: 5d5dcd43-59be-549f-8957-5890a0e9a953
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Facebook
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reddit
+		dataType: string
+		lineageTag: 42933b8c-e5e2-5ed1-8b53-07811fdc57a8
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Reddit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Github
+		dataType: string
+		lineageTag: 275282e7-13fc-577e-a62b-17a99a53769d
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Github
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Image'
+		dataType: string
+		lineageTag: 19592a79-45cd-5008-b4e5-30c1b7d0dfeb
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Category Image
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f0dc601-e928-5272-9db0-975479facc5e
+		summarizeBy: none
+		sourceColumn: List Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Image URL'
+		dataType: string
+		lineageTag: 4f70c10d-c259-5261-bde3-b8bd5907bd6f
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Image URL
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 889d74e0-7fa5-57d4-9631-69f7376340d5
+		summarizeBy: none
+		sourceColumn: Rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Coin Label'
+		dataType: string
+		lineageTag: 9fa0d495-c8d5-5635-9d66-cbcbb6cff047
+		summarizeBy: none
+		sourceColumn: Coin Label
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f576122-2297-5893-83df-4338bdb054c2
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Buy URL'
+		dataType: string
+		lineageTag: 235907aa-a178-52dc-a47e-5fdf64340293
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Buy URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Coins = m
+		mode: import
+		source =
+				let
+				    // Les 50 cryptos du tableau de bord (liste fixe : identifiant CoinGecko + symbole), enrichies par les fichiers Excel
+				    List = #table(type table [CoinId = text, Symbol = text, #"List Order" = Int64.Type], {
+				        {"bitcoin", "BTC", 1},
+				        {"ethereum", "ETH", 2},
+				        {"tether", "USDT", 3},
+				        {"binancecoin", "BNB", 4},
+				        {"solana", "SOL", 5},
+				        {"ripple", "XRP", 6},
+				        {"usd-coin", "USDC", 7},
+				        {"dogecoin", "DOGE", 8},
+				        {"cardano", "ADA", 9},
+				        {"avalanche-2", "AVAX", 10},
+				        {"shiba-inu", "SHIB", 11},
+				        {"polkadot", "DOT", 12},
+				        {"chainlink", "LINK", 13},
+				        {"tron", "TRX", 14},
+				        {"matic-network", "MATIC", 15},
+				        {"litecoin", "LTC", 16},
+				        {"internet-computer", "ICP", 17},
+				        {"dai", "DAI", 18},
+				        {"filecoin", "FIL", 19},
+				        {"ethereum-classic", "ETC", 20},
+				        {"stellar", "XLM", 21},
+				        {"crypto-com-chain", "CRO", 22},
+				        {"hedera-hashgraph", "HBAR", 23},
+				        {"vechain", "VET", 24},
+				        {"fantom", "FTM", 25},
+				        {"maker", "MKR", 26},
+				        {"theta-token", "THETA", 27},
+				        {"thorchain", "RUNE", 28},
+				        {"fetch-ai", "FET", 29},
+				        {"monero", "XMR", 30},
+				        {"algorand", "ALGO", 31},
+				        {"flow", "FLOW", 32},
+				        {"quant-network", "QNT", 33},
+				        {"aave", "AAVE", 34},
+				        {"the-sandbox", "SAND", 35},
+				        {"axie-infinity", "AXS", 36},
+				        {"tezos", "XTZ", 37},
+				        {"chiliz", "CHZ", 38},
+				        {"eos", "EOS", 39},
+				        {"decentraland", "MANA", 40},
+				        {"helium", "HNT", 41},
+				        {"neo", "NEO", 42},
+				        {"pancakeswap-token", "CAKE", 43},
+				        {"kava", "KAVA", 44},
+				        {"iota", "IOTA", 45},
+				        {"oasis-network", "ROSE", 46},
+				        {"nervos-network", "CKB", 47},
+				        {"gnosis", "GNO", 48},
+				        {"bitcoin-gold", "BTG", 49},
+				        {"curve-dao-token", "CRV", 50}
+				    }),
+				    CatD = Table.Distinct(#"Category Data", {"Symbol"}),
+				    Cat = Table.NestedJoin(List, {"Symbol"}, CatD, {"Symbol"}, "Cat", JoinKind.LeftOuter),
+				    CatX = Table.ExpandTableColumn(Cat, "Cat", {"Name", "Category", "Category Image", "Protocol", "Definition", "About", "Origin", "Impact", "Trading"},
+				        {"Name", "Category", "Category Image", "Protocol", "Use Case", "What Is", "How Started", "Impact", "Where To Buy"}),
+				    InfoD = Table.Distinct(#"Coin Data", {"Symbol"}),
+				    Info = Table.NestedJoin(CatX, {"Symbol"}, InfoD, {"Symbol"}, "Info", JoinKind.LeftOuter),
+				    InfoX = Table.ExpandTableColumn(Info, "Info", {"Image URL", "Official Site", "Blockchain Site", "Official Forum", "Twitter", "Facebook", "Reddit", "Github"}),
+				    Usd = Table.Distinct(Table.SelectRows(#"Pair Data", each Text.Upper(Text.From([Currency])) = "USD"), {"Symbol"}),
+				    Cap = Table.NestedJoin(InfoX, {"Symbol"}, Usd, {"Symbol"}, "Usd", JoinKind.LeftOuter),
+				    CapX = Table.ExpandTableColumn(Cap, "Usd", {"Market Cap"}, {"Cap USD"}),
+				    CapN = Table.TransformColumns(CapX, {{"Cap USD", each try Number.From(_, "en-US") otherwise null, type nullable number}}),
+				    Sorted = Table.Sort(CapN, {{"Cap USD", Order.Descending}, {"List Order", Order.Ascending}}),
+				    Ranked = Table.AddIndexColumn(Sorted, "Rank", 1, 1, Int64.Type),
+				    NoCap = Table.RemoveColumns(Ranked, {"Cap USD"}),
+				    Label = Table.AddColumn(NoCap, "Coin Label", each (if [Name] = null or [Name] = "" then [Symbol] else [Name]) & " (" & [Symbol] & ")", type text),
+				    SortOrder = Table.AddColumn(Label, "Sort Order", each [Rank], Int64.Type),
+				    Yahoo = Table.AddColumn(SortOrder, "Yahoo Ticker", each [Symbol] & "-USD", type text),
+				    Buy = Table.AddColumn(Yahoo, "Buy URL", each "https://www.coingecko.com/fr/pi%C3%A8ces/" & [CoinId], type text),
+				    Typed = Table.TransformColumnTypes(Buy, {{"Name", type text}, {"Category", type text}, {"Category Image", type text}, {"Protocol", type text},
+				        {"Use Case", type text}, {"What Is", type text}, {"How Started", type text}, {"Impact", type text}, {"Where To Buy", type text},
+				        {"Image URL", type text}, {"Official Site", type text}, {"Blockchain Site", type text}, {"Official Forum", type text},
+				        {"Twitter", type text}, {"Facebook", type text}, {"Reddit", type text}, {"Github", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

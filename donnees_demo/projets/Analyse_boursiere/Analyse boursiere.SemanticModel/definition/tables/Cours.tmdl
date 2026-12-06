@@ -1,0 +1,436 @@
+table Cours
+	lineageTag: 8919cfd9-fa08-5d41-9bbf-38fb7c91f369
+
+	measure 'Date début' = MIN ( 'Cours'[Date] )
+		formatString: dd/mm/yyyy
+		lineageTag: c6dd1f5a-e15d-548f-b3bc-4718f6c81e37
+
+	measure 'Date fin' = MAX ( 'Cours'[Date] )
+		formatString: dd/mm/yyyy
+		lineageTag: 796c0661-35bb-5dd1-9d8d-4716854d2be5
+
+	/// Cours de clôture de la dernière séance du contexte (ajusté si l'interrupteur est activé)
+	measure Clôture =
+			VAR _d = MAX ( 'Cours'[Date] )
+			VAR _x = CALCULATE ( SUM ( 'Cours'[Cours clôture] ), 'Cours'[Date] = _d )
+			VAR _xa = CALCULATE ( SUM ( 'Cours'[Clôture ajustée] ), 'Cours'[Date] = _d )
+			RETURN IF ( ISFILTERED ( 'Ajustement'[Ajustement] ), _xa, _x )
+		formatString: #,0.00
+		lineageTag: 6dd8c81a-2cc0-5fce-8cdc-d21fb66dd09d
+
+	measure 'Clôture début' =
+			VAR _d = MIN ( 'Cours'[Date] )
+			VAR _x = CALCULATE ( SUM ( 'Cours'[Cours clôture] ), 'Cours'[Date] = _d )
+			VAR _xa = CALCULATE ( SUM ( 'Cours'[Clôture ajustée] ), 'Cours'[Date] = _d )
+			RETURN IF ( ISFILTERED ( 'Ajustement'[Ajustement] ), _xa, _x )
+		formatString: #,0.00
+		lineageTag: 7004e826-9e39-58d2-a04a-fd299fcfa3a1
+
+	measure 'Clôture var' = [Clôture] - [Clôture début]
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: dea03c54-f8a1-529d-aa81-aa356736fc40
+
+	measure 'Clôture var %' = DIVIDE ( [Clôture var], [Clôture début] )
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: 26ad00c2-e4c4-5901-ad30-43d9ef32511f
+
+	measure Ouverture =
+			VAR _d = MIN ( 'Cours'[Date] )
+			RETURN CALCULATE ( SUM ( 'Cours'[Cours ouverture] ), 'Cours'[Date] = _d )
+		formatString: #,0.00
+		lineageTag: 7a67c045-ae41-5117-ac7e-4de06393c794
+
+	measure 'Plus haut' = MAX ( 'Cours'[Cours haut] )
+		formatString: #,0.00
+		lineageTag: 38319df0-f7df-59c7-a8d7-d897980521f8
+
+	measure 'Plus bas' = MIN ( 'Cours'[Cours bas] )
+		formatString: #,0.00
+		lineageTag: 554e550b-7b12-5e98-9a8f-944097002cb0
+
+	/// Fin de l'axe des cours
+	measure 'Plus haut max' = CALCULATE ( MAX ( 'Cours'[Cours haut] ), ALLSELECTED ( 'Cours'[Date] ), ALLSELECTED ( 'Cours'[Semaine] ) ) * 1.01
+		formatString: #,0.00
+		lineageTag: 21c0c79a-c4b8-5061-8cb0-1dbf353c85eb
+
+	/// Début de l'axe des cours
+	measure 'Plus bas min' = CALCULATE ( MIN ( 'Cours'[Cours bas] ), ALLSELECTED ( 'Cours'[Date] ), ALLSELECTED ( 'Cours'[Semaine] ) ) * 0.99
+		formatString: #,0.00
+		lineageTag: d3293203-7638-58f4-aa7a-e485b3700581
+
+	/// Distance entre le plus bas et le corps de la bougie (mèche basse)
+	measure 'Écart bas' =
+			VAR _o = [Ouverture]
+			VAR _c = [Clôture]
+			RETURN IF ( NOT ISBLANK ( _c ), IF ( _o < _c, _o, _c ) - [Plus bas] )
+		formatString: #,0.00
+		lineageTag: a67a63ef-dd8c-5e1f-937b-5ba8f58dcd11
+
+	/// Distance (négative) entre le corps de la bougie et le plus haut (mèche haute)
+	measure 'Écart haut' =
+			VAR _o = [Ouverture]
+			VAR _c = [Clôture]
+			RETURN IF ( NOT ISBLANK ( _c ), IF ( _o > _c, _o, _c ) - [Plus haut] )
+		formatString: #,0.00
+		lineageTag: 548f883b-0945-52ea-bf8f-aa4312ef9114
+
+	measure 'Bougie haussière' =
+			VAR _o = [Ouverture]
+			VAR _c = [Clôture]
+			RETURN IF ( _c >= _o, _c - _o )
+		formatString: #,0.00
+		lineageTag: 5ead998b-9d3f-54f5-b2fd-8d18515bf910
+
+	measure 'Bougie baissière' =
+			VAR _o = [Ouverture]
+			VAR _c = [Clôture]
+			RETURN IF ( _c < _o, _o - _c )
+		formatString: #,0.00
+		lineageTag: ad9943fa-c56c-5a26-8d8b-f60d31d95129
+
+	/// Étiquette du dernier cours sur le graphique
+	measure 'Txt étiquette cours' = IF ( MAX ( 'Cours'[Date] ) = CALCULATE ( MAX ( 'Cours'[Date] ), ALLSELECTED ( 'Cours' ) ), [Clôture] )
+		formatString: #,0.00
+		lineageTag: 49c4a22b-da68-50a2-9365-feafa0a190c9
+
+	measure 'Volume séance' = SUM ( 'Cours'[Volume] )
+		formatString: #,0
+		lineageTag: a46f6098-a6ac-596f-b1e7-ee5f38a19a96
+
+	measure 'Volume dernier' = CALCULATE ( SUM ( 'Cours'[Volume] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) )
+		formatString: #,0
+		lineageTag: 34aa9ba0-a1dd-5d57-938e-c5cdc1e14189
+
+	measure 'Volume (texte)' =
+			VAR _v = [Volume dernier]
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( _v ), BLANK (),
+			        _v >= 1000000000, FORMAT ( _v / 1000000000, "0.0" ) & " Md",
+			        _v >= 1000000, FORMAT ( _v / 1000000, "0.0" ) & " M",
+			        FORMAT ( _v / 1000, "0.0" ) & " k" )
+		lineageTag: a1ec6694-e616-5963-b584-ea6b6fa0c7a5
+
+	measure 'Volume vert' = IF ( ISFILTERED ( 'Indicateurs'[Volume] ) && [Clôture] >= [Ouverture], [Volume séance] )
+		formatString: #,0
+		lineageTag: be376d7f-5d45-5b1a-8923-971b5ce01a31
+
+	measure 'Volume rouge' = IF ( ISFILTERED ( 'Indicateurs'[Volume] ) && [Clôture] < [Ouverture], [Volume séance] )
+		formatString: #,0
+		lineageTag: b3ac8edd-e1da-52e2-8899-ff9f1e4b376f
+
+	measure 'Libellé variation' = "Var. " & DATEDIFF ( MIN ( 'Cours'[Date] ), MAX ( 'Cours'[Date] ), DAY ) & " j"
+		lineageTag: b598ea46-ffd5-5e82-a01e-da231d1b3b6d
+
+	measure 'Couleur variation' = IF ( [Clôture var] >= 0, "#1FBF5F", "#EF3E3E" )
+		lineageTag: 5911cc48-9f89-5171-9f23-88dc36da032a
+
+	measure 'Txt cours' =
+			VAR _r = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Taux] ), 1 )
+			VAR _sy = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Symbole devise] ), "$" )
+			RETURN IF ( NOT ISBLANK ( [Clôture] ), FORMAT ( [Clôture] * _r, "#,0.00" ) & " " & TRIM ( _sy ) )
+		lineageTag: 574a048d-360b-5ed0-930d-2b257697578f
+
+	measure 'Txt variation' =
+			VAR _r = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Taux] ), 1 )
+			VAR _sy = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Symbole devise] ), "$" )
+			VAR _c = [Clôture var]
+			RETURN
+			    IF ( NOT ISBLANK ( _c ),
+			        IF ( _c >= 0, "+ ", "- " ) & FORMAT ( ABS ( _c ) * _r, "#,0.00" ) & " " & TRIM ( _sy )
+			            & " (" & FORMAT ( ABS ( [Clôture var %] ), "0.00 %" ) & ")" )
+		lineageTag: 0f694745-8dd5-5929-b9a9-81d29ce53ae0
+
+	measure 'Txt symbole/devise' = SELECTEDVALUE ( 'Actions'[Symbole] ) & " / " & SELECTEDVALUE ( 'Devises'[Code], "USD" )
+		lineageTag: 1e5f1e00-36d0-5534-bbfa-c50e1e7a4ae8
+
+	measure 'Txt intervalle' =
+			"Intervalle : " & FORMAT ( MIN ( 'Cours'[Date] ), "d mmm yyyy" ) & " au " & FORMAT ( MAX ( 'Cours'[Date] ), "d mmm yyyy" )
+			    & " (" & DATEDIFF ( MIN ( 'Cours'[Date] ), MAX ( 'Cours'[Date] ), DAY ) & " j)"
+		lineageTag: 1ae2c40e-3b30-5326-80d2-a6a711e55e61
+
+	measure 'Txt OHLC' =
+			VAR _d = MAX ( 'Cours'[Date] )
+			VAR _o = CALCULATE ( SUM ( 'Cours'[Cours ouverture] ), 'Cours'[Date] = _d )
+			VAR _h = CALCULATE ( SUM ( 'Cours'[Cours haut] ), 'Cours'[Date] = _d )
+			VAR _l = CALCULATE ( SUM ( 'Cours'[Cours bas] ), 'Cours'[Date] = _d )
+			RETURN
+			    "Ouv. " & FORMAT ( _o, "#,0.00" ) & "   Bas " & FORMAT ( _l, "#,0.00" ) & "   Haut " & FORMAT ( _h, "#,0.00" )
+			        & "   Clôt. " & FORMAT ( [Clôture], "#,0.00" )
+		lineageTag: 3c6140e4-3745-5fcf-ba0d-4446b3a10c9b
+
+	measure 'Txt indicateurs' =
+			"Vol " & FORMAT ( [Volume dernier], "#,0" ) & "   MM20 " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val MM20] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+			    & "   MM50 " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val MM50] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+		lineageTag: 4c2f891d-3394-553b-8f61-b4458b02e623
+
+	measure 'Txt MACD' = "MACD " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val MACD] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+		lineageTag: a3354911-9164-5ebb-b2eb-1c338ff2bdfc
+
+	measure 'Txt signal' = "Ligne de signal " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val signal] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+		lineageTag: 66f1f8a0-c375-5f66-b7a1-2d3301c3d451
+
+	measure 'Txt EMA' = "EMA12 " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val EMA12] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" ) & "   EMA26 " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val EMA26] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+		lineageTag: cc8fc24f-788b-52b1-af7d-88767bb7e1fd
+
+	measure 'Txt RSI' = "RSI (14 séances) " & FORMAT ( CALCULATE ( AVERAGE ( 'Cours'[Val RSI] ), 'Cours'[Date] = MAX ( 'Cours'[Date] ) ), "0.00" )
+		lineageTag: 1a5cca57-1224-5939-a071-02d36e8c6b4d
+
+	measure 'Txt étiquette RSI' = IF ( MAX ( 'Cours'[Date] ) = CALCULATE ( MAX ( 'Cours'[Date] ), ALLSELECTED ( 'Cours' ) ), AVERAGE ( 'Cours'[Val RSI] ) )
+		formatString: 0.00
+		lineageTag: 8aec419e-ce55-55bc-95a8-0b51ff3a1fbf
+
+	column Symbole
+		dataType: string
+		isHidden
+		lineageTag: bcd489e9-daae-5bbf-a20d-244fc24a47fc
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6a43f4c5-336d-5bda-b7c5-f4b25dba1635
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Lundi de la semaine (période hebdomadaire)
+	column Semaine
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c220ae15-cc64-55a6-8338-bd9631b34409
+		summarizeBy: none
+		sourceColumn: Semaine
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Cours ouverture'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: a1f6b816-6c90-592b-aaaf-45b72a01a155
+		summarizeBy: sum
+		sourceColumn: Cours ouverture
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cours haut'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 599614e2-4a7a-5141-9c17-e4de709ed3b1
+		summarizeBy: sum
+		sourceColumn: Cours haut
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cours bas'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 092faeb4-9539-5ca9-9ba9-358e4c3a977b
+		summarizeBy: sum
+		sourceColumn: Cours bas
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cours clôture'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: a03f55b1-49b9-5412-b6d1-a75519ba8308
+		summarizeBy: sum
+		sourceColumn: Cours clôture
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Clôture ajustée des dividendes
+	column 'Clôture ajustée'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 089f4282-f3d0-51ee-84ec-40de61d7560e
+		summarizeBy: sum
+		sourceColumn: Clôture ajustée
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume
+		dataType: int64
+		formatString: #,0
+		lineageTag: 59836d6a-0af7-5fc8-91ee-0e1e755adc07
+		summarizeBy: sum
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+	column Variation
+		dataType: double
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: f9713c65-6f2e-5a3b-a3cc-79fcbf7b67cf
+		summarizeBy: sum
+		sourceColumn: Variation
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rendement depuis le 02/08/2024
+	column 'Rendement cumulé %'
+		dataType: double
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: 7537f169-c8fb-50f7-9279-6ed09dc3cef6
+		summarizeBy: sum
+		sourceColumn: Rendement cumulé %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MM7'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c5f7b72a-5977-5161-b351-2a3f0bcf211c
+		summarizeBy: sum
+		sourceColumn: Val MM7
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MM25'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 36fb23f4-2f5e-534d-806d-db5c2c005474
+		summarizeBy: sum
+		sourceColumn: Val MM25
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MM50'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 141ed35a-2d24-57cb-a264-458fe0b76622
+		summarizeBy: sum
+		sourceColumn: Val MM50
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MM99'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: d19882dd-d471-5552-aaf3-79c9b10d2b56
+		summarizeBy: sum
+		sourceColumn: Val MM99
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MM20'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 31b6d8fb-a489-59fa-9011-ea4c6953dede
+		summarizeBy: sum
+		sourceColumn: Val MM20
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val Boll haut'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: e09ed7b1-4e34-5b4b-beb5-0d1a7b81b565
+		summarizeBy: sum
+		sourceColumn: Val Boll haut
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val Boll bas'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 4af96d4a-a10f-54c3-b6f7-b1fe5aed66c3
+		summarizeBy: sum
+		sourceColumn: Val Boll bas
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val VWAP'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 0c1a2b9a-c6a8-57bf-ba73-910f190914e6
+		summarizeBy: sum
+		sourceColumn: Val VWAP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val EMA12'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: b33656a3-7164-550d-9f42-c5653b0ea2c0
+		summarizeBy: sum
+		sourceColumn: Val EMA12
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val EMA26'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: fabd551c-e759-5d80-a331-36d88b1bf1b9
+		summarizeBy: sum
+		sourceColumn: Val EMA26
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val MACD'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 211aee98-06ed-5913-af96-0f30918589a0
+		summarizeBy: sum
+		sourceColumn: Val MACD
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val signal'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: bcecb1e5-8a59-596d-b1a5-21bbb9eb0b21
+		summarizeBy: sum
+		sourceColumn: Val signal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Val RSI'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 40a132c9-58e2-5915-bfe9-364bd9e907b7
+		summarizeBy: sum
+		sourceColumn: Val RSI
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cours = m
+		mode: import
+		source =
+				let
+				    // Fichier « Cours.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Cours.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Symbole", type text}, {"Date", type date}, {"Semaine", type date}, {"Cours ouverture", type number}, {"Cours haut", type number}, {"Cours bas", type number}, {"Cours clôture", type number}, {"Clôture ajustée", type number}, {"Volume", Int64.Type}, {"Variation", type number}, {"Rendement cumulé %", type number}, {"Val MM7", type number}, {"Val MM25", type number}, {"Val MM50", type number}, {"Val MM99", type number}, {"Val MM20", type number}, {"Val Boll haut", type number}, {"Val Boll bas", type number}, {"Val VWAP", type number}, {"Val EMA12", type number}, {"Val EMA26", type number}, {"Val MACD", type number}, {"Val signal", type number}, {"Val RSI", type number}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

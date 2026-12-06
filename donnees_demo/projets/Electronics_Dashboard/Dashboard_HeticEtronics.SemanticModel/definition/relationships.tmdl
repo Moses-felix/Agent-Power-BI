@@ -1,0 +1,27 @@
+relationship deeecea4-156d-4d51-9eda-ac0a25b2e3e7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sales_pipeline.engage_date
+	toColumn: LocalDateTable_3fb10583-18dd-45e1-a705-bef6df0413e1.Date
+
+relationship 865c3fea-a544-4dc0-a1f3-2c4aaed71312
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sales_pipeline.close_date
+	toColumn: LocalDateTable_00045eb5-7cea-4422-81b2-cd3dbe980735.Date
+
+relationship AutoDetected_853fed61-e670-47df-97a2-661eb61ae4b7
+	fromColumn: sales_pipeline.product
+	toColumn: products.product
+
+relationship AutoDetected_9b70114c-aca1-4728-ad5f-510b41b6dbfc
+	fromColumn: sales_pipeline.sales_agent
+	toColumn: sales_teams.sales_agent
+
+relationship b2d1679f-9d37-e374-3dee-2274721c6f0f
+	fromColumn: sales_pipeline.account
+	toColumn: accounts.account
+
+relationship f58f1828-d2a8-41eb-8733-b4d5b645d9d1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sales_pipeline.'Fin du mois'
+	toColumn: LocalDateTable_09a57108-fb65-46f2-b148-f9f2365db02d.Date
+

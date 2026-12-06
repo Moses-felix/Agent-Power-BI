@@ -1,0 +1,57 @@
+table 'Market Cap'
+	lineageTag: b1ff92bf-9879-5798-811a-f8a86d68a0d2
+
+	measure 'Market Cap (Daily)' = SUM('Market Cap'[Market Cap]) * [Rate]
+		formatString: #,0
+		lineageTag: eb701c89-c458-52ed-9fe4-3a15496affe2
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b713a453-9ad4-5f7c-8e3f-28b82f941265
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Symbol
+		dataType: string
+		lineageTag: 6472e8b9-bff6-5ff1-ad8c-ebbb29075bed
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Market Cap'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1eb98fde-8709-5622-bc9c-6bab4913ed51
+		summarizeBy: sum
+		sourceColumn: Market Cap
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fa6d966-7848-5421-a39c-ed2e8e8e875e
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Market Cap' = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Capitalisation"),
+				    Types = Table.TransformColumnTypes(Source, {{"Date", type date}, {"Symbol", type text}, {"Market Cap", type number}, {"Index", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

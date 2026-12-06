@@ -1,0 +1,139 @@
+/// Nouveaux cas et taux par localisation, sexe, année et classe d'âge de 5 ans.
+table Fact_Incidence_Age
+	lineageTag: 5573da12-a38c-562e-a54f-c16a94d8a4fe
+
+	column SITE
+		dataType: string
+		isHidden
+		lineageTag: 6adb6d61-c4af-500b-9da9-c3344e5db578
+		summarizeBy: none
+		sourceColumn: SITE
+
+		annotation SummarizationSetBy = User
+
+	column SEXE
+		dataType: int64
+		isHidden
+		lineageTag: f2fcad86-8a63-52f8-9434-f2fc26e50ba4
+		summarizeBy: none
+		sourceColumn: SEXE
+
+		annotation SummarizationSetBy = User
+
+	column ANNEE
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 325320be-7e63-504e-b917-6774026b7af9
+		summarizeBy: none
+		sourceColumn: ANNEE
+
+		annotation SummarizationSetBy = User
+
+	column AGECLASSE
+		dataType: string
+		isHidden
+		lineageTag: 51ffcbcf-166f-5f9e-9c33-a99f84af53a7
+		summarizeBy: none
+		sourceColumn: AGECLASSE
+
+		annotation SummarizationSetBy = User
+
+	column POIDS_MONDE
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: a313ab67-ccc5-588c-bee1-55d73090e2dc
+		summarizeBy: none
+		sourceColumn: POIDS_MONDE
+
+		annotation SummarizationSetBy = User
+
+	column POIDS_EUROPE
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 7c0dffcc-4bf3-5397-8d89-5ea42493c6bb
+		summarizeBy: none
+		sourceColumn: POIDS_EUROPE
+
+		annotation SummarizationSetBy = User
+
+	column PA
+		dataType: double
+		formatString: #,##0
+		lineageTag: f01d4d5f-e850-5443-bdf6-22d3c73b45a3
+		summarizeBy: sum
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED
+		dataType: double
+		formatString: #,##0
+		lineageTag: c2f79e85-534a-5417-8a67-bdc33d177ba1
+		summarizeBy: sum
+		sourceColumn: CAS_PRED
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED_INF
+		dataType: double
+		formatString: #,##0
+		lineageTag: fcaa92c2-83ad-5a13-aae1-988367e68b5b
+		summarizeBy: sum
+		sourceColumn: CAS_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column CAS_PRED_SUP
+		dataType: double
+		formatString: #,##0
+		lineageTag: 8a0f9ceb-b0f9-5b0d-b062-fb5a9a35ade5
+		summarizeBy: sum
+		sourceColumn: CAS_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	column TAUX_I_PRED
+		dataType: double
+		formatString: 0.0
+		lineageTag: b738cb97-5bfa-55dd-892f-ff9db1e9e0c0
+		summarizeBy: none
+		sourceColumn: TAUX_I_PRED
+
+		annotation SummarizationSetBy = User
+
+	column TAUX_I_PRED_INF
+		dataType: double
+		formatString: 0.0
+		lineageTag: 0ab53c05-9b35-5edc-9863-e5001ca0f0b9
+		summarizeBy: none
+		sourceColumn: TAUX_I_PRED_INF
+
+		annotation SummarizationSetBy = User
+
+	column TAUX_I_PRED_SUP
+		dataType: double
+		formatString: 0.0
+		lineageTag: 5107c51e-4ec3-5de0-9f88-5f8836211c1e
+		summarizeBy: none
+		sourceColumn: TAUX_I_PRED_SUP
+
+		annotation SummarizationSetBy = User
+
+	partition Fact_Incidence_Age = m
+		mode: import
+		source =
+				let
+				    Combine = Table.Combine({stg_Solides_CA5, stg_Hemato_CA5}),
+				    Sexes = Table.SelectRows(Combine, each [SEXE] = 1 or [SEXE] = 2),
+				    Colonnes = Table.SelectColumns(Sexes, {
+				        "SITE", "SEXE", "ANNEE", "AGECLASSE", "POIDS_MONDE", "POIDS_EUROPE", "PA",
+				        "CAS_PRED", "CAS_PRED_INF", "CAS_PRED_SUP",
+				        "TAUX_I_PRED", "TAUX_I_PRED_INF", "TAUX_I_PRED_SUP"
+				    })
+				in
+				    Colonnes
+
+	annotation PBI_ResultType = Table

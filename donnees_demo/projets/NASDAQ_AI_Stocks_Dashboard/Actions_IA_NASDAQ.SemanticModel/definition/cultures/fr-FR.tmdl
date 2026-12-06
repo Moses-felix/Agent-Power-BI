@@ -1,0 +1,899 @@
+cultureInfo fr-FR
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "stock_info.rank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info",
+			          "ConceptualProperty": "Rank"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "stock_info.market_cap_category": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info",
+			          "ConceptualProperty": "Market Cap Category"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Capitalisation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info.sector": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info",
+			          "ConceptualProperty": "Sector"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Secteur": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info.industry": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info",
+			          "ConceptualProperty": "Industry"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Secteur d'activité": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info.analyst_rating": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info",
+			          "ConceptualProperty": "Analyst Rating"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Note globale": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "rows.position": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Rows",
+			          "ConceptualProperty": "Position"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_logo": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Logo"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_stock": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Stock"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actions": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cours": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_change": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Change"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Variation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_sparkline": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Sparkline"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tendance": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_market_cap": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Market Cap"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Capitalisation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_volume": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Volume"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Volume": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_revenue": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Revenue"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "CA (12 mois)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_rating": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Rating"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Note": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_price_line": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Price (Line)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_other_stocks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Other Stocks"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_stock_1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Stock (1)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_sparkline_1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Sparkline (1)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_analyst_rating": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Analyst Rating"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avis individuels": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "svg.svg_market_cap_donut": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Market Cap (Donut)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "svg.svg_market_cap_line": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SVG",
+			          "ConceptualProperty": "SVG_Market Cap (Line)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "theme.blank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Theme",
+			          "ConceptualProperty": "Blank"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "news.headline": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "News",
+			          "ConceptualProperty": "Headline"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "olhc.date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "OLHC",
+			          "ConceptualProperty": "Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Daily": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.price_range": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Price Range"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fourchette de cours": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.column52week_range": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "52-Week Range"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fourchette 52 semaines": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "$Price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cours": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Clôture": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.market_cap_short": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Market Cap (Short)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Capitalisation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Capitalisation actuelle": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.volume_short": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Volume (Short)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Volume": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.revenue_short": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Revenue (Short)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Chiffre d'affaires": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "CA (12 mois)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.earnings_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Earnings Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Derniers résultats": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.dividend__yield": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Dividend & Yield"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Dernier dividende et rendement": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.net_income_ttm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Net Income (ttm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Résultat net (12 mois)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.shares_out": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Shares Out"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actions en circulation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.eps_ttm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "EPS (ttm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "BPA (12 mois)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.forward_pe": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Forward PE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "PER prévisionnel": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.beta": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Beta"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Bêta": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.price_target": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Price Target"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Objectif de cours": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.exdividend_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "Ex-Dividend Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Date de détachement": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.open": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "$Open"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Ouverture": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "$Low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Bas": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "stock_info_calculations.high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Stock Info (Calculations)",
+			          "ConceptualProperty": "$High"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Haut": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ratings.index": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ratings",
+			          "ConceptualProperty": "Index"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "calendar.monthshortnameyear": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Calendar",
+			          "ConceptualProperty": "MonthShortNameYear"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "calendar.reverseweek": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Calendar",
+			          "ConceptualProperty": "ReverseWeek"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sec_filings.sec_filings": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SEC Filings",
+			          "ConceptualProperty": "SEC Filings"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Dépôts SEC récents": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sec_filings.action": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SEC Filings",
+			          "ConceptualProperty": "Action"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "market_cap.market_cap_daily": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Market Cap",
+			          "ConceptualProperty": "Market Cap (Daily)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "olhc_calculations.volume_last": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "OLHC (Calculations)",
+			          "ConceptualProperty": "Volume (Last)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Volume": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

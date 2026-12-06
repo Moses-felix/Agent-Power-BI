@@ -1,0 +1,28 @@
+table Calculs
+	lineageTag: e578ca58-3842-5851-ab6b-353b574f74b8
+
+	measure 'Dernière date' = MAX ( 'Dernière actualisation'[Date et heure] )
+		formatString: General Date
+		lineageTag: 609420b3-97ab-52de-930c-ddea9b66b72e
+
+	column Calculs
+		dataType: string
+		isHidden
+		lineageTag: 6d25bd4a-9f13-5783-b9e6-9ebab6bb9488
+		summarizeBy: none
+		sourceColumn: Calculs
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calculs = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Calculs" = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

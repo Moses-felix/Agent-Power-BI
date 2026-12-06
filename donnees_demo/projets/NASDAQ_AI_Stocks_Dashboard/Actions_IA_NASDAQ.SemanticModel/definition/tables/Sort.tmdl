@@ -1,0 +1,52 @@
+table Sort
+	lineageTag: 49ba3034-ecc3-51ea-9a77-23666a952a0e
+
+	column Sort
+		dataType: string
+		lineageTag: b67e6b5d-1ea1-509a-b12c-d778acdd86ca
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Sort Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Sort Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Fields'
+		dataType: string
+		isHidden
+		lineageTag: b9000ca3-6dd5-544e-aeef-96271af7e718
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Sort Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c9863a73-05d0-5dca-b490-bb1daf16d06b
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sort = calculated
+		mode: import
+		source =
+				{
+				    ("Prix", NAMEOF('Stock Info (Calculations)'[Sort Price]), 0),
+				    ("Variation", NAMEOF('Stock Info (Calculations)'[Sort Change]), 1),
+				    ("Capitalisation", NAMEOF('Stock Info (Calculations)'[Market Cap]), 2),
+				    ("Volume", NAMEOF('Stock Info (Calculations)'[Sort Volume]), 3),
+				    ("CA", NAMEOF('Stock Info (Calculations)'[Sort Revenue]), 4)
+				}
+

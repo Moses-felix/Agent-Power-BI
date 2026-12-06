@@ -1,0 +1,119 @@
+table Actualités
+	lineageTag: af564cec-da59-5c19-8140-fcdb90be3458
+
+	/// Ligne « Source • Publié • Rubrique » affichée sous chaque titre
+	measure 'Détail article' =
+			VAR _art = TOPN ( 1, 'Actualités', 'Actualités'[Index], ASC )
+			RETURN
+			    IF (
+			        NOT ISEMPTY ( _art ),
+			        MAXX ( _art, 'Actualités'[Source] ) & " • "
+			            & MAXX ( _art, 'Actualités'[Publié] ) & " • "
+			            & MAXX ( _art, 'Actualités'[Rubrique] )
+			    )
+		lineageTag: 1d1ce28a-d3e3-5f9e-b547-a8ee5af38424
+
+	measure 'Nombre d''articles' = COUNTROWS ( 'Actualités' )
+		formatString: 0
+		lineageTag: 1956f418-e2f1-5c4b-bac5-0d6ee1e63ed0
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 69c269d8-1300-571d-bd2e-6ccec80a1ed7
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Catégorie
+		dataType: string
+		lineageTag: 4361fbb1-5dc2-5ddd-bd67-523128a79ee6
+		summarizeBy: none
+		sourceColumn: Catégorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rubrique
+		dataType: string
+		lineageTag: c6dcfea8-1a61-5339-a617-1c4cfcbe8349
+		summarizeBy: none
+		sourceColumn: Rubrique
+		sortByColumn: 'Ordre rubrique'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordre rubrique'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3df0b3b-7abc-59f6-8000-647f08bb76bc
+		summarizeBy: none
+		sourceColumn: Ordre rubrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Titre
+		dataType: string
+		lineageTag: 8560066b-6288-5658-8cc5-bbd992678f5e
+		summarizeBy: none
+		sourceColumn: Titre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Résumé
+		dataType: string
+		lineageTag: 2a8c6463-22f3-5937-a20d-441c99cfa61a
+		summarizeBy: none
+		sourceColumn: Résumé
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 53267f7d-4c98-5cce-b5e1-b5c0c677b5bb
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Publié
+		dataType: string
+		lineageTag: f6811247-4d7e-5803-b1d3-3169bba7b1eb
+		summarizeBy: none
+		sourceColumn: Publié
+
+		annotation SummarizationSetBy = Automatic
+
+	column Période
+		dataType: string
+		lineageTag: 78a58c2f-24a4-514a-8b5d-bcea74f1b3cb
+		summarizeBy: none
+		sourceColumn: Période
+		sortByColumn: 'Ordre période'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordre période'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dc561373-0ba2-5d59-8a30-9afa8c62fa58
+		summarizeBy: none
+		sourceColumn: Ordre période
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Actualités = m
+		mode: import
+		source =
+				let
+				    Source = Q_Fueille("Actualités"),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Index", Int64.Type}, {"Catégorie", type text}, {"Rubrique", type text}, {"Ordre rubrique", Int64.Type}, {"Titre", type text}, {"Résumé", type text}, {"Source", type text}, {"Publié", type text}, {"Période", type text}, {"Ordre période", Int64.Type}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,53 @@
+table AAPL
+	lineageTag: c7caacc0-c271-51ec-bade-c1bc401aa256
+
+	/// Variation du cours sur la période affichée
+	measure 'Var %' =
+			VAR _d0 = MIN ( 'AAPL'[Date] )
+			VAR _d1 = MAX ( 'AAPL'[Date] )
+			VAR _c0 = CALCULATE ( SUM ( 'AAPL'[Clôture] ), 'AAPL'[Date] = _d0 )
+			VAR _c1 = CALCULATE ( SUM ( 'AAPL'[Clôture] ), 'AAPL'[Date] = _d1 )
+			VAR _r = DIVIDE ( _c1 - _c0, _c0 )
+			RETURN
+			    IF ( NOT ISBLANK ( _r ), IF ( _r >= 0, "↗ ", "↘ " ) & FORMAT ( ABS ( _r ), "0.0 %" ) )
+		lineageTag: aa079834-0a17-5132-96c5-29c8dfaf8133
+
+	measure Sous-titre =
+			VAR _jours = DATEDIFF ( MIN ( 'AAPL'[Date] ), MAX ( 'AAPL'[Date] ) + 1, DAY )
+			RETURN
+			    "Tendance sur " & _jours & " j · USD"
+		lineageTag: 08497d99-8f1c-5387-bdae-ae4eb60c8d06
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: ca007863-a385-55b8-aa4d-ffa996a19911
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Clôture
+		dataType: double
+		formatString: #,0.00 $
+		lineageTag: 35cbed2e-772e-5e98-a5c1-b8c9b20aa72f
+		summarizeBy: sum
+		sourceColumn: Clôture
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AAPL = m
+		mode: import
+		source =
+				let
+				    Source = Q_Fueille("AAPL"),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Date", type date}, {"Clôture", type number}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

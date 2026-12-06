@@ -1,0 +1,50 @@
+cultureInfo fr-FR
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "dernière_actualisation.date_du_jour": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dernière actualisation",
+			          "ConceptualProperty": "Date du jour"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Aujourd'hui": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "marchés.symbole": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Marchés",
+			          "ConceptualProperty": "Symbole"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "marchés.texte_variation": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Marchés",
+			          "ConceptualProperty": "Texte variation"
+			        }
+			      },
+			      "State": "Generated"
+			    }
+			  }
+			}
+		contentType: json
+

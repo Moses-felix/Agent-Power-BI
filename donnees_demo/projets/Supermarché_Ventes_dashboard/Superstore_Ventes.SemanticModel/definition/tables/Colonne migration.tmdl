@@ -1,0 +1,26 @@
+table 'Colonne migration'
+	lineageTag: 33e420a3-1f05-4d5c-8c8c-b1762ace77c9
+
+	column Colonne
+		dataType: string
+		lineageTag: 2a9e41b5-9fd9-4511-8f3b-c5b342577f18
+		summarizeBy: none
+		sourceColumn: [Colonne]
+		sortByColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5f481c98-6786-4bac-b71a-a31af99474b6
+		summarizeBy: none
+		sourceColumn: [Ordre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Colonne migration' = calculated
+		mode: import
+		source = DATATABLE("Colonne", STRING, "Ordre", INTEGER, {{"Acheteurs AP", 1}, {"Acheteurs AC", 2}})
+

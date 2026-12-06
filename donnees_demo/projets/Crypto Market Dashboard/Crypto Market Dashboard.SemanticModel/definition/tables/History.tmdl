@@ -1,0 +1,167 @@
+/// OHLCV candles (Daily: last 500 days, Weekly: last 330 weeks, Monthly: full history) per coin and currency.
+table History
+	lineageTag: 838e25a6-96e1-539f-aefa-60325a59e3f2
+
+	column CoinId
+		dataType: string
+		lineageTag: 92137215-de66-5da3-99a5-057947819084
+		summarizeBy: none
+		sourceColumn: CoinId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 809005fe-999d-51ab-91e5-6ca353960fc9
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: 8ffe9c3d-b018-5520-ab2e-0fbfe89614a4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Open
+		dataType: double
+		lineageTag: 1f004803-8ce5-551c-97f9-8a811f969a81
+		summarizeBy: none
+		sourceColumn: Open
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column High
+		dataType: double
+		lineageTag: 7ea73eb5-9af4-555a-ba07-d4bdd98e846b
+		summarizeBy: none
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Low
+		dataType: double
+		lineageTag: 5c6bd137-a77f-5aaa-bfc5-369e72b5dc87
+		summarizeBy: none
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Close
+		dataType: double
+		lineageTag: cdbaaf2f-6370-5551-b86b-7c24be6aa933
+		summarizeBy: none
+		sourceColumn: Close
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Volume
+		dataType: double
+		lineageTag: 7be07273-b4d7-5232-91f0-3144eb176e22
+		summarizeBy: none
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PeriodIndex
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e69c76e-e34a-57d6-93c0-63fb090556bc
+		summarizeBy: none
+		sourceColumn: PeriodIndex
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Chg %'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 4e12e20b-6fdd-588e-8bdb-1c861835bd5e
+		summarizeBy: none
+		sourceColumn: Chg %
+
+		annotation SummarizationSetBy = Automatic
+
+	column Interval
+		dataType: string
+		lineageTag: f41b093d-fdef-56c1-872e-6efca43c51e3
+		summarizeBy: none
+		sourceColumn: Interval
+		sortByColumn: 'Interval Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Interval Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 655f5fa0-9f3a-5746-b936-02e60882138a
+		summarizeBy: none
+		sourceColumn: Interval Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition History = m
+		mode: import
+		source =
+				let
+				    // Daily / Weekly / Monthly candles. PeriodIndex = 1 for the most recent period of each coin & currency.
+				    Src = Table.Buffer(Table.Sort(#"History Daily", {{"CoinId", Order.Ascending}, {"Currency", Order.Ascending}, {"Date", Order.Ascending}})),
+				    Aggregate = (t as table, startOf as function) as table =>
+				        let
+				            WithStart = Table.AddColumn(t, "PeriodStart", each startOf([Date]), type date),
+				            Grouped = Table.Group(WithStart, {"CoinId", "Currency", "PeriodStart"}, {
+				                {"Open", each List.First([Open]), type number},
+				                {"High", each List.Max([High]), type number},
+				                {"Low", each List.Min([Low]), type number},
+				                {"Close", each List.Last([Close]), type number},
+				                {"Volume", each List.Sum([Volume]), type number}}),
+				            Renamed = Table.RenameColumns(Grouped, {{"PeriodStart", "Date"}})
+				        in
+				            Renamed,
+				    AddIndex = (t as table, interval as text, sortKey as number, keep as number) as table =>
+				        let
+				            PerSeries = Table.Group(t, {"CoinId", "Currency"}, {{"Rows", each
+				                let
+				                    Desc = Table.Sort(_, {{"Date", Order.Descending}}),
+				                    Idx = Table.AddIndexColumn(Desc, "PeriodIndex", 1, 1, Int64.Type),
+				                    Closes = List.Buffer(Idx[Close]),
+				                    Chg = Table.AddColumn(Idx, "Chg %", each
+				                        let prev = if [PeriodIndex] < List.Count(Closes) then Closes{[PeriodIndex]} else null
+				                        in if prev = null or prev = 0 then null else [Close] / prev - 1, type number),
+				                    Kept = Table.SelectRows(Chg, each [PeriodIndex] <= keep)
+				                in
+				                    Kept}}),
+				            Expanded = Table.ExpandTableColumn(PerSeries, "Rows", {"Date", "Open", "High", "Low", "Close", "Volume", "PeriodIndex", "Chg %"}),
+				            WithInterval = Table.AddColumn(Expanded, "Interval", each interval, type text),
+				            WithSort = Table.AddColumn(WithInterval, "Interval Sort", each sortKey, Int64.Type)
+				        in
+				            WithSort,
+				    Daily = AddIndex(Src, "Jour", 1, 500),
+				    Weekly = AddIndex(Aggregate(Src, each Date.StartOfWeek(_, Day.Monday)), "Semaine", 2, 330),
+				    Monthly = AddIndex(Aggregate(Src, Date.StartOfMonth), "Mois", 3, 100000),
+				    Combined = Table.Combine({Daily, Weekly, Monthly}),
+				    Typed = Table.TransformColumnTypes(Combined, {{"Date", type date}, {"Open", type number}, {"High", type number}, {"Low", type number},
+				        {"Close", type number}, {"Volume", type number}, {"PeriodIndex", Int64.Type}, {"Chg %", type number}, {"Interval Sort", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

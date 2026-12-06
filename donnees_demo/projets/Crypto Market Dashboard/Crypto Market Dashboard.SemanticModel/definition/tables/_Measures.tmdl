@@ -1,0 +1,1178 @@
+/// All measures of the dashboard.
+table _Measures
+	lineageTag: a117561e-f99c-5409-a8f3-f4ef6868644c
+
+	/// Currency chosen in the top-right selector (USD by default).
+	measure 'Selected Currency' = SELECTEDVALUE ( 'Currency'[Currency], "USD" )
+		displayFolder: 0. Selection
+		lineageTag: 34388b2e-ed80-516a-88a0-2d61f5a9b14b
+
+	measure 'Currency Symbol' = SWITCH ( [Selected Currency], "EUR", "€", "GBP", "£", "$" )
+		displayFolder: 0. Selection
+		lineageTag: efb8c156-9c37-5598-8b37-2cca004e187b
+
+	/// Number of periods shown on the Trade chart (the original dashboard shows 200).
+	measure 'Window Periods' = 200
+		formatString: 0
+		displayFolder: 0. Selection
+		lineageTag: ada4e5e3-6455-55c3-8308-163c3e956fc6
+
+	measure 'Rows Value' = SELECTEDVALUE ( 'Rows'[Rows], 50 )
+		formatString: 0
+		displayFolder: 0. Selection
+		lineageTag: 10cd6364-f047-5209-9876-6fc57b7a41be
+
+	measure 'Selected Coin Id' = SELECTEDVALUE ( Coins[CoinId] )
+		displayFolder: 0. Selection
+		lineageTag: b4204d05-0aca-55fc-a339-af3f1a77205f
+
+	measure 'Selected Interval' = SELECTEDVALUE ( History[Interval], "Semaine" )
+		displayFolder: 0. Selection
+		lineageTag: 990d0178-21b1-5151-80ca-0bf3e09923ee
+
+	measure 'Chart Layout Value' = SELECTEDVALUE ( 'Chart Layout'[Layout], "Candlestick" )
+		displayFolder: 0. Selection
+		lineageTag: 9e714ad3-ac0e-54e9-be1a-88c120849ea6
+
+	measure 'Pair Label' = SELECTEDVALUE ( Coins[Symbol] ) & "-" & [Selected Currency]
+		displayFolder: 0. Selection
+		lineageTag: c8327df3-0b61-56be-854d-bf7b252fe2f3
+
+	measure Price =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( Market[Price] ), KEEPFILTERS ( Market[Currency] = c ) )
+		displayFolder: 1. Market
+		lineageTag: 555b1201-bab5-528b-9d9b-0a6707be8fa4
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure 'Chg 24h %' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( AVERAGE ( Market[Chg 24h] ), KEEPFILTERS ( Market[Currency] = c ) )
+		formatString: ↗ 0.00%;↘ 0.00%;0.00%
+		displayFolder: 1. Market
+		lineageTag: dcc4c696-8083-59af-8559-0d8194dfdd40
+
+	measure 'Chg 7d %' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( AVERAGE ( Market[Chg 7d] ), KEEPFILTERS ( Market[Currency] = c ) )
+		formatString: ↗ 0.00%;↘ 0.00%;0.00%
+		displayFolder: 1. Market
+		lineageTag: 4ac0cc34-09ee-5a35-a309-f0fe8255903b
+
+	measure 'Chg 30d %' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( AVERAGE ( Market[Chg 30d] ), KEEPFILTERS ( Market[Currency] = c ) )
+		formatString: ↗ 0.00%;↘ 0.00%;0.00%
+		displayFolder: 1. Market
+		lineageTag: a385d9d0-2920-5198-921d-0d49d82e16c9
+
+	measure 'Volume 24h' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( Market[Volume 24h] ), KEEPFILTERS ( Market[Currency] = c ) )
+		displayFolder: 1. Market
+		lineageTag: 398b1474-60e4-5986-816b-7266ddb0ce53
+
+		formatStringDefinition = "#,0"" " & [Currency Symbol] & """"
+
+	measure 'Market Cap' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( Market[Market Cap] ), KEEPFILTERS ( Market[Currency] = c ) )
+		displayFolder: 1. Market
+		lineageTag: 09450187-ead8-52ca-9e5e-fe4e87144990
+
+		formatStringDefinition = "#,0"" " & [Currency Symbol] & """"
+
+	measure 'All Time High' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( MAX ( Market[All Time High] ), KEEPFILTERS ( Market[Currency] = c ) )
+		displayFolder: 1. Market
+		lineageTag: b91d6b97-5dc0-5293-a225-b2e157da82e9
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure 'All Time Low' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( MIN ( Market[All Time Low] ), KEEPFILTERS ( Market[Currency] = c ) )
+		displayFolder: 1. Market
+		lineageTag: 58113978-4b65-5696-a0a2-2af8281ac57f
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure 'Circulating Supply' = CALCULATE ( SUM ( Market[Circulating Supply] ), KEEPFILTERS ( Market[Currency] = "USD" ) )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 95b83756-61f2-5ea1-94df-29e6bd30a7e2
+
+	measure 'Circulating Supply Label' =
+			VAR v = [Circulating Supply]
+			RETURN
+			    IF ( NOT ISBLANK ( v ), FORMAT ( v, "#,0", "fr-FR" ) & " " & SELECTEDVALUE ( Coins[Symbol] ), "-" )
+		displayFolder: 1. Market
+		lineageTag: 9687319a-7b06-58a6-b1d0-0e8301ee4465
+
+	measure 'Total Supply' = CALCULATE ( SUM ( Market[Total Supply] ), KEEPFILTERS ( Market[Currency] = "USD" ) )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: e37a8669-43ca-5272-b16f-054c680454ad
+
+	measure 'Total Supply Label' =
+			VAR v = [Total Supply]
+			RETURN
+			    IF ( NOT ISBLANK ( v ), FORMAT ( v, "#,0", "fr-FR" ) & " " & SELECTEDVALUE ( Coins[Symbol] ), "-" )
+		displayFolder: 1. Market
+		lineageTag: 22af3533-fa65-5cb3-8c8b-3c7e75d77771
+
+	measure 'Max Supply' = CALCULATE ( SUM ( Market[Max Supply] ), KEEPFILTERS ( Market[Currency] = "USD" ) )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: 678b9533-a2b6-52f2-b39f-d6485fc09c3a
+
+	measure 'Max Supply Label' =
+			VAR v = [Max Supply]
+			RETURN
+			    IF ( NOT ISBLANK ( v ), FORMAT ( v, "#,0", "fr-FR" ) & " " & SELECTEDVALUE ( Coins[Symbol] ), "∞" )
+		displayFolder: 1. Market
+		lineageTag: 3e9b7ff2-6f3c-5b0c-b41a-c778189c81be
+
+	measure 'Remaining Supply' =
+			VAR mx = COALESCE ( [Max Supply], [Total Supply] )
+			VAR r = mx - [Circulating Supply]
+			RETURN
+			    IF ( NOT ISBLANK ( mx ), MAX ( r, 0 ) )
+		formatString: #,0
+		displayFolder: 1. Market
+		lineageTag: e3287fc3-be16-5d60-a2a3-0e0ed13b5a94
+
+	measure Rank = MIN ( Coins[Rank] )
+		formatString: 0
+		displayFolder: 1. Market
+		lineageTag: 45985f63-a052-527f-8abf-bf69cfa4045d
+
+	/// Position of the coin in the current selection (category / protocol filters), by market cap.
+	measure 'Rank in View' =
+			IF (
+			    HASONEVALUE ( Coins[CoinId] ) && NOT ISBLANK ( [Market Cap] ),
+			    RANKX ( ALLSELECTED ( Coins ), [Market Cap], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 1. Market
+		lineageTag: 368c6160-f152-58a4-a117-ce0cb10c44fa
+
+	/// Visual filter used by the Rows selector (10 / 20 / 50).
+	measure 'Show Row' = IF ( [Rank in View] <= [Rows Value], 1 )
+		formatString: 0
+		displayFolder: 1. Market
+		lineageTag: d7d237a3-3766-588d-88c4-f5d3c56fb916
+
+	measure 'Last Updated' = MAX ( Market[Last Updated] )
+		formatString: dd/mm/yyyy hh:nn
+		displayFolder: 1. Market
+		lineageTag: 98e89a53-48ac-551f-88ed-0e6ed41fa164
+
+	measure 'Color 24h' = IF ( [Chg 24h %] < 0, "#FF3D3D", "#9AE64A" )
+		displayFolder: 1. Market
+		lineageTag: 3d47a1e7-a751-54d8-a660-0feaac536c98
+
+	measure 'Color 7d' = IF ( [Chg 7d %] < 0, "#FF3D3D", "#9AE64A" )
+		displayFolder: 1. Market
+		lineageTag: e93d419c-7b8f-50ba-8584-2bd89e7f3018
+
+	measure 'Color 30d' = IF ( [Chg 30d %] < 0, "#FF3D3D", "#9AE64A" )
+		displayFolder: 1. Market
+		lineageTag: 0e359c62-f3fe-5d73-8eb6-8f1fc00c8e2c
+
+	measure 'Coin Logo' = SELECTEDVALUE ( Coins[Image URL] )
+		displayFolder: 1. Market
+		lineageTag: cca7343d-ca3d-5826-ab77-3ab0e7ed9e7d
+		dataCategory: ImageUrl
+
+	measure 'Buy Link' = SELECTEDVALUE ( Coins[Buy URL] )
+		displayFolder: 1. Market
+		lineageTag: 3b98da49-3622-5a49-8fb3-47c8b651cefd
+		dataCategory: WebUrl
+
+	measure Open =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( History[Open] ), KEEPFILTERS ( History[Currency] = c ) )
+		displayFolder: 2. History
+		lineageTag: b06f5a1c-250f-5174-a727-ff6e4dcb07c9
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure High =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( History[High] ), KEEPFILTERS ( History[Currency] = c ) )
+		displayFolder: 2. History
+		lineageTag: 696b4b86-5c88-5ef5-aa6a-b76dd678c56d
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure Low =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( History[Low] ), KEEPFILTERS ( History[Currency] = c ) )
+		displayFolder: 2. History
+		lineageTag: 9be1d1b8-74ba-5993-acb0-641e71c38cf3
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure Close =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( History[Close] ), KEEPFILTERS ( History[Currency] = c ) )
+		displayFolder: 2. History
+		lineageTag: 45d17b15-97ab-5ad9-a5c8-e29a88dad116
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	measure Volume =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( SUM ( History[Volume] ), KEEPFILTERS ( History[Currency] = c ) )
+		displayFolder: 2. History
+		lineageTag: e146b2d5-accb-570b-9b84-d2fc66da78f4
+
+		formatStringDefinition = "#,0"" " & [Currency Symbol] & """"
+
+	measure 'Period Chg %' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE ( AVERAGE ( History[Chg %] ), KEEPFILTERS ( History[Currency] = c ) )
+		formatString: ↗ 0.00%;↘ 0.00%;0.00%
+		displayFolder: 2. History
+		lineageTag: 565ca18b-4996-5236-84d9-d3eba448538c
+
+	measure 'Period Chg Color' = IF ( [Period Chg %] < 0, "#FF3D3D", "#9AE64A" )
+		displayFolder: 2. History
+		lineageTag: f3de4057-8c93-5484-a1e2-4e6163c7b236
+
+	/// Moyenne mobile simple sur 7 périodes (affichée si MM(7) est sélectionnée ou si aucun indicateur ne l'est). Au début de l'historique, moyenne des périodes disponibles.
+	measure 'SMA 7' =
+			VAR isOn =
+			    NOT ISFILTERED ( Indicators[Indicator] )
+			        || CONTAINS ( VALUES ( Indicators[Indicator] ), Indicators[Indicator], "MM(7)" )
+			VAR c = [Selected Currency]
+			VAR i = MAX ( History[PeriodIndex] )
+			VAR w =
+			    CALCULATETABLE (
+			        SELECTCOLUMNS ( History, "v", History[Close] ),
+			        REMOVEFILTERS ( History[Date], History[PeriodIndex] ),
+			        History[Currency] = c,
+			        History[PeriodIndex] >= i,
+			        History[PeriodIndex] <= i + 6
+			    )
+			RETURN
+			    IF ( isOn && NOT ISBLANK ( i ) && COUNTROWS ( w ) > 0, AVERAGEX ( w, [v] ) )
+		displayFolder: 2. History
+		lineageTag: b53fb774-6b36-5857-be23-a03d852467ca
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	/// Moyenne mobile simple sur 25 périodes (affichée si MM(25) est sélectionnée ou si aucun indicateur ne l'est). Au début de l'historique, moyenne des périodes disponibles.
+	measure 'SMA 25' =
+			VAR isOn =
+			    NOT ISFILTERED ( Indicators[Indicator] )
+			        || CONTAINS ( VALUES ( Indicators[Indicator] ), Indicators[Indicator], "MM(25)" )
+			VAR c = [Selected Currency]
+			VAR i = MAX ( History[PeriodIndex] )
+			VAR w =
+			    CALCULATETABLE (
+			        SELECTCOLUMNS ( History, "v", History[Close] ),
+			        REMOVEFILTERS ( History[Date], History[PeriodIndex] ),
+			        History[Currency] = c,
+			        History[PeriodIndex] >= i,
+			        History[PeriodIndex] <= i + 24
+			    )
+			RETURN
+			    IF ( isOn && NOT ISBLANK ( i ) && COUNTROWS ( w ) > 0, AVERAGEX ( w, [v] ) )
+		displayFolder: 2. History
+		lineageTag: 0e7e237b-422f-57c1-8f60-d04cf5dadd34
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	/// Moyenne mobile simple sur 99 périodes (affichée si MM(99) est sélectionnée ou si aucun indicateur ne l'est). Au début de l'historique, moyenne des périodes disponibles.
+	measure 'SMA 99' =
+			VAR isOn =
+			    NOT ISFILTERED ( Indicators[Indicator] )
+			        || CONTAINS ( VALUES ( Indicators[Indicator] ), Indicators[Indicator], "MM(99)" )
+			VAR c = [Selected Currency]
+			VAR i = MAX ( History[PeriodIndex] )
+			VAR w =
+			    CALCULATETABLE (
+			        SELECTCOLUMNS ( History, "v", History[Close] ),
+			        REMOVEFILTERS ( History[Date], History[PeriodIndex] ),
+			        History[Currency] = c,
+			        History[PeriodIndex] >= i,
+			        History[PeriodIndex] <= i + 98
+			    )
+			RETURN
+			    IF ( isOn && NOT ISBLANK ( i ) && COUNTROWS ( w ) > 0, AVERAGEX ( w, [v] ) )
+		displayFolder: 2. History
+		lineageTag: b906dfa3-bef3-5e13-8338-0255c727f6bc
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	/// Animated scrolling ticker (SVG + SMIL), sorted by price like the original.
+	measure 'Ticker SVG' =
+			CALCULATE (
+			    VAR c = [Selected Currency]
+			    VAR cw = 5.6
+			    VAR slot = 31 * cw
+			    VAR t =
+			        FILTER (
+			            ADDCOLUMNS (
+			                VALUES ( Coins[CoinId] ),
+			                "@sym", CALCULATE ( MAX ( Coins[Symbol] ) ),
+			                "@p", [Price],
+			                "@chg", [Chg 24h %]
+			            ),
+			            NOT ISBLANK ( [@p] )
+			        )
+			    VAR r =
+			        ADDCOLUMNS (
+			            t,
+			            "@rk",
+			                VAR pp = [@p]
+			                VAR ss = [@sym]
+			                RETURN
+			                    COUNTROWS ( FILTER ( t, [@p] > pp || ( [@p] = pp && [@sym] < ss ) ) ) + 1
+			        )
+			    VAR asof = "AU " & FORMAT ( [Last Updated], "dd/mm/yyyy", "fr-FR" ) & " (VAR. 24H)   |"
+			    VAR x0 = LEN ( asof ) * cw + 24
+			    VAR items =
+			        CONCATENATEX (
+			            r,
+			            VAR x = x0 + ( [@rk] - 1 ) * slot
+			            VAR up = [@chg] >= 0
+			            RETURN
+			                "<text x='" & FORMAT ( x, "0", "en-US" ) & "' y='16'>" & [@sym] & "-" & c & " "
+			                    & FORMAT ( [@p], SWITCH ( TRUE (), ABS ( [@p] ) >= 1, "#,0.00", ABS ( [@p] ) >= 0.01, "#,0.0000", [@p] = 0, "0.00", "#,0.00000000" ), "fr-FR" )
+			                    & " <tspan fill='" & IF ( up, "%2300E676", "%23FF3D3D" ) & "'>" & IF ( up, "▲", "▼" ) & "</tspan> "
+			                    & FORMAT ( ABS ( [@chg] ) * 100, "0.00", "fr-FR" ) & " %25</text>",
+			            "",
+			            [@rk], ASC
+			        )
+			    VAR W = x0 + COUNTROWS ( r ) * slot
+			    VAR dur = FORMAT ( W / 45, "0", "en-US" )
+			    RETURN
+			        "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1280' height='25' viewBox='0 0 1280 25'>"
+			            & "<style>text{font-family:Consolas,'Courier New',monospace;font-size:9.5px;fill:%23E8E8F0;white-space:pre}</style>"
+			            & "<rect width='1280' height='25' fill='%2305060F'/>"
+			            & "<g><animateTransform attributeName='transform' type='translate' from='0 0' to='-" & FORMAT ( W, "0", "en-US" ) & " 0' dur='" & dur & "s' repeatCount='indefinite'/>"
+			            & "<g id='t'><text x='8' y='16'>" & asof & "</text>" & items & "</g>"
+			            & "<use xlink:href='%23t' x='" & FORMAT ( W, "0", "en-US" ) & "'/></g></svg>",
+			    REMOVEFILTERS ( Coins )
+			)
+		displayFolder: 3. SVG
+		lineageTag: 64a23725-e455-57e2-82d2-2d3152e4eb27
+		dataCategory: ImageUrl
+
+	measure 'Spark 30d SVG' =
+			VAR c = [Selected Currency]
+			VAR h =
+			    CALCULATETABLE (
+			        SELECTCOLUMNS ( History, "i", History[PeriodIndex], "v", History[Close] ),
+			        REMOVEFILTERS ( History[Interval], History[PeriodIndex], History[Currency], History[Date] ),
+			        History[Interval] = "Jour",
+			        History[Currency] = c,
+			        History[PeriodIndex] <= 30
+			    )
+			VAR mn = MINX ( h, [v] )
+			VAR mx = MAXX ( h, [v] )
+			VAR n = MAXX ( h, [i] )
+			VAR pts =
+			    CONCATENATEX (
+			        h,
+			        FORMAT ( ( n - [i] ) / MAX ( n - 1, 1 ) * 80, "0.0", "en-US" ) & ","
+			            & FORMAT ( 1 + 18 - DIVIDE ( [v] - mn, mx - mn, 0.5 ) * 18, "0.0", "en-US" ),
+			        " ",
+			        [i], DESC
+			    )
+			VAR col = "%233C7BFF"
+			VAR line = IF ( COUNTROWS ( h ) > 1, "<polyline points='" & pts & "' fill='none' stroke='" & col & "' stroke-width='1.4' stroke-linejoin='round'/>" )
+			RETURN
+			IF ( NOT ISBLANK ( line ), "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='20' viewBox='0 0 80 20'>" & line & "</svg>" )
+		displayFolder: 3. SVG
+		lineageTag: 527b2ab9-0584-505c-b612-b25bf2ecbf8d
+		dataCategory: ImageUrl
+
+	measure 'Market Cap Bar SVG' =
+			VAR v = [Market Cap]
+			VAR mx = MAXX ( ALLSELECTED ( Coins ), [Market Cap] )
+			VAR w = DIVIDE ( v, mx ) * 100
+			RETURN
+			    IF (
+			        NOT ISBLANK ( v ),
+			        "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='20' viewBox='0 0 100 20'><rect x='0' y='3' width='"
+			            & FORMAT ( MAX ( w, 1 ), "0.0", "en-US" ) & "' height='14' fill='%232436E8'/></svg>"
+			    )
+		displayFolder: 3. SVG
+		lineageTag: 72215716-d4c0-58e8-bc7e-952757de8526
+		dataCategory: ImageUrl
+
+	measure 'Gainer Id' =
+			CALCULATE (
+			    CONCATENATEX ( TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Coins[CoinId] ), "@v", [Chg 30d %] ), NOT ISBLANK ( [@v] ) && [Has History] ), [@v], DESC, Coins[CoinId], ASC ), Coins[CoinId] ),
+			    REMOVEFILTERS ( Coins )
+			)
+		displayFolder: 4. Market cards
+		lineageTag: 0d40e9b7-90ea-5cdc-ba0f-885d53445907
+
+	measure 'Loser Id' =
+			CALCULATE (
+			    CONCATENATEX ( TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Coins[CoinId] ), "@v", [Chg 30d %] ), NOT ISBLANK ( [@v] ) && [Has History] ), [@v], ASC, Coins[CoinId], ASC ), Coins[CoinId] ),
+			    REMOVEFILTERS ( Coins )
+			)
+		displayFolder: 4. Market cards
+		lineageTag: c6c99767-082f-5ef7-95ab-2d3bd0fa2551
+
+	/// Second best 30-day performer (Fetch.ai in the original screenshot).
+	measure 'Featured Id' =
+			VAR g = [Gainer Id]
+			RETURN
+			    CALCULATE (
+			        CONCATENATEX (
+			            TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Coins[CoinId] ), "@v", [Chg 30d %] ), NOT ISBLANK ( [@v] ) && Coins[CoinId] <> g && [Has History] ), [@v], DESC, Coins[CoinId], ASC ),
+			            Coins[CoinId]
+			        ),
+			        REMOVEFILTERS ( Coins )
+			    )
+		displayFolder: 4. Market cards
+		lineageTag: dc27d173-b935-5b62-b046-df9cb3e4627e
+
+	measure 'Dominant Id' =
+			CALCULATE (
+			    CONCATENATEX ( TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Coins[CoinId] ), "@v", [Market Cap] ), NOT ISBLANK ( [@v] ) ), [@v], DESC, Coins[CoinId], ASC ), Coins[CoinId] ),
+			    REMOVEFILTERS ( Coins )
+			)
+		displayFolder: 4. Market cards
+		lineageTag: 4084a242-8711-574e-966e-e0491ef5afd3
+
+	measure 'Gainer Logo' =
+			VAR selId = [Gainer Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 4. Market cards
+		lineageTag: 537ecd85-9b67-583f-99b8-392a7a06e6e6
+		dataCategory: ImageUrl
+
+	measure 'Gainer Card SVG' =
+			VAR selId = [Gainer Id]
+			VAR nm = CALCULATE ( MAX ( Coins[Coin Label] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR p = CALCULATE ( [Price], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR chg = CALCULATE ( [Chg 30d %], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR up = chg >= 0
+			    VAR c = [Selected Currency]
+			    VAR h =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( History, "i", History[PeriodIndex], "v", History[Close] ),
+			            REMOVEFILTERS ( Coins ), Coins[CoinId] = selId,
+			            REMOVEFILTERS ( History[Interval], History[PeriodIndex], History[Currency], History[Date] ),
+			            History[Interval] = "Jour",
+			            History[Currency] = c,
+			            History[PeriodIndex] <= 30
+			        )
+			    VAR mn = MINX ( h, [v] )
+			    VAR mx = MAXX ( h, [v] )
+			    VAR n = MAXX ( h, [i] )
+			    VAR pts =
+			        CONCATENATEX (
+			            h,
+			            FORMAT ( ( n - [i] ) / MAX ( n - 1, 1 ) * 214, "0.0", "en-US" ) & ","
+			                & FORMAT ( 40 + 34 - DIVIDE ( [v] - mn, mx - mn, 0.5 ) * 34, "0.0", "en-US" ),
+			            " ",
+			            [i], DESC
+			        )
+			    VAR col = IF ( up, "%239AE64A", "%23FF3D3D" )
+			    VAR line = IF ( COUNTROWS ( h ) > 1, "<polyline points='" & pts & "' fill='none' stroke='" & col & "' stroke-width='1.6' stroke-linejoin='round'/>" )
+			VAR chip = IF ( up, "↗ ", "↘ " ) & FORMAT ( ABS ( chg ) * 100, "#,0.00", "fr-FR" ) & " %"
+			VAR priceTxt = FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & [Currency Symbol]
+			VAR chipX = 12 + LEN ( priceTxt ) * 5.6 + 6
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='270' height='80' viewBox='0 0 270 80'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif}</style>"
+			        & "<text x='12' y='15' font-size='11' font-weight='700' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( nm, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='12' y='31' font-size='10' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( priceTxt, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<rect x='" & FORMAT ( chipX - 3, "0", "en-US" ) & "' y='22' width='" & FORMAT ( LEN ( chip ) * 6.2 + 6, "0", "en-US" ) & "' height='12' rx='2' fill='" & IF ( up, "%23244A1A", "%234A1A1A" ) & "'/>"
+			        & "<text x='" & FORMAT ( chipX, "0", "en-US" ) & "' y='31' font-size='10' font-weight='600' fill='" & IF ( up, "%239AE64A", "%23FF3D3D" ) & "'>" & SUBSTITUTE ( chip, "%", "%25" ) & "</text>"
+			        & "<g transform='translate(12,0)'>" & line & "</g></svg>"
+		displayFolder: 4. Market cards
+		lineageTag: e53865f6-b6ab-5d26-bb43-b069cec5483c
+		dataCategory: ImageUrl
+
+	measure 'Loser Logo' =
+			VAR selId = [Loser Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 4. Market cards
+		lineageTag: 55fefce2-03c1-5772-8080-6b6b5794dd97
+		dataCategory: ImageUrl
+
+	measure 'Loser Card SVG' =
+			VAR selId = [Loser Id]
+			VAR nm = CALCULATE ( MAX ( Coins[Coin Label] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR p = CALCULATE ( [Price], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR chg = CALCULATE ( [Chg 30d %], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR up = chg >= 0
+			    VAR c = [Selected Currency]
+			    VAR h =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( History, "i", History[PeriodIndex], "v", History[Close] ),
+			            REMOVEFILTERS ( Coins ), Coins[CoinId] = selId,
+			            REMOVEFILTERS ( History[Interval], History[PeriodIndex], History[Currency], History[Date] ),
+			            History[Interval] = "Jour",
+			            History[Currency] = c,
+			            History[PeriodIndex] <= 30
+			        )
+			    VAR mn = MINX ( h, [v] )
+			    VAR mx = MAXX ( h, [v] )
+			    VAR n = MAXX ( h, [i] )
+			    VAR pts =
+			        CONCATENATEX (
+			            h,
+			            FORMAT ( ( n - [i] ) / MAX ( n - 1, 1 ) * 214, "0.0", "en-US" ) & ","
+			                & FORMAT ( 40 + 34 - DIVIDE ( [v] - mn, mx - mn, 0.5 ) * 34, "0.0", "en-US" ),
+			            " ",
+			            [i], DESC
+			        )
+			    VAR col = IF ( up, "%239AE64A", "%23FF3D3D" )
+			    VAR line = IF ( COUNTROWS ( h ) > 1, "<polyline points='" & pts & "' fill='none' stroke='" & col & "' stroke-width='1.6' stroke-linejoin='round'/>" )
+			VAR chip = IF ( up, "↗ ", "↘ " ) & FORMAT ( ABS ( chg ) * 100, "#,0.00", "fr-FR" ) & " %"
+			VAR priceTxt = FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & [Currency Symbol]
+			VAR chipX = 12 + LEN ( priceTxt ) * 5.6 + 6
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='270' height='80' viewBox='0 0 270 80'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif}</style>"
+			        & "<text x='12' y='15' font-size='11' font-weight='700' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( nm, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='12' y='31' font-size='10' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( priceTxt, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<rect x='" & FORMAT ( chipX - 3, "0", "en-US" ) & "' y='22' width='" & FORMAT ( LEN ( chip ) * 6.2 + 6, "0", "en-US" ) & "' height='12' rx='2' fill='" & IF ( up, "%23244A1A", "%234A1A1A" ) & "'/>"
+			        & "<text x='" & FORMAT ( chipX, "0", "en-US" ) & "' y='31' font-size='10' font-weight='600' fill='" & IF ( up, "%239AE64A", "%23FF3D3D" ) & "'>" & SUBSTITUTE ( chip, "%", "%25" ) & "</text>"
+			        & "<g transform='translate(12,0)'>" & line & "</g></svg>"
+		displayFolder: 4. Market cards
+		lineageTag: 8bba39cf-b6f7-5e94-85b0-e2ee1cccc83a
+		dataCategory: ImageUrl
+
+	measure 'Featured Logo' =
+			VAR selId = [Featured Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 4. Market cards
+		lineageTag: 69349546-4f07-52b0-88e5-e97d76d598b9
+		dataCategory: ImageUrl
+
+	measure 'Featured Card SVG' =
+			VAR selId = [Featured Id]
+			VAR nm = CALCULATE ( MAX ( Coins[Coin Label] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR p = CALCULATE ( [Price], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR chg = CALCULATE ( [Chg 30d %], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR up = chg >= 0
+			    VAR c = [Selected Currency]
+			    VAR h =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( History, "i", History[PeriodIndex], "v", History[Close] ),
+			            REMOVEFILTERS ( Coins ), Coins[CoinId] = selId,
+			            REMOVEFILTERS ( History[Interval], History[PeriodIndex], History[Currency], History[Date] ),
+			            History[Interval] = "Jour",
+			            History[Currency] = c,
+			            History[PeriodIndex] <= 30
+			        )
+			    VAR mn = MINX ( h, [v] )
+			    VAR mx = MAXX ( h, [v] )
+			    VAR n = MAXX ( h, [i] )
+			    VAR pts =
+			        CONCATENATEX (
+			            h,
+			            FORMAT ( ( n - [i] ) / MAX ( n - 1, 1 ) * 214, "0.0", "en-US" ) & ","
+			                & FORMAT ( 40 + 34 - DIVIDE ( [v] - mn, mx - mn, 0.5 ) * 34, "0.0", "en-US" ),
+			            " ",
+			            [i], DESC
+			        )
+			    VAR col = IF ( up, "%239AE64A", "%23FF3D3D" )
+			    VAR line = IF ( COUNTROWS ( h ) > 1, "<polyline points='" & pts & "' fill='none' stroke='" & col & "' stroke-width='1.6' stroke-linejoin='round'/>" )
+			VAR chip = IF ( up, "↗ ", "↘ " ) & FORMAT ( ABS ( chg ) * 100, "#,0.00", "fr-FR" ) & " %"
+			VAR priceTxt = FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & [Currency Symbol]
+			VAR chipX = 12 + LEN ( priceTxt ) * 5.6 + 6
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='270' height='80' viewBox='0 0 270 80'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif}</style>"
+			        & "<text x='12' y='15' font-size='11' font-weight='700' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( nm, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='12' y='31' font-size='10' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( priceTxt, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<rect x='" & FORMAT ( chipX - 3, "0", "en-US" ) & "' y='22' width='" & FORMAT ( LEN ( chip ) * 6.2 + 6, "0", "en-US" ) & "' height='12' rx='2' fill='" & IF ( up, "%23244A1A", "%234A1A1A" ) & "'/>"
+			        & "<text x='" & FORMAT ( chipX, "0", "en-US" ) & "' y='31' font-size='10' font-weight='600' fill='" & IF ( up, "%239AE64A", "%23FF3D3D" ) & "'>" & SUBSTITUTE ( chip, "%", "%25" ) & "</text>"
+			        & "<g transform='translate(12,0)'>" & line & "</g></svg>"
+		displayFolder: 4. Market cards
+		lineageTag: 4fc5df0d-5792-51c7-a42a-4b3d48bb0435
+		dataCategory: ImageUrl
+
+	measure 'Dominant Logo' =
+			VAR selId = [Dominant Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 4. Market cards
+		lineageTag: 230c8fb4-9374-5fa0-814a-84b05ba0c241
+		dataCategory: ImageUrl
+
+	measure 'Dominant Card SVG' =
+			VAR selId = [Dominant Id]
+			VAR nm = CALCULATE ( MAX ( Coins[Coin Label] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR p = CALCULATE ( [Price], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR chg = CALCULATE ( [Chg 30d %], REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+			VAR up = chg >= 0
+			    VAR c = [Selected Currency]
+			    VAR h =
+			        CALCULATETABLE (
+			            SELECTCOLUMNS ( History, "i", History[PeriodIndex], "v", History[Close] ),
+			            REMOVEFILTERS ( Coins ), Coins[CoinId] = selId,
+			            REMOVEFILTERS ( History[Interval], History[PeriodIndex], History[Currency], History[Date] ),
+			            History[Interval] = "Jour",
+			            History[Currency] = c,
+			            History[PeriodIndex] <= 30
+			        )
+			    VAR mn = MINX ( h, [v] )
+			    VAR mx = MAXX ( h, [v] )
+			    VAR n = MAXX ( h, [i] )
+			    VAR pts =
+			        CONCATENATEX (
+			            h,
+			            FORMAT ( ( n - [i] ) / MAX ( n - 1, 1 ) * 214, "0.0", "en-US" ) & ","
+			                & FORMAT ( 40 + 34 - DIVIDE ( [v] - mn, mx - mn, 0.5 ) * 34, "0.0", "en-US" ),
+			            " ",
+			            [i], DESC
+			        )
+			    VAR col = IF ( up, "%239AE64A", "%23FF3D3D" )
+			    VAR line = IF ( COUNTROWS ( h ) > 1, "<polyline points='" & pts & "' fill='none' stroke='" & col & "' stroke-width='1.6' stroke-linejoin='round'/>" )
+			VAR chip = IF ( up, "↗ ", "↘ " ) & FORMAT ( ABS ( chg ) * 100, "#,0.00", "fr-FR" ) & " %"
+			VAR priceTxt = FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & [Currency Symbol]
+			VAR chipX = 12 + LEN ( priceTxt ) * 5.6 + 6
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='270' height='80' viewBox='0 0 270 80'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif}</style>"
+			        & "<text x='12' y='15' font-size='11' font-weight='700' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( nm, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='12' y='31' font-size='10' fill='white'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( priceTxt, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<rect x='" & FORMAT ( chipX - 3, "0", "en-US" ) & "' y='22' width='" & FORMAT ( LEN ( chip ) * 6.2 + 6, "0", "en-US" ) & "' height='12' rx='2' fill='" & IF ( up, "%23244A1A", "%234A1A1A" ) & "'/>"
+			        & "<text x='" & FORMAT ( chipX, "0", "en-US" ) & "' y='31' font-size='10' font-weight='600' fill='" & IF ( up, "%239AE64A", "%23FF3D3D" ) & "'>" & SUBSTITUTE ( chip, "%", "%25" ) & "</text>"
+			        & "<g transform='translate(12,0)'>" & line & "</g></svg>"
+		displayFolder: 4. Market cards
+		lineageTag: 2aa7e0ca-8736-50b8-8952-fb66be8c61fa
+		dataCategory: ImageUrl
+
+	/// Whole description block of the Explore page, with word-wrap computed in DAX.
+	measure 'Explore Panel SVG' =
+			VAR nm = SELECTEDVALUE ( Coins[Name] )
+			VAR lbl = SELECTEDVALUE ( Coins[Coin Label] )
+			VAR rk = [Rank]
+			VAR maxChars = 116
+			VAR lh = 14
+			VAR headH = 20
+			VAR gap = 12
+			VAR y0 = 132
+			VAR S =
+			    UNION (
+			        ROW ( "k", 1, "h", "Qu'est-ce que " & nm & " ?", "p", SELECTEDVALUE ( Coins[What Is] ) ),
+			        ROW ( "k", 2, "h", "Comment " & nm & " est-il né ?", "p", SELECTEDVALUE ( Coins[How Started] ) ),
+			        ROW ( "k", 3, "h", "Quel impact " & nm & " peut-il avoir sur le monde ?", "p", SELECTEDVALUE ( Coins[Impact] ) ),
+			        ROW ( "k", 4, "h", "Où acheter ou échanger " & nm & " ?", "p", SELECTEDVALUE ( Coins[Where To Buy] ) )
+			    )
+			VAR Words =
+			    GENERATE (
+			        S,
+			        VAR pth = SUBSTITUTE ( [p], " ", "|" )
+			        RETURN
+			            ADDCOLUMNS ( GENERATESERIES ( 1, PATHLENGTH ( pth ), 1 ), "w", PATHITEM ( pth, [Value] ) )
+			    )
+			VAR WL = ADDCOLUMNS ( Words, "len", LEN ( [w] ) + 1 )
+			VAR WC =
+			    ADDCOLUMNS (
+			        WL,
+			        "ln",
+			            VAR kk = [k]
+			            VAR ii = [Value]
+			            RETURN
+			                INT ( ( SUMX ( FILTER ( WL, [k] = kk && [Value] <= ii ), [len] ) - 1 ) / maxChars )
+			    )
+			VAR Lines =
+			    ADDCOLUMNS (
+			        DISTINCT ( SELECTCOLUMNS ( FILTER ( WC, [ln] <= 2 ), "k", [k], "ln", [ln] ) ),
+			        "txt",
+			            VAR kk = [k]
+			            VAR ll = [ln]
+			            RETURN
+			                CONCATENATEX ( FILTER ( WC, [k] = kk && [ln] = ll ), [w], " ", [Value], ASC )
+			                    & IF ( ll = 2 && COUNTROWS ( FILTER ( WC, [k] = kk && [ln] > 2 ) ) > 0, " …" )
+			    )
+			VAR Sec = ADDCOLUMNS ( S, "nl", VAR kk = [k] RETURN COUNTROWS ( FILTER ( Lines, [k] = kk ) ) )
+			VAR SecY =
+			    ADDCOLUMNS (
+			        Sec,
+			        "y",
+			            VAR kk = [k]
+			            RETURN
+			                y0 + SUMX ( FILTER ( Sec, [k] < kk ), headH + [nl] * lh + gap )
+			    )
+			VAR body =
+			    CONCATENATEX (
+			        SecY,
+			        VAR kk = [k]
+			        VAR yy = [y]
+			        RETURN
+			            "<text x='0' y='" & yy & "' class='h'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [h], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			                & CONCATENATEX (
+			                    FILTER ( Lines, [k] = kk ),
+			                    "<text x='0' y='" & ( yy + headH + [ln] * lh ) & "' class='p'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [txt], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>",
+			                    "",
+			                    [ln], ASC
+			                ),
+			        "",
+			        [k], ASC
+			    )
+			VAR head =
+			    "<text x='100' y='26' class='t'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lbl, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & " <tspan fill='%238B6CF6'>%23 " & rk & "</tspan></text>"
+			        & "<text x='100' y='46' class='m'><tspan font-weight='700'>Catégorie : </tspan>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Coins[Category] ), "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='100' y='62' class='m'><tspan font-weight='700'>Protocole : </tspan>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Coins[Protocol] ), "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='100' y='78' class='m'><tspan font-weight='700'>Cas d'usage : </tspan>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( Coins[Use Case] ), "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			RETURN
+			    IF (
+			        HASONEVALUE ( Coins[CoinId] ),
+			        "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='715' height='445' viewBox='0 0 715 445'>"
+			            & "<style>text{font-family:'Segoe UI',sans-serif;fill:%23FFFFFF}.t{font-size:19px;font-weight:700}.m{font-size:11px;fill:%23E8E8F0}.h{font-size:13.5px;font-weight:700}.p{font-size:10.5px;fill:%23C9CBE0}</style>"
+			            & head & body & "</svg>"
+			    )
+		displayFolder: 5. Explore
+		lineageTag: f31ad56d-b43e-5673-a523-e85bcf4d3fa7
+		dataCategory: ImageUrl
+
+	measure 'Explore Price SVG' =
+			VAR p = [Price]
+			VAR c1 = [Chg 24h %]
+			VAR c7 = [Chg 7d %]
+			VAR c30 = [Chg 30d %]
+			VAR ath = [All Time High]
+			VAR atl = [All Time Low]
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='265' height='130' viewBox='0 0 265 130'><style>text{font-family:'Segoe UI',sans-serif;font-size:10.5px;fill:%23E8E8F0}.h{font-size:12px;font-weight:700;fill:%23FFFFFF}.l{fill:%23D6D7E8}</style>"
+			        & "<text x='0' y='12' class='h'>Évolution historique du prix</text>"
+			        & "<text x='0' y='34' class='l'>Prix</text><text x='262' y='34' class='v' text-anchor='end' fill='%23FFFFFF'>" & FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Currency Symbol], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='0' y='48' class='l'>Var. (24h)</text><text x='262' y='48' class='v' text-anchor='end' fill='" & IF ( c1 < 0, "%23FF3D3D", "%239AE64A" ) & "'>" & IF ( c1 < 0, "↘ ", "↗ " ) & FORMAT ( ABS ( c1 ) * 100, "#,0.00", "fr-FR" ) & " %25" & "</text>"
+			        & "<text x='0' y='62' class='l'>Var. (7j)</text><text x='262' y='62' class='v' text-anchor='end' fill='" & IF ( c7 < 0, "%23FF3D3D", "%239AE64A" ) & "'>" & IF ( c7 < 0, "↘ ", "↗ " ) & FORMAT ( ABS ( c7 ) * 100, "#,0.00", "fr-FR" ) & " %25" & "</text>"
+			        & "<text x='0' y='76' class='l'>Var. (30j)</text><text x='262' y='76' class='v' text-anchor='end' fill='" & IF ( c30 < 0, "%23FF3D3D", "%239AE64A" ) & "'>" & IF ( c30 < 0, "↘ ", "↗ " ) & FORMAT ( ABS ( c30 ) * 100, "#,0.00", "fr-FR" ) & " %25" & "</text>"
+			        & "<text x='0' y='98' class='l'>Plus haut historique</text><text x='262' y='98' class='v' text-anchor='end' fill='%23FFFFFF'>" & FORMAT ( ath, SWITCH ( TRUE (), ABS ( ath ) >= 1, "#,0.00", ABS ( ath ) >= 0.01, "#,0.0000", ath = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Currency Symbol], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='0' y='112' class='l'>Plus bas historique</text><text x='262' y='112' class='v' text-anchor='end' fill='%23FFFFFF'>" & FORMAT ( atl, SWITCH ( TRUE (), ABS ( atl ) >= 1, "#,0.00", ABS ( atl ) >= 0.01, "#,0.0000", atl = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Currency Symbol], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "</svg>"
+		displayFolder: 5. Explore
+		lineageTag: ec6da4f4-d711-5a53-9109-1fa05b955f20
+		dataCategory: ImageUrl
+
+	measure 'Explore Volume SVG' =
+			VAR v = [Volume 24h]
+			VAR mc = [Market Cap]
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='265' height='60' viewBox='0 0 265 60'><style>text{font-family:'Segoe UI',sans-serif;font-size:10.5px;fill:%23E8E8F0}.h{font-size:12px;font-weight:700;fill:%23FFFFFF}.l{fill:%23D6D7E8}</style>"
+			        & "<text x='0' y='12' class='h'>Volume et capitalisation</text>"
+			        & "<text x='0' y='34' class='l'>Volume 24h</text><text x='262' y='34' class='v' text-anchor='end' fill='%23FFFFFF'>" & FORMAT ( v, "#,0", "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Currency Symbol], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "<text x='0' y='48' class='l'>Capitalisation</text><text x='262' y='48' class='v' text-anchor='end' fill='%23FFFFFF'>" & FORMAT ( mc, "#,0", "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( [Currency Symbol], "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			        & "</svg>"
+		displayFolder: 5. Explore
+		lineageTag: 1eab39fb-3617-5eb9-8bc6-88bec73a8882
+		dataCategory: ImageUrl
+
+	measure 'Explore Supply SVG' =
+			VAR sym = SELECTEDVALUE ( Coins[Symbol] )
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='265' height='72' viewBox='0 0 265 72'><style>text{font-family:'Segoe UI',sans-serif;font-size:10.5px;fill:%23E8E8F0}.h{font-size:12px;font-weight:700;fill:%23FFFFFF}.l{fill:%23D6D7E8}</style>"
+			        & "<text x='0' y='12' class='h'>Offre de la crypto</text>"
+			        & "<text x='0' y='34' class='l'>Offre en circulation</text><text x='262' y='34' class='v' text-anchor='end' fill='%23FFFFFF'>" & [Circulating Supply Label] & "</text>"
+			        & "<text x='0' y='48' class='l'>Offre totale</text><text x='262' y='48' class='v' text-anchor='end' fill='%23FFFFFF'>" & [Total Supply Label] & "</text>"
+			        & "<text x='0' y='62' class='l'>Offre maximale</text><text x='262' y='62' class='v' text-anchor='end' fill='%23FFFFFF'>" & [Max Supply Label] & "</text>"
+			        & "</svg>"
+		displayFolder: 5. Explore
+		lineageTag: a193c88d-ed87-5b97-85b1-c5a5c62e92dd
+		dataCategory: ImageUrl
+
+	measure 'URL Official Site' = SELECTEDVALUE ( Coins[Official Site] )
+		displayFolder: 5. Explore
+		lineageTag: 05222987-0bdf-5af5-a0a3-a35fc277ef7d
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Official Site' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Official Site] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: c9bd954c-67fd-508e-a5ca-e61072da6ff1
+
+	measure 'URL Blockchain Site' = SELECTEDVALUE ( Coins[Blockchain Site] )
+		displayFolder: 5. Explore
+		lineageTag: b44fe34a-488c-5d4b-889c-e1388f701d54
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Blockchain Site' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Blockchain Site] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: 04b6fc32-f45c-5446-9c9d-4b2a1b317ab7
+
+	measure 'URL Official Forum' = SELECTEDVALUE ( Coins[Official Forum] )
+		displayFolder: 5. Explore
+		lineageTag: 8abd1939-8bbe-5126-93b6-0ee346ed939d
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Official Forum' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Official Forum] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: e6df0264-444a-5621-b47d-065c0af003c4
+
+	measure 'URL GitHub' = SELECTEDVALUE ( Coins[Github] )
+		displayFolder: 5. Explore
+		lineageTag: 1650598a-667a-5f5a-8ea7-945e33bd3f1c
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color GitHub' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Github] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: 67ea7f04-f028-532f-8295-5938977be28d
+
+	measure 'URL Reddit' = SELECTEDVALUE ( Coins[Reddit] )
+		displayFolder: 5. Explore
+		lineageTag: 645f3f00-5322-5e60-818f-331fd10d1f57
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Reddit' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Reddit] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: cbcffc5f-f0ed-5291-8d87-b7cc70ae611f
+
+	measure 'URL Twitter' = SELECTEDVALUE ( Coins[Twitter] )
+		displayFolder: 5. Explore
+		lineageTag: a3db30a5-5b37-5bc5-ac45-9685ff8444d6
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Twitter' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Twitter] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: 45eff35e-bf23-57af-b9c9-7afa189266eb
+
+	measure 'URL Facebook' = SELECTEDVALUE ( Coins[Facebook] )
+		displayFolder: 5. Explore
+		lineageTag: 7bdf9339-24a6-5551-89e3-836002efd498
+		dataCategory: WebUrl
+
+	/// Greys out the link button when the coin has no such link.
+	measure 'Btn Color Facebook' = IF ( ISBLANK ( SELECTEDVALUE ( Coins[Facebook] ) ), "#5A5C78", "#FFFFFF" )
+		displayFolder: 5. Explore
+		lineageTag: 1d2eb5f7-5ef3-5bd4-8bac-44d115924247
+
+	measure 'Trade Header SVG' =
+			VAR c = [Selected Currency]
+			VAR iv = [Selected Interval]
+			VAR lbl = SELECTEDVALUE ( Coins[Coin Label] )
+			VAR rk = [Rank]
+			VAR nMax = CALCULATE ( MAX ( History[PeriodIndex] ), History[Currency] = c, History[Interval] = iv )
+			VAR n = MIN ( [Window Periods], nMax )
+			VAR firstC = CALCULATE ( SUM ( History[Close] ), History[Currency] = c, History[Interval] = iv, History[PeriodIndex] = n )
+			VAR d1 = CALCULATE ( MIN ( History[Date] ), History[Currency] = c, History[Interval] = iv, History[PeriodIndex] = n )
+			VAR d2 = CALCULATE ( MAX ( History[Date] ), History[Currency] = c, History[Interval] = iv, History[PeriodIndex] = 1 )
+			VAR p = [Price]
+			VAR dif = p - firstC
+			VAR pct = DIVIDE ( dif, firstC )
+			VAR up = dif >= 0
+			VAR sym = [Currency Symbol]
+			VAR chgTxt = IF ( up, "+", "-" ) & FORMAT ( ABS ( dif ), SWITCH ( TRUE (), ABS ( dif ) >= 1, "#,0.00", ABS ( dif ) >= 0.01, "#,0.0000", dif = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & sym
+			VAR pctTxt = IF ( up, "↗ ", "↘ " ) & FORMAT ( ABS ( pct ) * 100, "#,0.00", "fr-FR" ) & " %25"
+			VAR col = IF ( up, "%239AE64A", "%23FF3D3D" )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Coins[CoinId] ),
+			        "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='940' height='72' viewBox='0 0 940 72'>"
+			            & "<style>text{font-family:'Segoe UI',sans-serif;fill:%23FFFFFF}</style>"
+			            & "<text x='0' y='28' font-size='19' font-weight='700'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( lbl, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & " <tspan fill='%238B6CF6'>%23 " & rk & "</tspan></text>"
+			            & "<text x='932' y='28' font-size='19' font-weight='700' text-anchor='end'>" & FORMAT ( p, SWITCH ( TRUE (), ABS ( p ) >= 1, "#,0.00", ABS ( p ) >= 0.01, "#,0.0000", p = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( sym, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "</text>"
+			            & "<text x='932' y='46' font-size='10.5' text-anchor='end' fill='" & col & "'>" & SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( chgTxt, "&", "&amp;" ), "<", "&lt;" ), """", "&quot;" ), "%", "%25" ), "#", "%23" ) & "  " & pctTxt & "</text>"
+			            & "<text x='932' y='61' font-size='10' text-anchor='end' fill='%23C9CBE0'>Var. sur " & FORMAT ( DATEDIFF ( d1, d2, DAY ), "#,0", "fr-FR" ) & " j (" & FORMAT ( d1, "dd/mm/yyyy", "fr-FR" ) & " - " & FORMAT ( d2, "dd/mm/yyyy", "fr-FR" ) & ")</text>"
+			            & "</svg>"
+			    )
+		displayFolder: 6. Trade
+		lineageTag: cea59ad3-9106-5cdf-a06b-c3826cfdc39c
+		dataCategory: ImageUrl
+
+	measure 'Chart Note' = "Prix et volume : mis à jour le " & FORMAT ( CALCULATE ( MAX ( History[Date] ), REMOVEFILTERS ( History[Interval] ), History[Interval] = "Jour" ), "d mmmm yyyy", "fr-FR" )
+		displayFolder: 6. Trade
+		lineageTag: 30b64c7f-3877-54a1-bc57-f2fc6ec2cf64
+
+	/// Next halving every 210,000 blocks, ~10 minutes per block. Falls back to an estimated date if mempool.space is unreachable.
+	measure 'Days Until Halving' =
+			VAR h = MAX ( 'Bitcoin Network'[Block Height] )
+			VAR asOf = MAX ( 'Bitcoin Network'[Retrieved At] )
+			VAR nextH = ( INT ( h / 210000 ) + 1 ) * 210000
+			VAR est = ( nextH - h ) * 10 / 1440 - DATEDIFF ( asOf, NOW (), DAY )
+			VAR fallback = DATEDIFF ( TODAY (), DATE ( 2028, 4, 15 ), DAY )
+			RETURN
+			    MAX ( ROUND ( IF ( NOT ISBLANK ( h ), est, fallback ), 0 ), 0 )
+		formatString: #,0
+		displayFolder: 7. Home
+		lineageTag: 966b3c6b-d1fe-5747-8ec9-93802ae2051f
+
+	measure 'Halving SVG' =
+			"data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='425' height='52' viewBox='0 0 425 52'>"
+			    & "<text x='212.5' y='31' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='13' fill='%23FFFFFF'>ENVIRON "
+			    & FORMAT ( [Days Until Halving], "#,0", "fr-FR" ) & " JOURS AVANT LE PROCHAIN HALVING DU BITCOIN</text></svg>"
+		displayFolder: 7. Home
+		lineageTag: 19b78dcb-c8b1-589e-9d5f-b230d7a0dbe3
+		dataCategory: ImageUrl
+
+	measure 'From Id' = SELECTEDVALUE ( 'Swap From'[CoinId], "bitcoin" )
+		displayFolder: 8. Exchange
+		lineageTag: 582651a8-4e8e-5102-accf-4206e4917187
+
+	measure 'To Id' = SELECTEDVALUE ( 'Swap To'[CoinId], "ethereum" )
+		displayFolder: 8. Exchange
+		lineageTag: f5e0ee8c-235b-5f4e-a8b0-ee8777d3e1c9
+
+	/// Montant tapé dans le sélecteur (plus grande valeur de la table Swap Amount inférieure ou égale au montant saisi). 1 par défaut.
+	measure 'Swap Amount Value' = IF ( ISFILTERED ( 'Swap Amount'[Amount] ), MAX ( 'Swap Amount'[Amount] ), 1 )
+		formatString: #,0.########
+		displayFolder: 8. Exchange
+		lineageTag: d0db5677-29d6-53f7-95e2-5728f32a9603
+
+	measure 'From Price USD' =
+			VAR selId = [From Id]
+			RETURN
+			    CALCULATE ( SUM ( Market[Price] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId, Market[Currency] = "USD" )
+		formatString: #,0.00########
+		displayFolder: 8. Exchange
+		lineageTag: 2a5101eb-f8e2-5f6a-8448-56090ad498b2
+
+	measure 'To Price USD' =
+			VAR selId = [To Id]
+			RETURN
+			    CALCULATE ( SUM ( Market[Price] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId, Market[Currency] = "USD" )
+		formatString: #,0.00########
+		displayFolder: 8. Exchange
+		lineageTag: aa3cfa98-3b38-5f3d-930d-000375fe77a2
+
+	measure 'Converted Amount' = DIVIDE ( [Swap Amount Value] * [From Price USD], [To Price USD] )
+		formatString: #,0.########
+		displayFolder: 8. Exchange
+		lineageTag: b9a39f6e-1071-5a51-8940-cc3a61b0a9dc
+
+	measure 'From Logo' =
+			VAR selId = [From Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 8. Exchange
+		lineageTag: fef20861-7fb9-5567-b898-3381510674ef
+		dataCategory: ImageUrl
+
+	measure 'To Logo' =
+			VAR selId = [To Id]
+			RETURN
+			    CALCULATE ( MAX ( Coins[Image URL] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = selId )
+		displayFolder: 8. Exchange
+		lineageTag: aa0c2211-08d3-5962-845e-41fc5432c36a
+		dataCategory: ImageUrl
+
+	measure 'Converted Amount SVG' =
+			VAR v = [Converted Amount]
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24'>"
+			        & "<text x='6' y='16' font-family='Segoe UI,sans-serif' font-size='11' font-weight='700' fill='%23FFFFFF'>"
+			        & FORMAT ( v, SWITCH ( TRUE (), ABS ( v ) >= 1, "#,0.00", ABS ( v ) >= 0.01, "#,0.0000", v = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & "</text></svg>"
+		displayFolder: 8. Exchange
+		lineageTag: a6a7124f-3bcf-54bc-9406-55a90b431d7b
+		dataCategory: ImageUrl
+
+	measure 'Exchange Result SVG' =
+			VAR fid = [From Id]
+			VAR tid = [To Id]
+			VAR fromSym = CALCULATE ( MAX ( Coins[Symbol] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = fid )
+			VAR toSym = CALCULATE ( MAX ( Coins[Symbol] ), REMOVEFILTERS ( Coins ), Coins[CoinId] = tid )
+			VAR a = [Swap Amount Value]
+			VAR v = [Converted Amount]
+			VAR asOf = CALCULATE ( [Last Updated], REMOVEFILTERS ( Coins ) )
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='374' height='52' viewBox='0 0 374 52'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif;text-anchor:middle}</style>"
+			        & "<text x='187' y='20' font-size='15' fill='%23FFFFFF'>" & FORMAT ( a, IF ( a = INT ( a ), "#,0", "#,0.########" ), "fr-FR" ) & " " & fromSym
+			        & " équivaut à environ " & FORMAT ( v, SWITCH ( TRUE (), ABS ( v ) >= 1, "#,0.00", ABS ( v ) >= 0.01, "#,0.0000", v = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & toSym & ".</text>"
+			        & "<text x='187' y='39' font-size='10.5' fill='%239A9CB8'>Selon les prix du " & FORMAT ( asOf, "d mmmm yyyy", "fr-FR" ) & "</text></svg>"
+		displayFolder: 8. Exchange
+		lineageTag: abe0b8e8-8bd9-5dd9-a936-2c4e331c040b
+		dataCategory: ImageUrl
+
+	measure 'Chart Note SVG' =
+			"data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='14' viewBox='0 0 420 14'>"
+			    & "<text x='0' y='10' font-family='Segoe UI,sans-serif' font-size='7.5' fill='%239A9CB8'>" & [Chart Note] & "</text></svg>"
+		displayFolder: 6. Trade
+		lineageTag: ab8d2baf-e1dd-58fc-a3e9-80f2e5aeddb5
+		dataCategory: ImageUrl
+
+	/// Vrai si la crypto a un historique de prix sur 30 jours (Yahoo). Les cartes du Marché ignorent les cryptos sans historique.
+	measure 'Has History' =
+			NOT ISEMPTY (
+			    CALCULATETABLE ( History, History[Interval] = "Jour", History[PeriodIndex] <= 30 )
+			)
+		displayFolder: 4. Market cards
+		lineageTag: 525d69a5-31a5-5b4a-a3d5-d0d041168f08
+
+	/// Cours de clôture des 30 derniers jours (mini-courbe native du tableau du Marché).
+	measure 'Close 30d' =
+			VAR c = [Selected Currency]
+			RETURN
+			    CALCULATE (
+			        SUM ( History[Close] ),
+			        KEEPFILTERS ( History[Currency] = c ),
+			        KEEPFILTERS ( History[Interval] = "Jour" ),
+			        KEEPFILTERS ( History[PeriodIndex] <= 30 )
+			    )
+		displayFolder: 2. History
+		lineageTag: 2c70a1cf-cecd-5725-aafb-fbec35bd8776
+
+		formatStringDefinition =
+				VAR s = [Currency Symbol]
+				VAR v = ABS ( SELECTEDMEASURE () )
+				RETURN
+				    SWITCH ( TRUE (), v = 0, "#,0.00", v < 0.0001, "#,0.00000000", v < 0.01, "#,0.000000", v < 1, "#,0.0000", "#,0.00" )
+				        & """ " & s & """"
+
+	/// Sous-titre des boutons « Choisir une crypto » : variation sur 24 h en devise et en %.
+	measure 'Picker Sub Label' =
+			VAR p = [Price]
+			VAR chg = [Chg 24h %]
+			VAR dif = p - DIVIDE ( p, 1 + chg )
+			VAR sym = [Currency Symbol]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( p ),
+			        IF ( dif < 0, "-", "+" ) & FORMAT ( ABS ( dif ), SWITCH ( TRUE (), ABS ( dif ) >= 1, "#,0.00", ABS ( dif ) >= 0.01, "#,0.0000", dif = 0, "0.00", "#,0.00000000" ), "fr-FR" ) & " " & sym
+			            & "  |  " & IF ( chg < 0, "↘ ", "↗ " ) & FORMAT ( ABS ( chg ) * 100, "0.00", "fr-FR" ) & " %"
+			    )
+		displayFolder: 3. SVG
+		lineageTag: edfe807c-7a2b-58be-855b-8c01be072479
+
+	measure 'Picker Sub Color' = IF ( [Chg 24h %] < 0, "#FF3D3D", "#9AE64A" )
+		displayFolder: 3. SVG
+		lineageTag: 59413dd3-70c1-5f17-a830-485d31e769e4
+
+	measure 'Category Image URL' = MAX ( Coins[Category Image] )
+		displayFolder: 3. SVG
+		lineageTag: f432cf1e-60f8-5675-9a45-1976978d22e5
+		dataCategory: ImageUrl
+
+	measure 'Indicator Color' = SWITCH ( SELECTEDVALUE ( Indicators[Indicator] ), "MM(7)", "#F2C94C", "MM(25)", "#F2994A", "MM(99)", "#E056FD", "#A7A9C6" )
+		displayFolder: 6. Trade
+		lineageTag: 9879fd8f-a51f-5fad-9743-0baad76b4a09
+
+	/// Drapeau de la devise choisie (USD, EUR, GBP), affiché à côté du sélecteur de devise.
+	measure 'Currency Flag SVG' =
+			VAR c = [Selected Currency]
+			VAR us =
+			    "<rect width='21' height='15' fill='%23B22234'/>"
+			        & CONCATENATEX ( GENERATESERIES ( 1, 5, 1 ), "<rect y='" & FORMAT ( [Value] * 2.3 - 1.15, "0.00", "en-US" ) & "' width='21' height='1.15' fill='white'/>", "" )
+			        & "<rect width='9.5' height='8' fill='%233C3B6E'/>"
+			VAR eu =
+			    "<rect width='21' height='15' fill='%23003399'/>"
+			        & CONCATENATEX (
+			            GENERATESERIES ( 0, 11, 1 ),
+			            "<circle cx='" & FORMAT ( 10.5 + 4.6 * COS ( [Value] * PI () / 6 ), "0.00", "en-US" ) & "' cy='"
+			                & FORMAT ( 7.5 + 4.6 * SIN ( [Value] * PI () / 6 ), "0.00", "en-US" ) & "' r='0.75' fill='%23FFCC00'/>",
+			            ""
+			        )
+			VAR gb =
+			    "<rect width='21' height='15' fill='%23012169'/>"
+			        & "<path d='M0,0 L21,15 M21,0 L0,15' stroke='white' stroke-width='3'/>"
+			        & "<path d='M0,0 L21,15 M21,0 L0,15' stroke='%23C8102E' stroke-width='1'/>"
+			        & "<path d='M10.5,0 V15 M0,7.5 H21' stroke='white' stroke-width='5'/>"
+			        & "<path d='M10.5,0 V15 M0,7.5 H21' stroke='%23C8102E' stroke-width='3'/>"
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='21' height='15' viewBox='0 0 21 15'><clipPath id='r'><rect width='21' height='15' rx='2'/></clipPath><g clip-path='url(%23r)'>"
+			        & SWITCH ( c, "EUR", eu, "GBP", gb, us ) & "</g></svg>"
+		displayFolder: 3. SVG
+		lineageTag: 37aac055-191d-5986-b3c0-c55a37e611cc
+		dataCategory: ImageUrl
+
+	/// Date et heure des prix (colonne Last Updated At de Pair Data), affichées en haut à droite de chaque page.
+	measure 'Last Update SVG' =
+			VAR d = CALCULATE ( MAX ( Market[Last Updated] ), REMOVEFILTERS ( Coins ) )
+			RETURN
+			    "data:image/svg+xml;utf8," & "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'>"
+			        & "<style>text{font-family:'Segoe UI',sans-serif;text-anchor:end}</style>"
+			        & "<text x='118' y='11' font-size='8' fill='%23A7A9C6'>Dernière mise à jour</text>"
+			        & "<text x='118' y='24' font-size='10' font-weight='600' fill='%23FFFFFF'>"
+			        & IF ( ISBLANK ( d ), "-", FORMAT ( d, "dd/mm/yyyy hh:nn", "fr-FR" ) & " UTC" ) & "</text></svg>"
+		displayFolder: 3. SVG
+		lineageTag: 33397015-80d1-5be4-b8c5-1a1c617156b1
+		dataCategory: ImageUrl
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 53c74d1c-5aee-5e03-bcd5-511a41215e61
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dummy]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Dummy", BLANK () )
+
+	annotation PBI_Id = f4998a44ec5d5770a8d136a2d6f75e76
+

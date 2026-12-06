@@ -1,0 +1,176 @@
+table 'Valeurs des listes'
+	lineageTag: 70824bc1-3c90-5cdd-994c-4f9c4aae7721
+
+	/// Cours de clôture de la veille
+	measure 'Cours veille' = SUM ( 'Valeurs des listes'[Cours] ) - SUM ( 'Valeurs des listes'[Variation] )
+		formatString: #,0.00 $
+		lineageTag: 8a783a5d-d284-563c-8254-dd6d5301f4d2
+
+	/// Variation positive (barres violettes)
+	measure 'Variation % (+)' =
+			VAR _v = SUM ( 'Valeurs des listes'[Variation %] )
+			RETURN IF ( _v >= 0, _v )
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: 12abd6bd-c156-5803-a3f0-6a003d771db0
+
+	/// Variation négative
+	measure 'Variation % (-)' =
+			VAR _v = SUM ( 'Valeurs des listes'[Variation %] )
+			RETURN IF ( _v < 0, _v )
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: 49d55a52-7329-5cbb-9da7-4365225d9035
+
+	measure 'Couleur variation (valeurs)' =
+			VAR _v = SUM ( 'Valeurs des listes'[Variation] )
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _v ), BLANK (), _v > 0, "#1FBF5F", _v < 0, "#EF3E3E", "#9E9E9E" )
+		lineageTag: eda08e09-e3b0-5dae-bec2-1c62df46dc6c
+
+	/// Variation moyenne de la liste sélectionnée (bannière de la page Graphiques)
+	measure 'Texte variation (valeurs)' =
+			VAR _v = SUM ( 'Toutes les listes'[Variation %] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _v ), BLANK (),
+			        _v > 0, "↗ " & FORMAT ( _v, "0.0 %" ),
+			        _v < 0, "↘ " & FORMAT ( ABS ( _v ), "0.0 %" ),
+			        "→ 0,0 %"
+			    )
+		lineageTag: 2a596871-f339-564f-b8b5-2ad6034bb8ce
+
+	/// Pastille verte / rouge / grise avec la variation du jour
+	measure 'SVG variation %' =
+			VAR _v = SUM ( 'Valeurs des listes'[Variation %] )
+			VAR _coul =
+			    SWITCH ( TRUE (), _v >= 0.0005, "%231FBF5F", _v <= -0.0005, "%23EF3E3E", "%239E9E9E" )
+			VAR _pct = IF ( ABS ( _v ) < 0.0005, "", "%25" )
+			VAR _val = IF ( ABS ( _v ) < 0.0005, "", FORMAT ( ABS ( _v ) * 100, "0.0" ) )
+			VAR _fl = SWITCH ( TRUE (), ABS ( _v ) < 0.0005, "—", _v > 0, "↗ ", "↘ " )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='24' viewBox='0 0 70 24'>"
+			            & "<rect x='1' y='2' width='68' height='20' rx='7' fill='" & _coul & "'/>"
+			            & "<text x='35' y='16.5' font-family='Arial' font-size='11.5' font-weight='bold' fill='white' text-anchor='middle'>"
+			            & _fl & _val & _pct & "</text></svg>"
+			    )
+		lineageTag: ba7f46e5-1cc5-578b-a1ef-8227e11ad8de
+		dataCategory: ImageUrl
+
+	measure Zéro = 0
+		formatString: 0
+		lineageTag: 3fa15231-b460-5070-aab3-7352cb2663c5
+
+	column Liste
+		dataType: string
+		isHidden
+		lineageTag: 8eec0b35-ec7b-5001-a3ce-8903cea67beb
+		summarizeBy: none
+		sourceColumn: Liste
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbole
+		dataType: string
+		lineageTag: 358d1dc0-d8f7-5596-bc8f-abc87db29708
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nom
+		dataType: string
+		lineageTag: e7a3784d-a96c-51e8-b5b7-3697e448ac43
+		summarizeBy: none
+		sourceColumn: Nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cours
+		dataType: double
+		formatString: #,0.00 $
+		lineageTag: 2427a2df-91c2-5924-8ef8-22097940361f
+		summarizeBy: sum
+		sourceColumn: Cours
+
+		annotation SummarizationSetBy = Automatic
+
+	column Variation
+		dataType: double
+		formatString: +#,0.00 $;-#,0.00 $;0.00 $
+		lineageTag: a9fae14e-3317-54be-855b-f70561e8aaa1
+		summarizeBy: sum
+		sourceColumn: Variation
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Variation %'
+		dataType: double
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: 80555cce-e148-5e93-a2dc-5046a63f2716
+		summarizeBy: sum
+		sourceColumn: Variation %
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Volume du jour (texte abrégé)
+	column Volume
+		dataType: string
+		lineageTag: 1727f43d-922a-59df-a175-4b36f081f71d
+		summarizeBy: none
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Volume (#)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: eba277c9-3b86-52fa-abcb-7fefe9dbffcb
+		summarizeBy: sum
+		sourceColumn: Volume (#)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Volume moyen 3 mois (#)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: d30ef778-c6a3-5076-80ef-a6bc1012d173
+		summarizeBy: sum
+		sourceColumn: Volume moyen 3 mois (#)
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Capitalisation boursière (texte abrégé)
+	column Capitalisation
+		dataType: string
+		lineageTag: 111331f1-7fbf-543f-835e-2aff61338583
+		summarizeBy: none
+		sourceColumn: Capitalisation
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capitalisation (#)'
+		dataType: int64
+		formatString: #,0 $
+		lineageTag: 0f2927f3-a803-5187-ac6c-55ac1c4a7998
+		summarizeBy: sum
+		sourceColumn: Capitalisation (#)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Valeurs des listes' = m
+		mode: import
+		source =
+				let
+				    // Jeu de données statique (cours approximatifs de début octobre 2024)
+				    Source = Q_Feuille("Valeurs des listes"),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Liste", type text}, {"Symbole", type text}, {"Nom", type text}, {"Cours", type number}, {"Variation", type number}, {"Variation %", type number}, {"Volume", type text}, {"Volume (#)", Int64.Type}, {"Volume moyen 3 mois (#)", Int64.Type}, {"Capitalisation", type text}, {"Capitalisation (#)", Int64.Type}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Type modifié",{"Symbole Yahoo"})
+				in
+				    #"Colonnes supprimées"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

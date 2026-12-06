@@ -1,0 +1,53 @@
+table Dividend
+	lineageTag: ad60f2c4-8f01-5b25-aac9-0327df6a1124
+
+	column Symbol
+		dataType: string
+		lineageTag: a77e1926-003c-5ed4-8ec8-3b210c4d2437
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ex-Dividend Date'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3368630b-d0e2-50aa-b766-5436a3c75989
+		summarizeBy: none
+		sourceColumn: Ex-Dividend Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 998755dc-81a7-5949-bc05-09bc655b989c
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dividend
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8676502c-f1dc-5485-9869-fa15f7f96041
+		summarizeBy: sum
+		sourceColumn: Dividend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dividend = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Dividendes"),
+				    Types = Table.TransformColumnTypes(Source, {{"Symbol", type text}, {"Ex-Dividend Date", type date}, {"Year", Int64.Type}, {"Dividend", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

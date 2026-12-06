@@ -1,0 +1,51 @@
+table News
+	lineageTag: 60c7a37d-badf-5c51-9454-2c4b3c8387fc
+
+	column Headline
+		dataType: string
+		lineageTag: c2792c1f-976b-5806-bf58-6ffa3ec19171
+		summarizeBy: none
+		sourceColumn: Headline
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Story
+		dataType: string
+		lineageTag: b932f2c6-1e07-5049-a206-e241c3845f0b
+		summarizeBy: none
+		sourceColumn: Story
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detail
+		dataType: string
+		lineageTag: d66b5f39-df03-5943-9a31-33ce90785db1
+		summarizeBy: none
+		sourceColumn: Detail
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c6d948b4-c434-5ba7-9430-35bfa9d1ac02
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition News = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Actualités"),
+				    Types = Table.TransformColumnTypes(Source, {{"Headline", type text}, {"Story", type text}, {"Detail", type text}, {"Order", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

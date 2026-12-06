@@ -1,0 +1,7 @@
+expression DossierSource = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/Electronics_Dashboard/Data Sources/" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 944d20bb-fd91-4f0b-a336-a0c78abc6597
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,78 @@
+/// Classes d'âge quinquennales.
+table Dim_Age
+	lineageTag: fbdc2941-f9fa-5061-bd6b-fd71d6b91a6e
+
+	column AGECLASSE
+		dataType: string
+		isHidden
+		lineageTag: a5746009-9ed0-55ea-ad12-e596d18a60a1
+		summarizeBy: none
+		sourceColumn: AGECLASSE
+
+		annotation SummarizationSetBy = User
+
+	column Age_Min
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 830621a6-4e13-5624-a795-9e2d5b7e3dce
+		summarizeBy: none
+		sourceColumn: Age_Min
+
+		annotation SummarizationSetBy = User
+
+	column Age_Max
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c50887f6-237f-55bb-a6a7-cfdcd4dd496e
+		summarizeBy: none
+		sourceColumn: Age_Max
+
+		annotation SummarizationSetBy = User
+
+	column 'Âge'
+		dataType: string
+		lineageTag: 955aa335-fdce-55a8-82cc-e81118f97be5
+		summarizeBy: none
+		sourceColumn: Âge
+		sortByColumn: Age_Min
+
+		annotation SummarizationSetBy = User
+
+	column Tranche = SWITCH ( TRUE (), Dim_Age[Age_Min] < 50, "0-49 ans", Dim_Age[Age_Min] < 75, "50-74 ans", "75 ans et +" )
+		lineageTag: a922cbb5-30f3-5199-a06d-25d8e7b10a79
+		summarizeBy: none
+		sortByColumn: Tranche_Ordre
+
+		annotation SummarizationSetBy = User
+
+	column Tranche_Ordre = SWITCH ( TRUE (), Dim_Age[Age_Min] < 50, 1, Dim_Age[Age_Min] < 75, 2, 3 )
+		isHidden
+		lineageTag: 168e92e5-c61c-5394-af8f-f0a6ff774eaf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Age = m
+		mode: import
+		source =
+				let
+				    Classes = Table.Distinct(
+				        Table.SelectColumns(Table.Combine({stg_Solides_CA5, stg_Hemato_CA5}), {"AGECLASSE"})),
+				    NonVides = Table.SelectRows(Classes, each [AGECLASSE] <> null and [AGECLASSE] <> ""),
+				    // Format attendu "[00;04]" ... "[95;99]" ou "[95;+]"
+				    Chiffres = (t as text) as nullable number =>
+				        let d = Text.Select(t, {"0".."9"}) in if d = "" then null else Number.From(d),
+				    Bornes = Table.AddColumn(
+				        Table.AddColumn(NonVides, "Age_Min",
+				            each Chiffres(Text.BeforeDelimiter([AGECLASSE], ";")), Int64.Type),
+				        "Age_Max", each if Text.Contains([AGECLASSE], ";") then Chiffres(Text.AfterDelimiter([AGECLASSE], ";")) else null, Int64.Type),
+				    Libelle = Table.AddColumn(Bornes, "Âge", each
+				        if [Age_Min] = null then [AGECLASSE]
+				        else if [Age_Max] = null then Text.From([Age_Min]) & " ans et +"
+				        else Text.From([Age_Min]) & "-" & Text.From([Age_Max]) & " ans", type text)
+				in
+				    Libelle
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,256 @@
+table SVG
+	lineageTag: 5cf5dd03-cd06-5d9c-86ee-79d41f33d801
+
+	measure SVG_Sparkline =
+			VAR __s = [Start Date]
+			VAR __pts = CALCULATETABLE(ADDCOLUMNS(VALUES(OLHC[Date]), "@v", CALCULATE([Px Col])), KEEPFILTERS(OLHC[Date] >= __s))
+			VAR __mn = MINX(__pts, [@v])
+			VAR __mx = MAXX(__pts, [@v])
+			VAR __d0 = MINX(__pts, OLHC[Date])
+			VAR __d1 = MAXX(__pts, OLHC[Date])
+			VAR __rg = IF(__mx = __mn, 1, __mx - __mn)
+			VAR __sp = IF(__d1 = __d0, 1, INT(__d1 - __d0))
+			VAR __first = MINX(FILTER(__pts, OLHC[Date] = __d0), [@v])
+			VAR __col = IF(MAXX(FILTER(__pts, OLHC[Date] = __d1), [@v]) >= __first, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<line x1='10' x2='190' y1='" & FORMAT(34 - 28 * (__first - __mn) / __rg, "0.0", "en-US") & "' y2='" & FORMAT(34 - 28 * (__first - __mn) / __rg, "0.0", "en-US") & "' stroke='white' stroke-opacity='0.25' stroke-dasharray='2 3'/>" &
+			     "<polyline points='" & CONCATENATEX(__pts, FORMAT(10 + 180 * INT(OLHC[Date] - __d0) / __sp, "0.0", "en-US") & "," & FORMAT(34 - 28 * ([@v] - __mn) / __rg, "0.0", "en-US"), " ", OLHC[Date], ASC) & "' fill='none' stroke='" & __col & "' stroke-width='1.6' stroke-linejoin='round'/>" & "</svg>"
+			RETURN IF(COUNTROWS(__pts) > 1, "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 1986e16d-66c9-5230-ab1a-39c6b7b98fb2
+		dataCategory: ImageUrl
+
+	measure 'SVG_Sparkline (1)' =
+			VAR __s = [Start Date]
+			VAR __pts = CALCULATETABLE(ADDCOLUMNS(VALUES(OLHC[Date]), "@v", CALCULATE([Px Col])), KEEPFILTERS(OLHC[Date] >= __s))
+			VAR __mn = MINX(__pts, [@v])
+			VAR __mx = MAXX(__pts, [@v])
+			VAR __d0 = MINX(__pts, OLHC[Date])
+			VAR __d1 = MAXX(__pts, OLHC[Date])
+			VAR __rg = IF(__mx = __mn, 1, __mx - __mn)
+			VAR __sp = IF(__d1 = __d0, 1, INT(__d1 - __d0))
+			VAR __first = MINX(FILTER(__pts, OLHC[Date] = __d0), [@v])
+			VAR __col = IF(MAXX(FILTER(__pts, OLHC[Date] = __d1), [@v]) >= __first, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='45' viewBox='0 0 110 45' font-family='Segoe UI, Arial, sans-serif'>" & "<polyline points='" & CONCATENATEX(__pts, FORMAT(4 + 102 * INT(OLHC[Date] - __d0) / __sp, "0.0", "en-US") & "," & FORMAT(40 - 34 * ([@v] - __mn) / __rg, "0.0", "en-US"), " ", OLHC[Date], ASC) & "' fill='none' stroke='" & __col & "' stroke-width='1.6' stroke-linejoin='round'/>" & "</svg>"
+			RETURN IF(COUNTROWS(__pts) > 1, "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: b67bb813-7d41-5273-83ad-5cae1a051060
+		dataCategory: ImageUrl
+
+	measure 'SVG_Price (Line)' =
+			VAR __s = [Start Date]
+			VAR __pts = CALCULATETABLE(ADDCOLUMNS(VALUES(OLHC[Date]), "@v", CALCULATE([Px Col])), KEEPFILTERS(OLHC[Date] >= __s))
+			VAR __mn = MINX(__pts, [@v])
+			VAR __mx = MAXX(__pts, [@v])
+			VAR __d0 = MINX(__pts, OLHC[Date])
+			VAR __d1 = MAXX(__pts, OLHC[Date])
+			VAR __rg = IF(__mx = __mn, 1, __mx - __mn)
+			VAR __sp = IF(__d1 = __d0, 1, INT(__d1 - __d0))
+			VAR __first = MINX(FILTER(__pts, OLHC[Date] = __d0), [@v])
+			VAR __col = IF(MAXX(FILTER(__pts, OLHC[Date] = __d1), [@v]) >= __first, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='512' height='220' viewBox='0 0 512 220' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" & __col & "' stop-opacity='0.45'/><stop offset='1' stop-color='" & __col & "' stop-opacity='0'/></linearGradient></defs>" &
+			     "<polygon points='" & CONCATENATEX(__pts, FORMAT(0 + 512 * INT(OLHC[Date] - __d0) / __sp, "0.0", "en-US") & "," & FORMAT(210 - 190 * ([@v] - __mn) / __rg, "0.0", "en-US"), " ", OLHC[Date], ASC) & " 512,220 0,220' fill='url(#g)'/>" &
+			     "<polyline points='" & CONCATENATEX(__pts, FORMAT(0 + 512 * INT(OLHC[Date] - __d0) / __sp, "0.0", "en-US") & "," & FORMAT(210 - 190 * ([@v] - __mn) / __rg, "0.0", "en-US"), " ", OLHC[Date], ASC) & "' fill='none' stroke='" & __col & "' stroke-width='2.5' stroke-linejoin='round'/>" & "</svg>"
+			RETURN IF(COUNTROWS(__pts) > 1, "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: b2c8f1ee-c444-5591-989b-2956de7cbfb2
+		dataCategory: ImageUrl
+
+	measure SVG_Logo =
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<circle cx='33' cy='20' r='19' fill='white' fill-opacity='0.08'/><image x='21' y='8' width='24' height='24' href='" & SELECTEDVALUE('Stock Info'[Logo]) & "'/>" & "</svg>"
+			RETURN IF(NOT ISBLANK(SELECTEDVALUE('Stock Info'[Logo])), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 413499a9-d31a-55bf-8f9b-13bfcfef4d42
+		dataCategory: ImageUrl
+
+	measure SVG_Stock =
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<text x='4' y='16' font-size='12' font-weight='600' fill='" & [Light] & "'>" & SELECTEDVALUE('Stock Info'[Name]) & "</text><text x='4' y='33' font-size='11' font-weight='600' fill='white'>" & SELECTEDVALUE('Stock Info'[Symbol]) & " / " & [Cur Code] & "<tspan fill-opacity='0.6' font-weight='400'>  •  " & SELECTEDVALUE('Stock Info'[Exchange]) & "</tspan></text>" & "</svg>"
+			RETURN IF(HASONEVALUE('Stock Info'[Symbol]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: b7a54562-e006-5dd3-bf2d-51dc92d516b0
+		dataCategory: ImageUrl
+
+	measure SVG_Price =
+			VAR __p = [Px Last]
+			VAR __c = [Chg]
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<text x='100' y='16' text-anchor='middle' font-size='12' font-weight='600' fill='white'>" & FORMAT(__p, "#,0.00") & " " & [Cur Sym] & "</text><text x='100' y='33' text-anchor='middle' font-size='11' fill='" & IF(__c >= 0, "#00D26A", "#F8312F") & "'>" & IF(__c >= 0, "+ ", "- ") & FORMAT(ABS(__c), "#,0.00") & " " & [Cur Sym] & " (" & [Interval Days] & " j)</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__p), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: e776595b-c4d1-520a-86ca-9ba8dc86389a
+		dataCategory: ImageUrl
+
+	measure SVG_Change =
+			VAR __p = [Chg %]
+			VAR __k = IF(__p >= 0, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<rect x='18' y='8' width='82' height='24' rx='7' fill='" & __k & "' fill-opacity='0.18' stroke='" & __k & "' stroke-opacity='0.5'/><text x='59' y='24.5' text-anchor='middle' font-size='11' font-weight='600' fill='" & __k & "'>" & IF(__p >= 0, "▲ ", "▼ ") & FORMAT(ABS(__p), "0.00 %") & "</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__p), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 09ba1bdf-cc3d-5f74-83b5-907e7303b126
+		dataCategory: ImageUrl
+
+	measure 'SVG_Market Cap' =
+			VAR __v = [Cap USD]
+			VAR __mx = MAXX(ALLSELECTED('Stock Info'[Symbol]), [Cap USD])
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='b' x1='0' x2='1'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><text x='4' y='15' font-size='10' fill='white' fill-opacity='0.6'>Capi. :</text><text x='196' y='15' text-anchor='end' font-size='11' font-weight='600' fill='white'>" & IF(ISBLANK(__v * [Rate]), BLANK(), SWITCH(TRUE(), ABS(__v * [Rate]) >= 1E12, FORMAT(__v * [Rate] / 1E12, "#,0.0") & " T", ABS(__v * [Rate]) >= 1E9, FORMAT(__v * [Rate] / 1E9, "#,0.0") & " Md", ABS(__v * [Rate]) >= 1E6, FORMAT(__v * [Rate] / 1E6, "#,0.0") & " M", ABS(__v * [Rate]) >= 1E3, FORMAT(__v * [Rate] / 1E3, "#,0.0") & " k", FORMAT(__v * [Rate], "#,0.00")) & [Cur Sym]) & "</text><rect x='4' y='24' width='192' height='6' rx='3' fill='white' fill-opacity='0.12'/><rect x='4' y='24' width='" & FORMAT(MAX(4, 192 * DIVIDE(__v, __mx)), "0.0", "en-US") & "' height='6' rx='3' fill='url(#b)'/>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__v), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: ce071f14-ef32-5f5b-9b87-97510750438b
+		dataCategory: ImageUrl
+
+	measure SVG_Volume =
+			VAR __v = [Vol Last]
+			VAR __mx = MAXX(ALLSELECTED('Stock Info'[Symbol]), [Vol Last])
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='b' x1='0' x2='1'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><text x='4' y='15' font-size='10' fill='white' fill-opacity='0.6'>Volume :</text><text x='196' y='15' text-anchor='end' font-size='11' font-weight='600' fill='white'>" & IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00"))) & "</text><rect x='4' y='24' width='192' height='6' rx='3' fill='white' fill-opacity='0.12'/><rect x='4' y='24' width='" & FORMAT(MAX(4, 192 * DIVIDE(__v, __mx)), "0.0", "en-US") & "' height='6' rx='3' fill='url(#b)'/>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__v), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 8c650c40-a3e6-5909-be92-b73a16cdf926
+		dataCategory: ImageUrl
+
+	measure SVG_Revenue =
+			VAR __v = [Rev USD]
+			VAR __mx = MAXX(ALLSELECTED('Stock Info'[Symbol]), [Rev USD])
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='b' x1='0' x2='1'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><text x='4' y='15' font-size='10' fill='white' fill-opacity='0.6'>CA :</text><text x='196' y='15' text-anchor='end' font-size='11' font-weight='600' fill='white'>" & IF(ISBLANK(__v * [Rate]), BLANK(), SWITCH(TRUE(), ABS(__v * [Rate]) >= 1E12, FORMAT(__v * [Rate] / 1E12, "#,0.0") & " T", ABS(__v * [Rate]) >= 1E9, FORMAT(__v * [Rate] / 1E9, "#,0.0") & " Md", ABS(__v * [Rate]) >= 1E6, FORMAT(__v * [Rate] / 1E6, "#,0.0") & " M", ABS(__v * [Rate]) >= 1E3, FORMAT(__v * [Rate] / 1E3, "#,0.0") & " k", FORMAT(__v * [Rate], "#,0.00")) & [Cur Sym]) & "</text><rect x='4' y='24' width='192' height='6' rx='3' fill='white' fill-opacity='0.12'/><rect x='4' y='24' width='" & FORMAT(MAX(4, 192 * DIVIDE(__v, __mx)), "0.0", "en-US") & "' height='6' rx='3' fill='url(#b)'/>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__v), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 9748aced-b5d4-52d5-b460-984c307937ca
+		dataCategory: ImageUrl
+
+	measure SVG_Rating =
+			VAR __r = SELECTEDVALUE('Stock Info'[Analyst Rating])
+			VAR __k = SWITCH(__r, "Achat fort", "#00D26A", "Achat", "#C8E021", "Conserver", "#F5A524", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40' viewBox='0 0 200 40' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" & __k & "'/><stop offset='1' stop-color='" & __k & "' stop-opacity='0.7'/></linearGradient></defs><rect x='10' y='9' width='86' height='22' rx='6' fill='url(#r)'/><text x='53' y='24' text-anchor='middle' font-size='10' font-weight='700' fill='#0B0B2A'>" & __r & "</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__r), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 36a8309b-212f-5367-9982-3b66ca8cb4b0
+		dataCategory: ImageUrl
+
+	measure 'SVG_Stock (1)' =
+			VAR __p = [Px Last]
+			VAR __c = [Chg %]
+			VAR __k = IF(__c >= 0, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='45' viewBox='0 0 110 45' font-family='Segoe UI, Arial, sans-serif'>" & "<text x='2' y='16' font-size='11' fill='white'>" & FORMAT(__p, "#,0.00") & " " & [Cur Sym] & "</text><text x='2' y='34' font-size='11' font-weight='600' fill='" & __k & "'>" & IF(__c >= 0, "↗ ", "↘ ") & FORMAT(ABS(__c), "0.00 %") & "</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__p), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 8c30d7b6-c7d5-5df5-8f79-58ecb91b07c1
+		dataCategory: ImageUrl
+
+	measure 'SVG_Other Stocks' =
+			VAR __p = [Px Last]
+			VAR __c = [Chg]
+			VAR __q = [Chg %]
+			VAR __k = IF(__c >= 0, "#00D26A", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='465' height='58' viewBox='0 0 465 58' font-family='Segoe UI, Arial, sans-serif'>" & "<rect x='2' y='4' width='461' height='50' rx='10' fill='" & __k & "' fill-opacity='0.10'/><image x='18' y='17' width='24' height='24' href='" & SELECTEDVALUE('Stock Info'[Logo]) & "'/><text x='58' y='34' font-size='13' font-weight='700' fill='white'>" & SELECTEDVALUE('Stock Info'[Symbol]) & "</text><text x='130' y='34' font-size='12' fill='white' fill-opacity='0.85'>" & FORMAT(__p, "#,0.00") & " " & [Cur Sym] & "</text><text x='265' y='34' font-size='12' fill='" & __k & "'>" & IF(__c >= 0, "+ ", "- ") & FORMAT(ABS(__c), "#,0.00") & " " & [Cur Sym] & "</text><text x='452' y='34' text-anchor='end' font-size='12' font-weight='700' fill='" & __k & "'>" & IF(__c >= 0, "↑ ", "↓ ") & FORMAT(ABS(__q), "0.00 %") & "</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__p), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: b392430a-df09-5493-b3bf-17a1f912b1bd
+		dataCategory: ImageUrl
+
+	measure 'SVG_Market Cap (Text)' =
+			VAR __v = [Cap USD] * [Rate]
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='512' height='100' viewBox='0 0 512 100' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='t' x1='0' x2='1'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><text x='2' y='34' font-size='27' font-weight='700' fill='url(#t)'>" & FORMAT(__v, "#,0") & " " & [Cur Sym] & "</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__v), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: c081495d-b789-530c-b464-ef5d2005643d
+		dataCategory: ImageUrl
+
+	measure 'SVG_Market Cap (Column)' =
+			VAR __ld = MAX('Market Cap'[Date])
+			VAR __v = CALCULATE(SUM('Market Cap'[Market Cap]), 'Market Cap'[Date] = __ld)
+			VAR __mx = MAXX(ALLSELECTED('Market Cap'[Index]), VAR __l2 = CALCULATE(MAX('Market Cap'[Date])) RETURN CALCULATE(SUM('Market Cap'[Market Cap]), 'Market Cap'[Date] = __l2))
+			VAR __h = 108 * DIVIDE(__v, __mx)
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='18' height='125' viewBox='0 0 18 125' font-family='Segoe UI, Arial, sans-serif'>" & IF(__h < 10, "<circle cx='9' cy='116' r='4.5' fill='" & [Main] & "' fill-opacity='0.85'/>", "<defs><linearGradient id='c' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><rect x='3' y='" & FORMAT(120 - __h, "0.0", "en-US") & "' width='12' height='" & FORMAT(__h, "0.0", "en-US") & "' rx='6' fill='url(#c)'/>") & "</svg>"
+			RETURN IF(NOT ISBLANK(__v) && HASONEVALUE('Market Cap'[Index]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 84c5dfc0-3d80-528c-b426-533c4958bbae
+		dataCategory: ImageUrl
+
+	measure 'SVG_Market Cap (Donut)' =
+			VAR __s = DIVIDE([Cap USD], CALCULATE([Cap USD], REMOVEFILTERS('Stock Info')))
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='d' x1='0' x2='1'><stop offset='0' stop-color='" & [Main] & "'/><stop offset='1' stop-color='" & [Reverse] & "'/></linearGradient></defs><circle cx='200' cy='200' r='150' fill='none' stroke='white' stroke-opacity='0.07' stroke-width='26'/><circle cx='200' cy='200' r='150' fill='none' stroke='url(#d)' stroke-width='26' stroke-linecap='round' stroke-dasharray='" & FORMAT(MAX(2, __s * 942.48), "0.0", "en-US") & " 942.48' transform='rotate(-90 200 200)'/><text x='200' y='210' text-anchor='middle' font-size='54' font-weight='700' fill='" & [Main] & "'>" & FORMAT(__s, "0.00 %") & "</text><text x='200' y='248' text-anchor='middle' font-size='18' fill='white' fill-opacity='0.7'>des 25 actions IA</text>" & "</svg>"
+			RETURN IF(NOT ISBLANK(__s), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 931b7fd3-1628-54db-88b9-dfdece8f1208
+		dataCategory: ImageUrl
+
+	measure 'SVG_Market Cap (Line)' =
+			VAR __pts = ADDCOLUMNS(VALUES('Market Cap'[Date]), "@v", CALCULATE(SUM('Market Cap'[Market Cap])) * [Rate])
+			VAR __mx = MAXX(__pts, [@v]) * 1.08
+			VAR __d0 = MINX(__pts, 'Market Cap'[Date])
+			VAR __d1 = MAXX(__pts, 'Market Cap'[Date])
+			VAR __sp = IF(__d1 = __d0, 1, INT(__d1 - __d0))
+			VAR __last = MAXX(FILTER(__pts, 'Market Cap'[Date] = __d1), [@v])
+			VAR __line = CONCATENATEX(__pts, FORMAT(10 + 420 * INT('Market Cap'[Date] - __d0) / __sp, "0.0", "en-US") & "," & FORMAT(300 - 270 * [@v] / __mx, "0.0", "en-US"), " ", 'Market Cap'[Date], ASC)
+			VAR __yrs = FILTER(GENERATESERIES(YEAR(__d0), YEAR(__d1)), MOD([Value], 5) = 0)
+			VAR __ticks = CONCATENATEX(__yrs, "<text x='" & FORMAT(10 + 420 * INT(DATE([Value], 1, 1) - __d0) / __sp, "0.0", "en-US") & "' y='326' text-anchor='middle' font-size='12' font-weight='600' fill='white' fill-opacity='0.8'>" & [Value] & "</text>", "", [Value], ASC)
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='512' height='335' viewBox='0 0 512 335' font-family='Segoe UI, Arial, sans-serif'>" & "<defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" & [Main] & "' stop-opacity='0.45'/><stop offset='1' stop-color='" & [Main] & "' stop-opacity='0'/></linearGradient><linearGradient id='l' x1='0' x2='1'><stop offset='0' stop-color='" & [Reverse] & "'/><stop offset='1' stop-color='" & [Main] & "'/></linearGradient></defs>" &
+			     "<line x1='10' x2='430' y1='30' y2='30' stroke='white' stroke-opacity='0.08'/><line x1='10' x2='430' y1='165' y2='165' stroke='white' stroke-opacity='0.08'/><line x1='10' x2='430' y1='300' y2='300' stroke='white' stroke-opacity='0.15'/>" &
+			     "<text x='440' y='34' font-size='12' font-weight='600' fill='white'>" & IF(ISBLANK(__mx), BLANK(), SWITCH(TRUE(), ABS(__mx) >= 1E12, FORMAT(__mx / 1E12, "#,0.0") & " T", ABS(__mx) >= 1E9, FORMAT(__mx / 1E9, "#,0.0") & " Md", ABS(__mx) >= 1E6, FORMAT(__mx / 1E6, "#,0.0") & " M", ABS(__mx) >= 1E3, FORMAT(__mx / 1E3, "#,0.0") & " k", FORMAT(__mx, "#,0.00")) & [Cur Sym]) & "</text><text x='440' y='169' font-size='12' font-weight='600' fill='white'>" & IF(ISBLANK(__mx / 2), BLANK(), SWITCH(TRUE(), ABS(__mx / 2) >= 1E12, FORMAT(__mx / 2 / 1E12, "#,0.0") & " T", ABS(__mx / 2) >= 1E9, FORMAT(__mx / 2 / 1E9, "#,0.0") & " Md", ABS(__mx / 2) >= 1E6, FORMAT(__mx / 2 / 1E6, "#,0.0") & " M", ABS(__mx / 2) >= 1E3, FORMAT(__mx / 2 / 1E3, "#,0.0") & " k", FORMAT(__mx / 2, "#,0.00")) & [Cur Sym]) & "</text><text x='440' y='304' font-size='12' font-weight='600' fill='white'>0</text>" &
+			     "<polygon points='" & __line & " 430,300 10,300' fill='url(#a)'/><polyline points='" & __line & "' fill='none' stroke='url(#l)' stroke-width='3' stroke-linejoin='round'/>" &
+			     "<circle cx='430' cy='" & FORMAT(300 - 270 * __last / __mx, "0.0", "en-US") & "' r='7' fill='" & [Main] & "' stroke='white' stroke-width='2'/>" & __ticks & "</svg>"
+			RETURN IF(COUNTROWS(__pts) > 1, "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 94189e8f-7a1d-5adf-9a99-d921235ef076
+		dataCategory: ImageUrl
+
+	measure 'SVG - Revenue' =
+			VAR __y = SELECTEDVALUE(Revenue[Year])
+			VAR __v = SUM(Revenue[Revenue]) * [Rate]
+			VAR __mx = MAXX(ALLSELECTED(Revenue[Year]), CALCULATE(SUM(Revenue[Revenue]))) * [Rate]
+			VAR __isl = __y = CALCULATE(MAX(Revenue[Year]), ALLSELECTED(Revenue[Year]))
+			VAR __h = MAX(8, 150 * DIVIDE(__v, __mx))
+			VAR __lab = IF(ISBLANK(__v), BLANK(), SWITCH(TRUE(), ABS(__v) >= 1E12, FORMAT(__v / 1E12, "#,0.0") & " T", ABS(__v) >= 1E9, FORMAT(__v / 1E9, "#,0.0") & " Md", ABS(__v) >= 1E6, FORMAT(__v / 1E6, "#,0.0") & " M", ABS(__v) >= 1E3, FORMAT(__v / 1E3, "#,0.0") & " k", FORMAT(__v, "#,0.00")))
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='55' height='235' viewBox='0 0 55 235' font-family='Segoe UI, Arial, sans-serif'>" & IF(ISBLANK(__v), "<text x='27.5' y='200' text-anchor='middle' font-size='10' fill='" & [Main] & "'>N/A</text>",
+			     "<defs><linearGradient id='v' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='" & [Main] & "' stop-opacity='" & IF(__isl, "1", "0.35") & "'/><stop offset='1' stop-color='" & [Reverse] & "' stop-opacity='" & IF(__isl, "1", "0.45") & "'/></linearGradient></defs>" &
+			     "<text x='27.5' y='" & FORMAT(196 - __h, "0.0", "en-US") & "' text-anchor='middle' font-size='10' fill='" & [Main] & "'>" & __lab & "</text>" &
+			     "<rect x='12.5' y='" & FORMAT(205 - __h, "0.0", "en-US") & "' width='30' height='" & FORMAT(__h, "0.0", "en-US") & "' rx='11.5' fill='url(#v)'/>") &
+			     "<text x='27.5' y='229' text-anchor='middle' font-size='11' font-weight='600' fill='white' fill-opacity='0.85'>" & __y & "</text>" & "</svg>"
+			RETURN IF(HASONEVALUE(Revenue[Year]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: c2f332ec-4380-53fb-9f53-473ab0e4e441
+		dataCategory: ImageUrl
+
+	measure 'SVG - Dividend' =
+			VAR __y = SELECTEDVALUE(Dividend[Year])
+			VAR __v = SUM(Dividend[Dividend]) * [Rate]
+			VAR __mx = MAXX(ALLSELECTED(Dividend[Year]), CALCULATE(SUM(Dividend[Dividend]))) * [Rate]
+			VAR __isl = __y = CALCULATE(MAX(Dividend[Year]), ALLSELECTED(Dividend[Year]))
+			VAR __h = MAX(8, 150 * DIVIDE(__v, __mx))
+			VAR __lab = FORMAT(__v, "#,0.00")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='34' height='235' viewBox='0 0 34 235' font-family='Segoe UI, Arial, sans-serif'>" & IF(ISBLANK(__v), "<text x='17.0' y='200' text-anchor='middle' font-size='9' fill='" & [Main] & "'>N/A</text>",
+			     "<defs><linearGradient id='v' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='" & [Main] & "' stop-opacity='" & IF(__isl, "1", "0.35") & "'/><stop offset='1' stop-color='" & [Reverse] & "' stop-opacity='" & IF(__isl, "1", "0.45") & "'/></linearGradient></defs>" &
+			     "<text x='17.0' y='" & FORMAT(196 - __h, "0.0", "en-US") & "' text-anchor='middle' font-size='9' fill='" & [Main] & "'>" & __lab & "</text>" &
+			     "<rect x='7.0' y='" & FORMAT(205 - __h, "0.0", "en-US") & "' width='20' height='" & FORMAT(__h, "0.0", "en-US") & "' rx='7.7' fill='url(#v)'/>") &
+			     "<text x='17.0' y='229' text-anchor='middle' font-size='10' font-weight='600' fill='white' fill-opacity='0.85'>" & __y & "</text>" & "</svg>"
+			RETURN IF(HASONEVALUE(Dividend[Year]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 1e24f7bc-a548-5b2f-9dfb-c0544b41388c
+		dataCategory: ImageUrl
+
+	measure 'SVG - SEC Filings' =
+			VAR __l = [Global Last Date]
+			VAR __d = MIN('Calendar'[Date])
+			VAR __ok = HASONEVALUE('Calendar'[Year-Month Number]) && __d > EOMONTH(__l, -10) && __d <= __l
+			VAR __n = COUNTROWS('SEC Filings') + 0
+			VAR __mx = MAXX(FILTER(ALL('Calendar'[Year-Month Number]), VAR __m = CALCULATE(MIN('Calendar'[Date])) RETURN __m > EOMONTH(__l, -10) && __m <= __l), CALCULATE(COUNTROWS('SEC Filings')))
+			VAR __top = 200 - 180 * DIVIDE(__n, MAX(__mx, 1))
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='252' viewBox='0 0 30 252' font-family='Segoe UI, Arial, sans-serif'>" & "<line x1='15' x2='15' y1='20' y2='200' stroke='white' stroke-opacity='0.15' stroke-width='6' stroke-linecap='round'/>" &
+			     "<line x1='15' x2='15' y1='200' y2='" & FORMAT(__top, "0.0", "en-US") & "' stroke='" & [Main] & "' stroke-width='6' stroke-linecap='round'/>" &
+			     "<circle cx='15' cy='" & FORMAT(__top, "0.0", "en-US") & "' r='10' fill='" & [Main] & "' stroke='white' stroke-opacity='0.6'/>" &
+			     "<text x='15' y='" & FORMAT(__top + 3.5, "0.0", "en-US") & "' text-anchor='middle' font-size='10' font-weight='700' fill='white'>" & __n & "</text>" &
+			     "<text x='15' y='238' text-anchor='middle' font-size='10' font-weight='600' fill='white' fill-opacity='0.85'>" & FORMAT(__d, "mmm") & "</text>" & "</svg>"
+			RETURN IF(__ok, "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: ce4e9ad8-6b01-5ce6-9598-95ebed6298dd
+		dataCategory: ImageUrl
+
+	measure 'SVG - Calendar Label' =
+			VAR __d = MIN('Calendar'[Date])
+			VAR __n = COUNTROWS('SEC Filings') + 0
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' font-family='Segoe UI, Arial, sans-serif'>" & IF(__n > 0, "<circle cx='24' cy='24' r='17' fill='" & [Main] & "' stroke='" & [Light] & "' stroke-width='1.5'/><text x='24' y='28.5' text-anchor='middle' font-size='13' font-weight='700' fill='white'>" & DAY(__d) & "</text>", "<circle cx='24' cy='24' r='17' fill='white' fill-opacity='0.05'/><text x='24' y='28.5' text-anchor='middle' font-size='13' fill='white' fill-opacity='0.55'>" & DAY(__d) & "</text>") & "</svg>"
+			RETURN IF(HASONEVALUE('Calendar'[Date]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: dc923901-81d1-5766-b35c-85b2be2976ab
+		dataCategory: ImageUrl
+
+	measure 'SVG_Analyst Rating' =
+			VAR __r = SELECTEDVALUE(Ratings[Rating])
+			VAR __a = SELECTEDVALUE(Ratings[Analyst])
+			VAR __f = SELECTEDVALUE(Ratings[Firm])
+			VAR __st = SELECTEDVALUE(Ratings[Stars], 3)
+			VAR __k = SWITCH(__r, "Achat fort", "#00D26A", "Achat", "#C8E021", "Conserver", "#F5A524", "#F8312F")
+			VAR __svg = "<svg xmlns='http://www.w3.org/2000/svg' width='370' height='60' viewBox='0 0 370 60' font-family='Segoe UI, Arial, sans-serif'>" & "<rect x='2' y='3' width='366' height='54' rx='10' fill='" & __k & "' fill-opacity='0.12'/><text x='16' y='25' font-size='12' font-weight='700' fill='" & [Main] & "'>" & __a & "</text><text x='16' y='44' font-size='11' fill='white' fill-opacity='0.65'>" & __f & "</text><text x='354' y='25' text-anchor='end' font-size='12' font-weight='700' fill='" & __k & "'>" & __r & "</text><text x='354' y='44' text-anchor='end' font-size='12' fill='" & __k & "'>" & REPT("★", __st) & "<tspan fill-opacity='0.25'>" & REPT("★", 5 - __st) & "</tspan></text>" & "</svg>"
+			RETURN IF(HASONEVALUE(Ratings[Index]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(__svg, "%", "%25"), "#", "%23"))
+		lineageTag: 50160a01-2673-5825-bd72-3e810fefcec0
+		dataCategory: ImageUrl
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 17948646-88e2-54d3-9932-a76e86b1d690
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SVG = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

@@ -1,0 +1,34 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dossier Data Source", "Thème", "Actions", "Cours", "Indicateurs", "Devises", "Bourses", "Industries", "Secteurs", "Calendrier", "Opérations sur titres", "Capitalisation historique", "Revenus", "Dividendes", "Ajustement", "Dernière actualisation", "Calculs"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Thème
+ref table Actions
+ref table Cours
+ref table Indicateurs
+ref table Période
+ref table Devises
+ref table Bourses
+ref table Industries
+ref table Secteurs
+ref table Calendrier
+ref table 'Opérations sur titres'
+ref table 'Capitalisation historique'
+ref table Revenus
+ref table Dividendes
+ref table Ajustement
+ref table 'Dernière actualisation'
+ref table Calculs
+
+ref cultureInfo fr-FR
+

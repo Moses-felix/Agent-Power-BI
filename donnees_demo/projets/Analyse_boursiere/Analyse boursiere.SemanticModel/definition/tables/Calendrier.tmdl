@@ -1,0 +1,89 @@
+table Calendrier
+	lineageTag: 8216cf32-78d8-5d76-a52e-ee003f9cf2bf
+
+	/// Numéro du jour, entouré si une opération a lieu ce jour-là
+	measure 'SVG jour' =
+			VAR _d = MAX ( 'Calendrier'[Date] )
+			VAR _n = COUNTROWS ( 'Opérations sur titres' )
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( HASONEVALUE ( 'Calendrier'[Date] ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'>"
+			            & "<defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23C35BF0'/><stop offset='1' stop-color='%238E57F2'/></linearGradient></defs>"
+			            & IF ( _n > 0, "<circle cx='20' cy='20' r='17' fill='url(%23g)'/>", "" )
+			            & "<text x='20' y='25' font-family='Arial' font-size='14' text-anchor='middle' fill='" & IF ( _n > 0, "white", _txt ) & "'>" & DAY ( _d ) & "</text></svg>" )
+		lineageTag: 25667a03-0459-5528-8ae9-1b2603b472f3
+		dataCategory: ImageUrl
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 67e86451-ffd4-554a-b66a-f307b86d9f39
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'N° jour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 51120e09-5cb0-5935-9f12-968462baf14d
+		summarizeBy: none
+		sourceColumn: N° jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column Jour
+		dataType: string
+		lineageTag: dc54845e-914b-542c-885c-6413f96dc115
+		summarizeBy: none
+		sourceColumn: Jour
+		sortByColumn: 'N° jour'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mois
+		dataType: string
+		lineageTag: cffa1db3-0561-5aef-8709-ea3809a1ee4e
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: 'N° mois'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'N° mois'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 582d1928-795b-5b18-bf1b-0899e7a03822
+		summarizeBy: none
+		sourceColumn: N° mois
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Semaine du mois (lignes du calendrier)
+	column Semaine
+		dataType: int64
+		formatString: 0
+		lineageTag: ee98890a-2b10-55d7-a5e3-6a9c44205d6e
+		summarizeBy: none
+		sourceColumn: Semaine
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendrier = m
+		mode: import
+		source =
+				let
+				    // Fichier « Calendrier.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Calendrier.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Date", type date}, {"N° jour", Int64.Type}, {"Jour", type text}, {"Mois", type text}, {"N° mois", Int64.Type}, {"Semaine", Int64.Type}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

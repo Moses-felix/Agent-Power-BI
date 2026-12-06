@@ -1,0 +1,51 @@
+table 'Param Dimension'
+	lineageTag: 1167bbae-94fc-4d8f-be5b-481f7bc1df0e
+
+	column 'Param Dimension'
+		dataType: string
+		lineageTag: 024e9f16-5c2f-4810-ad10-9d254d07de0d
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Param Dimension Ordre'
+
+		relatedColumnDetails
+			groupByColumn: 'Param Dimension Champs'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Dimension Champs'
+		dataType: string
+		isHidden
+		lineageTag: 3ee457dd-c2c8-457c-b0e7-f9758564923d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Param Dimension Ordre'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Dimension Ordre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c9f0bde1-4a96-4be7-b74b-01007e18bfa1
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Param Dimension' = calculated
+		mode: import
+		source =
+				{
+				    ("Segment", NAMEOF('Clients'[Segment]), 0),
+				    ("Catégorie", NAMEOF('Produits'[Catégorie]), 1),
+				    ("Région", NAMEOF('Localisation'[Région]), 2),
+				    ("Mode d'expédition", NAMEOF('Transactions'[Mode expédition]), 3)
+				}
+

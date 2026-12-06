@@ -1,0 +1,73 @@
+table Devises
+	lineageTag: a4799809-42dd-5267-8ad8-b7880d0a404a
+
+	/// Cours de l'action sélectionnée converti dans la devise choisie
+	measure Conversion =
+			VAR _r = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Taux] ), 1 )
+			VAR _sy = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Symbole devise] ), "$" )
+			VAR _p = [Clôture]
+			RETURN IF ( NOT ISBLANK ( _p ), TRIM ( _sy ) & " " & FORMAT ( _p * _r, "#,0.00" ) )
+		lineageTag: 61b22f87-71c2-531e-b4ee-51cae3f2d6a2
+
+	measure 'Taux affiché' =
+			VAR _r = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Taux] ), 1 )
+			VAR _sy = IF ( HASONEVALUE ( 'Devises'[Devise] ), VALUES ( 'Devises'[Symbole devise] ), "$" )
+			RETURN "1,00 $ = " & TRIM ( _sy ) & " " & FORMAT ( _r, "#,0.00##" )
+		lineageTag: 6009d988-5fd8-5ee5-abec-413bd6a23772
+
+	column Devise
+		dataType: string
+		lineageTag: d39ab561-c522-5481-9e3f-d2ad599ed15a
+		summarizeBy: none
+		sourceColumn: Devise
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: 4eb21bdf-3af3-549d-8bb9-45efd6421a09
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Symbole devise'
+		dataType: string
+		lineageTag: 0dfe9bc1-fc5e-5f3c-80f5-0b8f72f1361f
+		summarizeBy: none
+		sourceColumn: Symbole devise
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unités de devise pour 1 dollar américain
+	column Taux
+		dataType: double
+		formatString: #,0.0000
+		lineageTag: e3be6cc2-594c-594a-aca4-d9be89c269a4
+		summarizeBy: sum
+		sourceColumn: Taux
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'URL drapeau'
+		dataType: string
+		lineageTag: 457a0ff7-63b1-5881-b8f9-b9bd746b7909
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: URL drapeau
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Devises = m
+		mode: import
+		source =
+				let
+				    // Fichier « Devises.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Devises.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Devise", type text}, {"Code", type text}, {"Symbole devise", type text}, {"Taux", type number}, {"URL drapeau", type text}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

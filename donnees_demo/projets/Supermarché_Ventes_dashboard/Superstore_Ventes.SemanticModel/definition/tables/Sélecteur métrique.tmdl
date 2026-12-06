@@ -1,0 +1,42 @@
+table 'Sélecteur métrique'
+	lineageTag: 32095d6f-8b15-4f00-bfe1-97a68cb72235
+
+	column Métrique
+		dataType: string
+		lineageTag: 9e274b1a-dc4c-48e0-ba34-f127ec7cc668
+		summarizeBy: none
+		sourceColumn: [Métrique]
+		sortByColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0b738727-f32a-4e40-9cfd-dc843090fd22
+		summarizeBy: none
+		sourceColumn: [Ordre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sélecteur métrique' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Métrique", STRING,
+				    "Ordre", INTEGER,
+				    {
+				        {"Ventes", 1},
+				        {"Unités", 2},
+				        {"Profit", 3},
+				        {"Marge", 4},
+				        {"Commandes", 5},
+				        {"Clients", 6},
+				        {"Démarque", 7},
+				        {"CMV", 8},
+				        {"Prix", 9},
+				        {"Délai", 10}
+				    }
+				)
+

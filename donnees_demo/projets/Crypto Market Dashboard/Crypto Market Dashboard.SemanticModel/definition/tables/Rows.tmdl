@@ -1,0 +1,19 @@
+/// Number of rows shown in the Market table.
+table Rows
+	lineageTag: f06b32a2-83e3-5365-97f5-a4407a2aee19
+
+	column Rows
+		dataType: int64
+		formatString: 0
+		lineageTag: db7b5c1d-4267-5c5b-884a-239f74b82480
+		summarizeBy: none
+		sourceColumn: [Rows]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rows = calculated
+		mode: import
+		source = DATATABLE ( "Rows", INTEGER, { { 10 }, { 20 }, { 50 } } )
+
+	annotation PBI_Id = fad94c760dd25ebb932ad846d3421490
+

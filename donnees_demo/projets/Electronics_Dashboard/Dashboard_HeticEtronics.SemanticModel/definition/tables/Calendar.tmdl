@@ -1,0 +1,65 @@
+table Calendar
+	lineageTag: 28f163ae-6ecf-4d8d-b0d2-c64cfd8a4b85
+	dataCategory: Time
+
+	measure 'Date du jour' =
+			VAR _txt = FORMAT ( TODAY (), "dddd d mmmm yyyy" )
+			RETURN
+			    UPPER ( LEFT ( _txt, 1 ) ) & MID ( _txt, 2, 100 )
+		lineageTag: d901c7f6-4033-478d-9330-0d820fa3c9fa
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 150ed7ce-e5ca-4445-9220-ec0bef8cc21f
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7864bd59-f5d7-4317-9c6e-bd8f7c727b9a
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: b6284e7a-3b6c-4157-8217-7f215e4734dc
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Source = List.Min(#"sales_pipeline"[engage_date]),
+				    MaxDate = List.Max(#"sales_pipeline"[close_date]),
+				    MinDateYear = Date.Year(Source),
+				    MaxDateYear = Date.Year(MaxDate),
+				    StartDate = #date(MinDateYear, 1, 1),
+				    EndDate = #date(MaxDateYear, 12, 31),
+				    #"List of Dates" = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    #"Converted to Table" = Table.FromList(#"List of Dates", Splitter.SplitByNothing(), type table[Date = Date.Type]),
+				    #"Année insérée" = Table.AddColumn(#"Converted to Table", "Année", each Date.Year([Date]), Int64.Type),
+				    #"Colonnes renommées" = Table.RenameColumns(#"Année insérée",{{"Année", "Year"}}),
+				    #"Mois inséré" = Table.AddColumn(#"Colonnes renommées", "Mois", each Date.Month([Date]), Int64.Type),
+				    #"Nom du mois inséré" = Table.AddColumn(#"Mois inséré", "Nom du mois", each Date.MonthName([Date]), type text),
+				    #"Colonnes renommées1" = Table.RenameColumns(#"Nom du mois inséré",{{"Mois", "Month Number"}, {"Nom du mois", "Month"}}),
+				    #"Colonnes supprimées" = Table.RemoveColumns(#"Colonnes renommées1",{"Month"})
+				in
+				    #"Colonnes supprimées"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

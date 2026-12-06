@@ -1,0 +1,250 @@
+table mesure
+	lineageTag: 4ae9ad08-a771-4208-a021-1a4a8a47fec4
+
+	measure 'Total revenue' =
+			SUM(accounts[revenue]
+				)
+		formatString: 0
+		lineageTag: 10471822-37b0-4560-99c1-20c9dd5d806a
+
+	measure revenue_sector = CALCULATE(SUM(accounts[revenue]), ALLEXCEPT(accounts, accounts[sector]))
+		lineageTag: d17f5b1d-7ec0-41ac-91c3-d347d11998bd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure revenue_annee = CALCULATE(SUM(accounts[revenue]), ALLEXCEPT(accounts, accounts[year_established]))
+		lineageTag: 053cc918-ccaa-4f6b-9859-c76040cb3bcf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure employe_sector = CALCULATE(SUM(accounts[employees]), ALLEXCEPT(accounts, accounts[sector]))
+		formatString: 0
+		lineageTag: 8a4c10f3-3b4f-4287-a2e8-4515d1025561
+
+	measure revenue_location = CALCULATE(SUM(accounts[revenue]), ALLEXCEPT(accounts, accounts[office_location]))
+		lineageTag: 7f9f4cd9-e80d-4d3d-b43a-ffc1f5d86742
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue total' = SUM(sales_pipeline[close_value])
+		formatString: 0
+		lineageTag: ee1a97ba-8d68-42b5-8013-8678f16a4f58
+
+	measure ClosedOpportunities = ```
+			COUNTROWS(FILTER(sales_pipeline, sales_pipeline[deal_stage] = "Won"))
+			
+			```
+		formatString: 0
+		lineageTag: 7d38e39a-1f0f-4bca-96fe-0eba271d9af3
+
+	measure AverageDealValue = ```
+			AVERAGE(sales_pipeline[close_value])
+			
+			```
+		lineageTag: 883c1961-afbb-4af9-8c01-6973ed96aab7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AverageConversionTime = ```
+			
+			    AVERAGEX(
+			        FILTER(sales_pipeline, sales_pipeline[deal_stage] = "Won"),
+			        DATEDIFF(sales_pipeline[engage_date], sales_pipeline[close_date], DAY)
+			    )
+			```
+		formatString: 0
+		lineageTag: 54945d50-721b-4143-9fbb-71a7f3337cde
+
+	measure SalesBySector = ```
+			
+			    CALCULATE(
+			        SUM(sales_pipeline[close_value])
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 2da3c023-6424-4d31-9247-d57601f7bf13
+
+	measure SalesByProduct = ```
+			
+			    SUMX(
+			        SUMMARIZE(
+			            sales_pipeline,
+			            sales_pipeline[product],
+			            "Total Sales", SUM(sales_pipeline[close_value])
+			        ),
+			        [Total Sales]
+			    )
+			```
+		formatString: 0
+		lineageTag: 1243cdc5-ecf9-4712-a40e-c962daf0deab
+
+	measure SalesByAgent = ```
+			
+			    SUMX(
+			        SUMMARIZE(
+			            sales_pipeline,
+			            sales_pipeline[sales_agent],
+			            "Total Sales", SUM(sales_pipeline[close_value])
+			        ),
+			        [Total Sales]
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: f0a2f772-4e2c-4622-8a1d-f1e02a6f07c2
+
+	measure Taux_Conversion_Opportunités = ```
+			
+			VAR TotalOpportunites = COUNTROWS('sales_pipeline')
+			VAR OpportunitesGagnees = 
+			    CALCULATE(
+			        COUNTROWS('sales_pipeline'),
+			        'sales_pipeline'[deal_stage] = "Won"
+			    )
+			RETURN
+			DIVIDE(OpportunitesGagnees, TotalOpportunites, 0)
+			
+			```
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: 4187210a-83af-4ae6-b71e-27747b137c21
+
+	measure Avg_Sales_Cycle_Duration = ```
+			
+			    AVERAGEX(
+			        sales_pipeline,
+			        DATEDIFF(sales_pipeline[engage_date], sales_pipeline[close_date], DAY)
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 4bcd02ef-7e47-4c38-a1c4-2877d817a2c1
+
+	measure Avg_Deal_Value = ```
+			
+			    AVERAGEX(
+			        sales_pipeline,
+			        sales_pipeline[close_value]
+			    )
+			
+			```
+		lineageTag: a9fd6e48-4c48-42bc-93ac-2c42d4064c74
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Opportunities_Won_By_Agent = ```
+			
+			    CALCULATE(
+			        COUNTROWS(sales_pipeline),
+			        sales_pipeline[deal_stage] = "Won"
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: dd19da43-04bb-474d-9d59-21c4f9ecae95
+
+	measure Total_Revenue_By_Region = ```
+			
+			    SUMX(
+			        SUMMARIZE(
+			            sales_teams,
+			            sales_teams[regional_office],
+			            "Total Revenue", SUM(sales_pipeline[close_value])
+			        ),
+			        [Total Revenue]
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 047ec3bb-6cb8-451f-9c73-dd128c26e523
+
+	measure Success_Rate_By_Product = ```
+			
+			    DIVIDE(
+			        CALCULATE(
+			            COUNTROWS(sales_pipeline),
+			            sales_pipeline[deal_stage] = "Won"
+			        ),
+			        CALCULATE(
+			            COUNTROWS(sales_pipeline)
+			        )
+			    )
+			
+			```
+		lineageTag: 476460ac-81ea-4cf3-8242-8cda2329e7ff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Open_Closed_Opportunities_Ratio = ```
+			
+			    DIVIDE(
+			        CALCULATE(
+			            COUNTROWS(sales_pipeline),
+			            sales_pipeline[deal_stage] = "Engaging"
+			        ),
+			        CALCULATE(
+			            COUNTROWS(sales_pipeline),
+			            sales_pipeline[deal_stage] IN {"Won", "Lost"}
+			        ),
+			        0
+			    )
+			
+			```
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: eaa6c3f3-31a7-442f-bf2f-ecb4b5f52f39
+
+	measure Avg_Opportunities_Per_Client = ```
+			
+			    AVERAGEX(
+			        VALUES(sales_pipeline[account]),
+			        CALCULATE(COUNTROWS(sales_pipeline))
+			    )
+			
+			```
+		lineageTag: 4726a9a4-1286-4fb8-b1ee-539aa3a2962e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Sales_Performance_By_Sector = ```
+			
+			    SUMX(
+			        SUMMARIZE(
+			            accounts,
+			            accounts[sector],
+			            "Total Sales", SUM(sales_pipeline[close_value])
+			        ),
+			        [Total Sales]
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: ebcec835-a082-4c21-84b4-538eb27c2471
+
+	measure Revenue_Percentage_By_Region = ```
+			
+			    DIVIDE(
+			        [Total_Revenue_By_Region],
+			        CALCULATE(SUM(sales_pipeline[close_value]), ALL(sales_teams[regional_office])),
+			        0
+			    )
+			
+			```
+		lineageTag: 8c05c73d-5540-4055-8018-2529f05992e3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		formatString: 0
+		lineageTag: 06008cf1-9cc8-4812-b3a7-1d546c55d940
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mesure = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = b0d4bc6b394f401287b42d9d916f3999
+

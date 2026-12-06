@@ -1,0 +1,61 @@
+table Dividendes
+	lineageTag: 3ad4223e-27a6-5812-ab1a-58676fb053eb
+
+	measure 'Montant max' = MAX ( 'Dividendes'[Montant] ) * 1.15
+		formatString: #,0.00
+		lineageTag: 57fa9ae1-40e8-5ee1-b4e6-918e22ebc84d
+
+	measure 'Montant min' = MIN ( 'Dividendes'[Montant] ) * 0.85
+		formatString: #,0.00
+		lineageTag: bcc84550-197b-57b0-99df-999cf99eb433
+
+	/// Dividende annuel et rendement
+	measure 'SVG dividende' =
+			VAR _v = SELECTEDVALUE ( 'Actions'[Dividende] )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='30' viewBox='0 0 220 30'>"
+			            & "<text x='2' y='21' font-family='Arial' font-size='17' font-weight='bold' fill='%237F56F2'>" & _v & "</text></svg>" )
+		lineageTag: 36ac17c9-1a68-5988-9b52-9b0779464675
+		dataCategory: ImageUrl
+
+	column Symbole
+		dataType: string
+		isHidden
+		lineageTag: b300349c-fb2e-5e06-9433-504718f97885
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f5026c1-0fd9-5d11-bef8-b4fd6f787665
+		summarizeBy: none
+		sourceColumn: Année
+
+		annotation SummarizationSetBy = Automatic
+
+	column Montant
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0ef53725-3627-55bd-9485-b4e1f9ca97d4
+		summarizeBy: sum
+		sourceColumn: Montant
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dividendes = m
+		mode: import
+		source =
+				let
+				    // Fichier « Dividendes.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Dividendes.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Symbole", type text}, {"Année", Int64.Type}, {"Montant", type number}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table 'SEC Filings'
+	lineageTag: c1523c4b-297f-5073-aa5a-3b212800bd61
+
+	measure 'SEC Filings' =
+			VAR __l = [Global Last Date]
+			VAR __m0 = EOMONTH(__l, -10)
+			RETURN CALCULATE(COUNTROWS('SEC Filings'), REMOVEFILTERS('Calendar'), 'SEC Filings'[Date] > __m0, 'SEC Filings'[Date] <= __l) + 0
+		formatString: 0
+		lineageTag: 5315213d-dc62-5bb5-b414-f4f1f435df17
+
+	measure 'No Filings' = IF(ISEMPTY('SEC Filings'), "Aucun dépôt ce jour", " ")
+		lineageTag: 4f378ac8-5666-5d9d-9b81-4c9a2a4c83a7
+
+	column Symbol
+		dataType: string
+		lineageTag: 403c2f1b-a4d8-5918-a260-c9735c52df6f
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: cfcffaad-794e-502c-81a1-d645e3eb0cc6
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Type
+		dataType: string
+		lineageTag: cd7e9772-ccd6-5262-bff2-b75ccd54b073
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Action
+		dataType: string
+		lineageTag: c48955b7-12dd-5059-87b5-fcfeca6eca25
+		summarizeBy: none
+		sourceColumn: Action
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date - Type'
+		dataType: string
+		lineageTag: 2f9248d5-c489-53f3-aa42-f63077e4d08f
+		summarizeBy: none
+		sourceColumn: Date - Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'SEC Filings' = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Dépôts SEC"),
+				    Types = Table.TransformColumnTypes(Source, {{"Symbol", type text}, {"Date", type date}, {"Type", type text}, {"Action", type text}, {"Date - Type", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,26 @@
+table Language
+	lineageTag: 29bdeb62-c9a1-5bb5-afa2-3bcead14b8ea
+
+	column Language
+		dataType: string
+		lineageTag: 9006ea92-799c-5301-9610-caa0a788313f
+		summarizeBy: none
+		sourceColumn: [Language]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31543535-10f1-5fa7-814a-beaaf0ec1679
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Language = calculated
+		mode: import
+		source = DATATABLE("Language", STRING, "Order", INTEGER, {{"Français (FR)", 1}, {"English (EN)", 2}, {"Español (ES)", 3}, {"Deutsch (DE)", 4}})
+

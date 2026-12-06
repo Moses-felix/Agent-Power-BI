@@ -1,0 +1,53 @@
+table Revenue
+	lineageTag: 5c37099e-1dc1-57f5-b571-94c1e5ae0de3
+
+	column Symbol
+		dataType: string
+		lineageTag: ce6b43c9-680d-502e-a032-c2c4cc8e43a1
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year End'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 118ae75a-60e6-51ec-9d91-7acb5b5595bb
+		summarizeBy: none
+		sourceColumn: Fiscal Year End
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f344f3d-48dd-54f7-9f61-110b83fda606
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: 60df9812-f621-5c2f-acc5-99363f312c97
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Revenue = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Chiffre d'affaires"),
+				    Types = Table.TransformColumnTypes(Source, {{"Symbol", type text}, {"Fiscal Year End", type date}, {"Year", Int64.Type}, {"Revenue", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

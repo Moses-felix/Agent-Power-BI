@@ -1,0 +1,60 @@
+table Revenus
+	lineageTag: fe5a50c3-5add-5f92-8569-e5076fdf190d
+
+	measure 'CA moyen' = AVERAGE ( 'Revenus'[CA (#)] )
+		formatString: #,0
+		lineageTag: eabf31ce-2a51-5d77-bdff-9ba9381a7d67
+
+	/// Chiffre d'affaires de l'année en milliards (étiquette des colonnes)
+	measure 'SVG CA' =
+			VAR _v = SUM ( 'Revenus'[CA (#)] )
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='24' viewBox='0 0 80 24'>"
+			            & "<text x='40' y='17' font-family='Arial' font-size='12' text-anchor='middle' fill='" & _txt & "'>" & FORMAT ( _v / 1000000000, "#,0.0" ) & "</text></svg>" )
+		lineageTag: 222766f8-91ea-5733-8ce2-1a3693f5b3a1
+		dataCategory: ImageUrl
+
+	column Symbole
+		dataType: string
+		isHidden
+		lineageTag: 12bb0ad7-843d-5140-b353-cb24fe8eaebd
+		summarizeBy: none
+		sourceColumn: Symbole
+
+		annotation SummarizationSetBy = Automatic
+
+	column Année
+		dataType: int64
+		formatString: 0
+		lineageTag: f3b3e1f6-9f8a-5367-a23f-7cdffaacada5
+		summarizeBy: none
+		sourceColumn: Année
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CA (#)'
+		dataType: double
+		formatString: #,0
+		lineageTag: 6a28e706-87c6-5ff2-8582-a00b97a9fd92
+		summarizeBy: sum
+		sourceColumn: CA (#)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Revenus = m
+		mode: import
+		source =
+				let
+				    // Fichier « Revenus.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Revenus.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Symbole", type text}, {"Année", Int64.Type}, {"CA (#)", type number}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

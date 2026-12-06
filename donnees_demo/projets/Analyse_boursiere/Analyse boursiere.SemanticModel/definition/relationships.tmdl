@@ -1,0 +1,20 @@
+relationship c81d405c-8a63-519f-b5d4-70e24e6190f5
+	fromColumn: Cours.Symbole
+	toColumn: Actions.Symbole
+
+relationship 694bad01-b9f1-5f62-a2f8-3fb65649fc70
+	fromColumn: 'Capitalisation historique'.Symbole
+	toColumn: Actions.Symbole
+
+relationship 22a0468d-0cfe-56f4-930e-45f559a723fa
+	fromColumn: Revenus.Symbole
+	toColumn: Actions.Symbole
+
+relationship 83a8608f-2963-5e80-b202-0160cfd766e0
+	fromColumn: Dividendes.Symbole
+	toColumn: Actions.Symbole
+
+relationship 49205d15-ea65-50b2-b291-6e2ce3838610
+	fromColumn: 'Opérations sur titres'.Date
+	toColumn: Calendrier.Date
+

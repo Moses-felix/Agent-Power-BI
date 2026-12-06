@@ -1,0 +1,253 @@
+# Guide de chaque tableau de bord, affiché dans le panneau « Que demander ? » de l'interface.
+#   a_savoir : ce que contient le tableau, en langage simple
+#   kpi      : explication de chaque KPI (clé = libellé du KPI dans tableaux.yaml)
+#   themes   : questions d'exemple classées par thème (cliquables)
+# La liste des tables et celle des indicateurs du rapport (mesures DAX) sont ajoutées automatiquement.
+
+nasdaq:
+  a_savoir: >
+    25 grandes actions américaines liées à l'intelligence artificielle (NVIDIA, Microsoft, Alphabet…).
+    Historique des cours quotidiens avec indicateurs techniques, capitalisation, chiffre d'affaires annuel,
+    dividendes, avis d'analystes et dépôts officiels auprès de la SEC.
+  kpi:
+    Actions suivies: Nombre de sociétés présentes dans le tableau de bord.
+    Dernière séance: Date du dernier cours de bourse disponible.
+    Variation moyenne du jour: Moyenne des variations de cours des 25 actions entre l'avant-dernière et la dernière séance.
+    Meilleure action du jour: Action qui a le plus progressé lors de la dernière séance (variation en %).
+    Capitalisation totale: Somme des valeurs boursières des 25 sociétés, à la dernière date connue.
+  themes:
+    - titre: Performance
+      questions:
+        - Quelles actions ont le plus progressé depuis le début de l'année ?
+        - Quelle action a le plus baissé sur les 30 derniers jours ?
+        - Montre l'évolution du cours de NVDA sur les 6 derniers mois.
+    - titre: Valorisation et résultats
+      questions:
+        - Classe les sociétés par capitalisation.
+        - Quelle société a la plus forte croissance de chiffre d'affaires sur un an ?
+        - Quelles sociétés versent un dividende, et lequel est le plus élevé ?
+    - titre: Analyse technique
+      questions:
+        - Quelles actions ont un RSI au-dessus de 70 (zone de surachat) ?
+        - Quelles actions cotent au-dessus de leur moyenne mobile à 50 jours ?
+        - Quelle action est la plus volatile sur 3 mois ?
+    - titre: Sociétés et analystes
+      questions:
+        - Quelles sont les initiatives IA de Microsoft ?
+        - Quelles actions ont les meilleures notes d'analystes ?
+        - Quels dépôts SEC récents concernent NVIDIA ?
+
+superstore:
+  a_savoir: >
+    Ventes d'une chaîne de supermarchés américaine depuis 2014 : commandes, produits (3 catégories,
+    17 sous-catégories), clients (3 segments), villes et régions, modes de livraison. Le rapport compare
+    chaque période à la même période de l'année précédente.
+  kpi:
+    Ventes depuis le 1er janvier: Chiffre d'affaires de l'année en cours ; la flèche compare à la même période l'an dernier.
+    Profit depuis le 1er janvier: Bénéfice de l'année en cours, comparé à la même période l'an dernier.
+    Marge: Profit divisé par les ventes, depuis le 1er janvier.
+    Commandes depuis le 1er janvier: Nombre de commandes distinctes de l'année, comparé à la même période l'an dernier.
+    Dernière commande: Date de la commande la plus récente.
+  themes:
+    - titre: Vue d'ensemble
+      questions:
+        - Quelles sont les ventes et le profit par année ?
+        - Montre l'évolution mensuelle des ventes de cette année.
+        - Compare les ventes de cette année à la même période l'an dernier.
+    - titre: Produits
+      questions:
+        - Quelle sous-catégorie a la plus mauvaise marge cette année ?
+        - Quels sont les 10 produits les plus vendus ?
+        - Quels produits font perdre de l'argent ?
+    - titre: Clients et régions
+      questions:
+        - Quels sont les 5 clients qui rapportent le plus de profit ?
+        - Compare les ventes par région entre cette année et l'année dernière.
+        - Quel segment de clientèle est le plus rentable ?
+    - titre: Remises et livraison
+      questions:
+        - Les remises font-elles baisser la marge ? Analyse par niveau de remise.
+        - Quel mode de livraison est le plus utilisé ?
+        - Quel est le délai moyen entre commande et expédition ?
+
+crypto:
+  a_savoir: >
+    Les 49 principales cryptomonnaies (données CoinGecko) : prix en dollar, euro et une 3e devise,
+    variations sur 24 h, 7 jours et 30 jours, volume, capitalisation, plus haut et plus bas historiques,
+    catégorie (stablecoin, DeFi, layer 1…) et offre en circulation.
+  kpi:
+    Capitalisation totale: Valeur totale de toutes les cryptos suivies, en dollars.
+    Bitcoin: Prix actuel du Bitcoin en dollars ; la flèche indique la variation sur 24 h.
+    Ethereum: Prix actuel de l'Ethereum en dollars, avec sa variation sur 24 h.
+    Meilleure crypto (24 h): Crypto qui a le plus progressé sur les dernières 24 heures.
+    Volume 24 h: Montant total échangé sur 24 heures, toutes cryptos confondues.
+  themes:
+    - titre: Marché
+      questions:
+        - Quelles sont les 10 premières cryptos par capitalisation ?
+        - Quelle part du marché représente le Bitcoin ?
+        - Quelles cryptos ont le plus gros volume d'échanges ?
+    - titre: Variations
+      questions:
+        - Quelles cryptos ont le plus baissé sur 30 jours ?
+        - Quelles cryptos montent sur 24 h mais baissent sur 7 jours ?
+        - Quelle est la variation moyenne sur 7 jours par catégorie ?
+    - titre: Historique et offre
+      questions:
+        - Quelles cryptos sont le plus loin de leur plus haut historique ?
+        - Quelles cryptos ont une offre maximale limitée ?
+        - Quelle part de l'offre maximale du Bitcoin est déjà en circulation ?
+    - titre: Catégories
+      questions:
+        - Combien de cryptos par catégorie ?
+        - Quels stablecoins sont suivis et à quel prix ?
+        - Explique ce qu'est la catégorie DeFi et cite ses cryptos.
+
+bourse:
+  a_savoir: >
+    25 grandes actions cotées (NASDAQ, NYSE…) : cours quotidiens des derniers mois, indicateurs techniques
+    (moyennes mobiles, Bollinger, RSI), fiches société (PER, bénéfice par action, chiffre d'affaires),
+    dividendes, opérations sur titres, et synthèses par secteur et par industrie.
+  kpi:
+    Actions suivies: Nombre d'actions présentes dans le tableau de bord.
+    Dernière séance: Date du dernier cours disponible.
+    Variation moyenne du jour: Moyenne des variations de cours de la dernière séance.
+    Meilleure action du jour: Action qui a le plus progressé lors de la dernière séance.
+    Moins bonne action du jour: Action qui a le plus baissé lors de la dernière séance.
+  themes:
+    - titre: Cours et performance
+      questions:
+        - Quel est le rendement cumulé de chaque action sur la période ?
+        - Montre l'évolution du cours d'Apple avec sa moyenne mobile à 20 jours.
+        - Quelle action a eu le plus gros volume d'échanges à la dernière séance ?
+    - titre: Valorisation
+      questions:
+        - Quelles actions ont le PER le plus bas ?
+        - Classe les sociétés par capitalisation.
+        - Comment a évolué la capitalisation de Microsoft d'année en année ?
+    - titre: Secteurs et industries
+      questions:
+        - Quel secteur a la meilleure marge ?
+        - Quelle industrie a le mieux performé sur un an ?
+        - Combien d'actions par bourse ?
+    - titre: Dividendes et événements
+      questions:
+        - Quelles sociétés versent les dividendes les plus élevés ?
+        - Quelles opérations sur titres ont eu lieu récemment ?
+        - Quel est le RSI de chaque action à la dernière séance ?
+
+listes:
+  a_savoir: >
+    Listes de suivi thématiques (plus fortes hausses sur 52 semaines, résultats supérieurs aux attentes,
+    IA, défense, fintech…) avec, pour chaque valeur : cours, variation du jour, volume et capitalisation.
+    Un historique est enregistré à chaque mise à jour.
+  kpi:
+    Listes classées: Nombre de listes de suivi classées par performance.
+    Valeurs suivies: Nombre d'actions différentes, toutes listes confondues.
+    Variation moyenne: Variation moyenne du jour des valeurs suivies.
+    Meilleure liste: Liste dont les valeurs ont le mieux progressé aujourd'hui.
+    Date des cours: Date des derniers cours enregistrés.
+  themes:
+    - titre: Listes
+      questions:
+        - Classe les listes par variation du jour.
+        - Combien de valeurs contient chaque liste ?
+        - Quelles listes ont le plus d'abonnés ?
+    - titre: Valeurs
+      questions:
+        - Quelles valeurs apparaissent dans plusieurs listes ?
+        - Quelles sont les 10 plus grosses capitalisations suivies ?
+        - Quelles valeurs ont le plus monté aujourd'hui ?
+    - titre: Historique
+      questions:
+        - Comment a évolué le cours de NVDA depuis le début de l'historique ?
+        - Quelles valeurs ont le plus progressé depuis la première mise à jour ?
+
+marches:
+  a_savoir: >
+    Aperçu des marchés mondiaux : contrats à terme (S&P 500, Dow Jones, Nasdaq), matières premières (or,
+    pétrole…), devises et cryptos, actions phares, historique du cours d'Apple, et une sélection d'articles
+    d'actualité classés par rubrique.
+  kpi:
+    Futures S&P 500: Cours du contrat à terme sur l'indice S&P 500 et sa variation du jour.
+    Futures Nasdaq: Cours du contrat à terme sur l'indice Nasdaq 100 et sa variation du jour.
+    Or (once): Prix de l'once d'or en dollars et sa variation du jour.
+    Pétrole WTI: Prix du baril de pétrole américain (WTI) et sa variation du jour.
+    Apple (AAPL): Dernier cours de clôture de l'action Apple.
+  themes:
+    - titre: Marchés
+      questions:
+        - Quels marchés montent et lesquels baissent aujourd'hui ?
+        - Quelle est la variation moyenne par catégorie ?
+        - Comment se portent l'or et le pétrole ?
+    - titre: Apple
+      questions:
+        - Montre l'évolution du cours d'Apple.
+        - Quel est le plus haut et le plus bas d'Apple sur la période ?
+    - titre: Actualités
+      questions:
+        - Quels sont les titres de l'actualité crypto ?
+        - Combien d'articles par rubrique ?
+        - Résume les actualités les plus récentes.
+
+cancers:
+  a_savoir: >
+    Estimations nationales de Santé publique France sur les nouveaux cas de cancer en France métropolitaine
+    depuis 1990 : par localisation (sein, poumon, côlon-rectum, prostate…), par sexe et par âge, avec les
+    taux d'incidence standardisés. Les hémopathies malignes (leucémies, lymphomes…) sont à part.
+  kpi:
+    Nouveaux cas de cancer (tous): Nombre estimé de nouveaux cas de tumeurs solides la dernière année, comparé à l'année précédente.
+    Nouveaux cas d'hémopathies: Nombre estimé de nouveaux cas de cancers du sang la dernière année.
+    Part des hommes: Part des nouveaux cas (tous cancers) qui concernent des hommes.
+    Localisation la plus fréquente: Organe qui compte le plus de nouveaux cas la dernière année.
+  themes:
+    - titre: Vue d'ensemble
+      questions:
+        - Combien de nouveaux cas de cancer en 2023, hommes et femmes séparés ?
+        - Comment a évolué le nombre total de cas depuis 1990 ?
+        - Quelles sont les 5 localisations les plus fréquentes ?
+    - titre: Par sexe
+      questions:
+        - Quelle localisation compte le plus de nouveaux cas chez les femmes ?
+        - Quels cancers touchent surtout les hommes ?
+    - titre: Par âge
+      questions:
+        - À quel âge le cancer du sein est-il le plus fréquent ?
+        - Comment se répartissent les nouveaux cas par tranche d'âge ?
+    - titre: Tendances
+      questions:
+        - Quels cancers augmentent le plus depuis 2010 ?
+        - Le taux d'incidence standardisé du cancer du poumon augmente-t-il chez les femmes ?
+        - Montre l'évolution des cas de mélanome depuis 1990.
+
+electronics:
+  a_savoir: >
+    Pipeline commercial d'une entreprise d'électronique (jeu de données CRM) : opportunités de vente avec
+    leur étape (prospection, en discussion, gagnée, perdue), commercial, produit, compte client, dates et
+    montant. Les commerciaux sont rattachés à un manager et à un bureau régional.
+  kpi:
+    CA gagné: Montant total des affaires gagnées.
+    Taux de conversion: Affaires gagnées divisées par les affaires conclues (gagnées + perdues).
+    Affaires en cours: Opportunités encore en prospection ou en discussion.
+    Panier moyen gagné: Montant moyen d'une affaire gagnée.
+    Meilleur commercial: Commercial qui a gagné le plus gros chiffre d'affaires.
+  themes:
+    - titre: Ventes
+      questions:
+        - Quel produit a généré le plus de chiffre d'affaires sur les affaires gagnées ?
+        - Montre l'évolution mensuelle du chiffre d'affaires gagné.
+        - Quel est le chiffre d'affaires par bureau régional ?
+    - titre: Équipes
+      questions:
+        - Classe les commerciaux par chiffre d'affaires gagné.
+        - Quel manager a la meilleure équipe en taux de conversion ?
+        - Quel commercial a le plus d'affaires en cours ?
+    - titre: Clients
+      questions:
+        - Quels sont les 10 meilleurs comptes clients ?
+        - Quel secteur d'activité rapporte le plus ?
+    - titre: Pipeline
+      questions:
+        - Combien d'opportunités à chaque étape du pipeline ?
+        - Quelle est la durée moyenne pour conclure une affaire ?
+        - Quel produit a le meilleur taux de conversion ?

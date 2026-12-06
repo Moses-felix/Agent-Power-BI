@@ -1,0 +1,35 @@
+table Date
+	lineageTag: 38f5f384-0ec7-5c96-93bc-eba0cfbbaff6
+
+	column Period
+		dataType: string
+		lineageTag: 65a4affa-c2d6-5ec3-bc74-ba1e650616c0
+		summarizeBy: none
+		sourceColumn: [Period]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Days
+		dataType: int64
+		formatString: 0
+		lineageTag: f3d324c0-11c2-5da8-b4fe-d01057b99700
+		summarizeBy: none
+		sourceColumn: [Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ac5c7d58-4a13-5dfa-85e7-cc04bba28714
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source = DATATABLE("Period", STRING, "Days", INTEGER, "Order", INTEGER, {{"1J", 1, 1}, {"1S", 7, 2}, {"1M", 30, 3}, {"1T", 91, 4}, {"1A", 365, 5}, {"Tout", 100000, 6}})
+

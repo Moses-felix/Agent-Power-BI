@@ -1,0 +1,85 @@
+table 'Toutes les listes'
+	lineageTag: 4ec957fc-619a-540d-beb6-ab75add9ebec
+
+	/// Ligne « ↗ 1,33 % • 7 valeurs • 4 812 abonnés » sous chaque liste
+	measure Détails =
+			VAR _v = SUM ( 'Toutes les listes'[Variation %] )
+			VAR _n = SUM ( 'Toutes les listes'[Valeurs] )
+			VAR _a = SUM ( 'Toutes les listes'[Abonnés] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _n ),
+			        SWITCH ( TRUE (), _v > 0, "↗ ", _v < 0, "↘ ", "→ " )
+			            & FORMAT ( ABS ( _v ), "0.00 %" ) & " • "
+			            & _n & IF ( _n > 1, " valeurs", " valeur" ) & " • "
+			            & FORMAT ( _a, "#,0" ) & " abonnés"
+			    )
+		lineageTag: 18c33a98-f263-5cb6-89df-26f65204c171
+
+	/// Vert / rouge / gris selon la variation de la liste
+	measure 'Couleur variation (listes)' =
+			VAR _v = SUM ( 'Toutes les listes'[Variation %] )
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _v ), BLANK (), _v > 0, "#1FBF5F", _v < 0, "#EF3E3E", "#9E9E9E" )
+		lineageTag: fde6d217-83a5-5fca-a7d6-5d7813b88435
+
+	column Liste
+		dataType: string
+		lineageTag: 71c96222-ceea-52c4-9a00-4d7544f84b3d
+		summarizeBy: none
+		sourceColumn: Liste
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nombre de valeurs dans la liste
+	column Valeurs
+		dataType: int64
+		formatString: 0
+		lineageTag: 97bf8633-2eee-515c-b592-4766e94aa9fe
+		summarizeBy: sum
+		sourceColumn: Valeurs
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Variation moyenne du jour
+	column 'Variation %'
+		dataType: double
+		formatString: 0.00 %;-0.00 %;0.00 %
+		lineageTag: a75fcf15-e05b-5b12-9bd1-501b0d5296af
+		summarizeBy: sum
+		sourceColumn: Variation %
+
+		annotation SummarizationSetBy = Automatic
+
+	column Abonnés
+		dataType: int64
+		formatString: #,0
+		lineageTag: bccac6c3-3b9d-58e2-8d39-1a1cf684996a
+		summarizeBy: sum
+		sourceColumn: Abonnés
+
+		annotation SummarizationSetBy = Automatic
+
+	/// VRAI si la liste appartient à une des trois catégories
+	column Classée
+		dataType: boolean
+		lineageTag: 6e5959b1-13ae-5ff7-b860-43a0d0e5fcd1
+		summarizeBy: none
+		sourceColumn: Classée
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Toutes les listes' = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Toutes les listes"),
+				    #"Colonnes supprimées" = Table.RemoveColumns(Source,{"Indicateur (proxy)"}),
+				    #"Type modifié" = Table.TransformColumnTypes(#"Colonnes supprimées",{{"Liste", type text}, {"Valeurs", Int64.Type}, {"Variation %", type number}, {"Abonnés", Int64.Type}, {"Classée", type logical}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

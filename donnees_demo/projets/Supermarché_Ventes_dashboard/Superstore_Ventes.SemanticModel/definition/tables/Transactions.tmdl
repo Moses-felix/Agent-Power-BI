@@ -1,0 +1,268 @@
+table Transactions
+	lineageTag: 4fa477f1-729d-4fde-8bb5-40ab596e3a31
+
+	column 'ID ligne'
+		dataType: int64
+		formatString: 0
+		lineageTag: 629c9cf7-c2ac-42ea-bb7d-3a0232eacc4e
+		summarizeBy: none
+		sourceColumn: ID ligne
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID commande'
+		dataType: string
+		lineageTag: ac32948c-9d69-4683-8dff-bae10e42912e
+		summarizeBy: none
+		sourceColumn: ID commande
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date commande'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e0068acc-82c6-421c-9fe9-a17933e16860
+		summarizeBy: none
+		sourceColumn: Date commande
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date expédition'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: a7cc712a-85d9-4f5d-962b-ab630655b1a0
+		summarizeBy: none
+		sourceColumn: Date expédition
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ID client'
+		dataType: string
+		lineageTag: bedd915c-5353-4f6e-a876-9adc5ba7d00c
+		summarizeBy: none
+		sourceColumn: ID client
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Code postal'
+		dataType: int64
+		formatString: 0
+		lineageTag: 96174b90-d297-4fc7-8813-a833b0969f4d
+		summarizeBy: none
+		sourceColumn: Code postal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID produit'
+		dataType: string
+		lineageTag: 4a2318bb-4055-4ede-bfac-b66158006f38
+		summarizeBy: none
+		sourceColumn: ID produit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Montant ventes'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 0199dda0-9cd4-4ccf-a7d1-c594f4369764
+		summarizeBy: none
+		sourceColumn: Montant ventes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantité
+		dataType: double
+		formatString: #,0
+		lineageTag: 6c1f11e8-66ed-4b8d-9474-af07fb519051
+		summarizeBy: sum
+		sourceColumn: Quantité
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Taux remise'
+		dataType: double
+		formatString: 0%
+		lineageTag: 7644308d-3687-4cf5-9552-8c948b398c23
+		summarizeBy: none
+		sourceColumn: Taux remise
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Montant profit'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: d7c8787e-795d-4f7b-9bda-2ca14b9dd607
+		summarizeBy: none
+		sourceColumn: Montant profit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Montant ventes AP'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: f69d5cd8-bb8a-4b74-a33c-3244440c9076
+		summarizeBy: none
+		sourceColumn: Montant ventes AP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quantité AP'
+		dataType: double
+		formatString: #,0
+		lineageTag: 3020b539-4725-43e0-8747-88b92111782b
+		summarizeBy: sum
+		sourceColumn: Quantité AP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Taux remise AP'
+		dataType: double
+		formatString: 0%
+		lineageTag: 60842414-17b3-47fa-ac96-c83bb238ab8c
+		summarizeBy: none
+		sourceColumn: Taux remise AP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Montant profit AP'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 6206988e-1bd9-469f-9adb-2842d4bec887
+		summarizeBy: none
+		sourceColumn: Montant profit AP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mode expédition'
+		dataType: string
+		lineageTag: ca0a6d04-bd06-455b-9688-99625f627eca
+		summarizeBy: none
+		sourceColumn: Mode expédition
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exercice
+		dataType: string
+		lineageTag: b107c5ab-0dce-42f4-baf3-bb1b82bccc19
+		summarizeBy: none
+		sourceColumn: Exercice
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Délai livraison (jours)'
+		dataType: int64
+		formatString: 0
+		lineageTag: b788874c-fa19-4adc-a57b-88d479ea7dfc
+		summarizeBy: none
+		sourceColumn: Délai livraison (jours)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prix unitaire'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 193b679e-061d-4f61-ad02-0db9825a2e75
+		summarizeBy: none
+		sourceColumn: Prix unitaire
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prix de base'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 4d25b381-aa83-445a-a18b-15f8e0be20cb
+		summarizeBy: none
+		sourceColumn: Prix de base
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Montant remise'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: f088a56f-1129-46d5-b1ae-6ba0f0524945
+		summarizeBy: none
+		sourceColumn: Montant remise
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Coût des ventes'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 3baa0b41-21f9-4aa1-8016-4670de0a8dd2
+		summarizeBy: none
+		sourceColumn: Coût des ventes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Statut
+		dataType: string
+		lineageTag: 6d3dc2d8-9abf-4735-908d-8926df458837
+		summarizeBy: none
+		sourceColumn: Statut
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Année exercice' = IF(Transactions[Exercice] = "Année en cours", YEAR(Transactions[Date commande]), YEAR(Transactions[Date commande]) - 1)
+		dataType: int64
+		formatString: 0
+		lineageTag: 70513372-ba7c-4d04-b938-f97b45b90fd8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Recherche =
+			-- texte dans lequel la barre de recherche cherche : commande, produit, client
+			Transactions[ID commande] & " | " & Transactions[ID produit] & " | " & RELATED(Produits[Nom produit]) & " | " &
+			Transactions[ID client] & " | " & RELATED(Clients[Nom client])
+		dataType: string
+		lineageTag: fe622e97-09fa-4544-944d-a19f100838bb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				    Feuille = let _f = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and List.Contains({"Transaction Data", "Final Version"}, [Item])) in if Table.IsEmpty(_f) then error Error.Record("Feuille introuvable", "Le fichier Excel (paramètre FichierExcel) ne contient pas la feuille Transaction Data") else _f{0}[Data],
+				    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true]),
+				    Colonnes = Table.SelectColumns(EnTetes, {"Row ID", "Order ID", "Order Date", "Ship Date", "Customer ID", "Postal Code", "Product ID", "Sales", "Quantity", "Discount", "Profit", "Sales PY", "Quantity PY", "Discount PY", "Profit PY"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {
+				        {"Row ID", Int64.Type}, {"Order ID", type text}, {"Order Date", type date}, {"Ship Date", type date},
+				        {"Customer ID", type text}, {"Postal Code", Int64.Type}, {"Product ID", type text},
+				        {"Sales", type number}, {"Quantity", Int64.Type}, {"Discount", type number}, {"Profit", type number},
+				        {"Sales PY", type number}, {"Quantity PY", Int64.Type}, {"Discount PY", type number}, {"Profit PY", type number}}, "en-US"),
+				    Renomme = Table.RenameColumns(Types, {
+				        {"Row ID", "ID ligne"}, {"Order ID", "ID commande"}, {"Order Date", "Date commande"}, {"Ship Date", "Date expédition"},
+				        {"Customer ID", "ID client"}, {"Postal Code", "Code postal"}, {"Product ID", "ID produit"},
+				        {"Sales", "Montant ventes"}, {"Quantity", "Quantité"}, {"Discount", "Taux remise"}, {"Profit", "Montant profit"},
+				        {"Sales PY", "Montant ventes AP"}, {"Quantity PY", "Quantité AP"}, {"Discount PY", "Taux remise AP"}, {"Profit PY", "Montant profit AP"}}),
+				    Remplace = Table.ReplaceValue(Renomme, null, 0, Replacer.ReplaceValue, {"Montant ventes", "Quantité", "Taux remise", "Montant profit", "Montant ventes AP", "Quantité AP", "Taux remise AP", "Montant profit AP"}),
+				    Fusion = Table.NestedJoin(Remplace, {"ID commande"}, Q_ModesExpedition, {"ID commande"}, "ME", JoinKind.LeftOuter),
+				    AvecMode = Table.ExpandTableColumn(Fusion, "ME", {"Mode expédition"}),
+				    // Les lignes "année précédente" (AP) ont des ventes à 0 et des valeurs dans les colonnes AP
+				    AvecExercice = Table.AddColumn(AvecMode, "Exercice", each if [Montant ventes] <> 0 or [Quantité] <> 0 then "Année en cours" else "Année précédente", type text),
+				    AvecDelai = Table.AddColumn(AvecExercice, "Délai livraison (jours)", each Duration.Days([Date expédition] - [Date commande]), Int64.Type),
+				    AvecPrix = Table.AddColumn(AvecDelai, "Prix unitaire", each
+				        if [Quantité] <> 0 then [Montant ventes] / [Quantité]
+				        else if [Quantité AP] <> 0 then [Montant ventes AP] / [Quantité AP]
+				        else null, type number),
+				    AvecPrixBase = Table.AddColumn(AvecPrix, "Prix de base", each
+				        let r = if [Exercice] = "Année en cours" then [Taux remise] else [Taux remise AP]
+				        in if [Prix unitaire] = null or r >= 1 then null else [Prix unitaire] / (1 - r), type number),
+				    AvecRemise = Table.AddColumn(AvecPrixBase, "Montant remise", each
+				        let qte = if [Exercice] = "Année en cours" then [Quantité] else [Quantité AP]
+				        in if [Prix de base] = null then null else ([Prix de base] - [Prix unitaire]) * qte, type number),
+				    AvecCout = Table.AddColumn(AvecRemise, "Coût des ventes", each [Montant ventes] - [Montant profit], type number),
+				    AvecStatut = Table.AddColumn(AvecCout, "Statut", each "📦 Expédiée", type text)
+				in
+				    AvecStatut
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

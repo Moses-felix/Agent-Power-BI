@@ -1,0 +1,253 @@
+table 'Stock Info'
+	lineageTag: 3b1c572a-7d59-5a69-abc7-401d9b4aa80e
+
+	measure 'Rating Color' = SWITCH(SELECTEDVALUE('Stock Info'[Analyst Rating]), "Achat fort", "#00D26A", "Achat", "#C8E021", "Conserver", "#F5A524", "Vente", "#F8312F", "#FFFFFF")
+		lineageTag: 953975c9-1427-59ec-8403-edd571a76304
+
+	column Symbol
+		dataType: string
+		lineageTag: e2817c1f-c123-5e21-a915-96d55a993e68
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 99a740d9-afb5-5251-a710-5a32f462bdb6
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exchange
+		dataType: string
+		lineageTag: 9b0e6fc5-5d41-5959-a68d-c10f4afae9d5
+		summarizeBy: none
+		sourceColumn: Exchange
+
+		annotation SummarizationSetBy = Automatic
+
+	column Logo
+		dataType: string
+		lineageTag: 3b96f158-aad2-5b89-9cdb-778d47a4f280
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Logo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Website
+		dataType: string
+		lineageTag: c389476f-4625-5a02-9834-686fc58f08fa
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Website
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector
+		dataType: string
+		lineageTag: b851dc8e-14ef-5c62-aecc-811adb964cdd
+		summarizeBy: none
+		sourceColumn: Sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column Industry
+		dataType: string
+		lineageTag: 0a0d5941-d593-5486-a9a0-2eae91cdfc0d
+		summarizeBy: none
+		sourceColumn: Industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: f819a9b3-198c-5d7e-bc0d-986fc9d66106
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Company Description'
+		dataType: string
+		lineageTag: 425b59cf-6658-565b-96bf-c586c45b1b23
+		summarizeBy: none
+		sourceColumn: Company Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AI Initiatives'
+		dataType: string
+		lineageTag: b2f3e764-2872-5961-8d3b-79ed3b9ae8d3
+		summarizeBy: none
+		sourceColumn: AI Initiatives
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Analyst Rating'
+		dataType: string
+		lineageTag: f9a8917b-17d0-514c-9e1d-54013df0ee1a
+		summarizeBy: none
+		sourceColumn: Analyst Rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Market Cap Category'
+		dataType: string
+		lineageTag: 841ec80c-1ba1-582a-b049-8df7c9002521
+		summarizeBy: none
+		sourceColumn: Market Cap Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Name (Symbol)'
+		dataType: string
+		lineageTag: 54b9e2f3-a28e-55ad-9860-ee26352c2672
+		summarizeBy: none
+		sourceColumn: Name (Symbol)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock Color'
+		dataType: string
+		lineageTag: 6ce03f19-ea18-55c8-957d-3710c117b7fa
+		summarizeBy: none
+		sourceColumn: Stock Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rank
+		dataType: int64
+		formatString: 0
+		lineageTag: a449ce38-18ba-5dbd-abf1-ac85d67b3fe1
+		summarizeBy: none
+		sourceColumn: Rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column Page
+		dataType: double
+		formatString: 0
+		lineageTag: 05b13c25-8c41-58d1-b2c9-b5159823fe50
+		summarizeBy: none
+		sourceColumn: Page
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PE Ratio'
+		dataType: double
+		formatString: 0.00
+		lineageTag: c96d8f2a-d504-5022-821b-24a44e33af29
+		summarizeBy: sum
+		sourceColumn: PE Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shares Outstanding'
+		dataType: double
+		formatString: #,0
+		lineageTag: 47f34a3b-6a7b-52f5-ba4a-39d8a31eab63
+		summarizeBy: sum
+		sourceColumn: Shares Outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Income TTM'
+		dataType: double
+		formatString: #,0
+		lineageTag: ea1cb412-e389-5339-94ca-b84577e4ac9f
+		summarizeBy: sum
+		sourceColumn: Net Income TTM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'EPS TTM'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 15a72523-20a3-5a2b-a4f0-e33e5fb6d07b
+		summarizeBy: sum
+		sourceColumn: EPS TTM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forward PE Ratio'
+		dataType: double
+		formatString: 0.00
+		lineageTag: d08048ad-9473-56be-9517-18fb93319190
+		summarizeBy: sum
+		sourceColumn: Forward PE Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Beta Value'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 532071b2-12f1-53d5-b9ac-e83df4e4c172
+		summarizeBy: sum
+		sourceColumn: Beta Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target Price'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 87b07c75-e240-57a0-8386-ae072f969cad
+		summarizeBy: sum
+		sourceColumn: Target Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Revenue TTM'
+		dataType: double
+		formatString: #,0
+		lineageTag: 5b4f85bb-d7e8-5f6d-977f-d2ec785901a4
+		summarizeBy: sum
+		sourceColumn: Revenue TTM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Earnings'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: fb32443f-8e9b-514c-9ea5-3d4ee259e1ac
+		summarizeBy: none
+		sourceColumn: Last Earnings
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Stock Info' = m
+		mode: import
+		source =
+				let
+				    Actions = Table.SelectRows(Q_Feuille("Stocks"), each [Symbol] <> null and [Symbol] <> ""),
+				    Base = Table.SelectColumns(Actions, {"Symbol", "Name", "Exchange", "Base64", "Website"}),
+				    Infos = Q_Feuille("Infos"),
+				    Jointure = Table.NestedJoin(Base, {"Symbol"}, Infos, {"Symbol"}, "I", JoinKind.LeftOuter),
+				    Developpe = Table.ExpandTableColumn(Jointure, "I",
+				        {"Secteur", "Industrie", "Pays", "Description", "Initiatives IA", "Note analystes", "Couleur", "Actions en circulation",
+				         "Résultat net (ttm)", "BPA (ttm)", "PER prévisionnel", "Bêta", "Objectif de cours", "CA (ttm)", "Date des résultats",
+				         "PER", "Rang", "Page", "Catégorie de capitalisation"},
+				        {"Sector", "Industry", "Country", "Company Description", "AI Initiatives", "Analyst Rating", "Stock Color", "Shares Outstanding",
+				         "Net Income TTM", "EPS TTM", "Forward PE Ratio", "Beta Value", "Target Price", "Revenue TTM", "Last Earnings",
+				         "PE Ratio", "Rank", "Page", "Market Cap Category"}),
+				    // logo SVG encodé en base64 dans la feuille Stocks
+				    AvecLogo = Table.AddColumn(Developpe, "Logo", each "data:image/svg+xml;base64," & [Base64], type text),
+				    AvecNom = Table.AddColumn(AvecLogo, "Name (Symbol)", each [Name] & " (" & [Symbol] & ")", type text),
+				    SansB64 = Table.RemoveColumns(AvecNom, {"Base64"}),
+				    Types = Table.TransformColumnTypes(SansB64, {
+				        {"Symbol", type text}, {"Name", type text}, {"Exchange", type text}, {"Website", type text},
+				        {"Shares Outstanding", type number}, {"Net Income TTM", type number}, {"EPS TTM", type number},
+				        {"Forward PE Ratio", type number}, {"Beta Value", type number}, {"Target Price", type number},
+				        {"Revenue TTM", type number}, {"Last Earnings", type date}, {"PE Ratio", type number},
+				        {"Rank", Int64.Type}, {"Page", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

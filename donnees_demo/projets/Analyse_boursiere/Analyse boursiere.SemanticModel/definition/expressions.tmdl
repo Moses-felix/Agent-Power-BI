@@ -1,0 +1,7 @@
+expression 'Dossier Data Source' = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/Analyse_boursiere/Data Source/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6277f4b3-62c5-5e02-89d5-19fd8d5edd31
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

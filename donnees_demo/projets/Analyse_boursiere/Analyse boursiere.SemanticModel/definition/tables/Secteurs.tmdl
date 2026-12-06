@@ -1,0 +1,99 @@
+table Secteurs
+	lineageTag: a9697593-bae1-5dd7-88b0-d0576385cdd5
+
+	measure 'SVG secteur' =
+			VAR _n = SELECTEDVALUE ( 'Secteurs'[Secteur] )
+			VAR _court = IF ( LEN ( _n ) > 22, LEFT ( _n, 21 ) & "…", _n )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='44' viewBox='0 0 200 44'>"
+			            & "<text x='2' y='19' font-family='Arial' font-size='26' font-weight='bold' fill='%237F56F2'>" & _court & "</text>"
+			            & "<text x='2' y='38' font-family='Arial' font-size='18' fill='%238C8C8C'>" & SUM ( 'Secteurs'[Actions] ) & " actions</text></svg>" )
+		lineageTag: 43f9d7cd-9440-5588-9946-0841056c0714
+		dataCategory: ImageUrl
+
+	/// Marge bénéficiaire en sucette
+	measure 'SVG marge' =
+			VAR _v = SUM ( 'Secteurs'[Marge (%)] )
+			VAR _x = INT ( MIN ( 150, 150 * _v / 20 ) ) + 6
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='230' height='44' viewBox='0 0 230 44'>"
+			            & "<line x1='4' y1='22' x2='" & _x & "' y2='22' stroke='%239342E5' stroke-width='3'/>"
+			            & "<circle cx='" & _x & "' cy='22' r='7' fill='%239342E5'/>"
+			            & "<text x='" & ( _x + 14 ) & "' y='27' font-family='Arial' font-size='18' fill='" & _txt & "'>" & FORMAT ( _v, "0.00" ) & " %25</text></svg>" )
+		lineageTag: 0ed79f75-bb0a-5324-8b23-7e49a4c51f99
+		dataCategory: ImageUrl
+
+	/// PER en sucette
+	measure 'SVG PER' =
+			VAR _v = SUM ( 'Secteurs'[PER] )
+			VAR _x = INT ( MIN ( 150, 150 * _v / 60 ) ) + 6
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='230' height='44' viewBox='0 0 230 44'>"
+			            & "<line x1='4' y1='22' x2='" & _x & "' y2='22' stroke='%239342E5' stroke-width='3'/>"
+			            & "<circle cx='" & _x & "' cy='22' r='7' fill='%239342E5'/>"
+			            & "<text x='" & ( _x + 14 ) & "' y='27' font-family='Arial' font-size='18' fill='" & _txt & "'>" & FORMAT ( _v, "0.00" ) & "</text></svg>" )
+		lineageTag: 4135dbcc-ac9a-5e56-82c8-6aa059d44cf2
+		dataCategory: ImageUrl
+
+	column Ordre
+		dataType: int64
+		formatString: 0
+		lineageTag: e0592258-1cda-575a-992a-906198ef5f16
+		summarizeBy: sum
+		sourceColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Secteur
+		dataType: string
+		lineageTag: a147c017-c7d6-5da5-a019-c9b1f8ed332a
+		summarizeBy: none
+		sourceColumn: Secteur
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actions
+		dataType: int64
+		formatString: #,0
+		lineageTag: b51d1a6d-7f49-543a-89aa-23a47adbbe27
+		summarizeBy: sum
+		sourceColumn: Actions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Marge (%)'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3398ca84-239f-5b32-a4bb-06cd371b52b2
+		summarizeBy: sum
+		sourceColumn: Marge (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	column PER
+		dataType: double
+		formatString: 0.00
+		lineageTag: 667f9b49-d6c7-581e-bcc0-bf6006b2587a
+		summarizeBy: sum
+		sourceColumn: PER
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Secteurs = m
+		mode: import
+		source =
+				let
+				    // Fichier « Secteurs.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Secteurs.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Ordre", Int64.Type}, {"Secteur", type text}, {"Actions", Int64.Type}, {"Marge (%)", type number}, {"PER", type number}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

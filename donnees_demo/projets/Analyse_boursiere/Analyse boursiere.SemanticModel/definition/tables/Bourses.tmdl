@@ -1,0 +1,115 @@
+table Bourses
+	lineageTag: f07805c5-3493-5a89-8fca-3f2880654056
+
+	measure Drapeau =
+			VAR _c = SELECTEDVALUE ( 'Bourses'[Code pays] )
+			RETURN IF ( NOT ISBLANK ( _c ), "https://flagcdn.com/w160/" & _c & ".png" )
+		lineageTag: 4cba6529-1bec-5e42-b23c-b715991bd09c
+		dataCategory: ImageUrl
+
+	measure 'SVG bourse' =
+			VAR _n = SELECTEDVALUE ( 'Bourses'[Bourse] )
+			VAR _court = IF ( LEN ( _n ) > 22, LEFT ( _n, 21 ) & "…", _n )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='56' viewBox='0 0 200 56'>"
+			            & "<text x='2' y='24' font-family='Arial' font-size='26' font-weight='bold' fill='%237F56F2'>" & _court & "</text>"
+			            & "<text x='2' y='45' font-family='Arial' font-size='16' fill='%238C8C8C'>" & SELECTEDVALUE ( 'Bourses'[Code] ) & " (" & SELECTEDVALUE ( 'Bourses'[Devise] ) & ")</text></svg>" )
+		lineageTag: 1f9883be-24a7-509c-af6d-c3786668d7c9
+		dataCategory: ImageUrl
+
+	/// Pastille « 154 actions »
+	measure 'SVG nombre' =
+			
+			VAR _k = SUM ( 'Bourses'[Actions] )
+			VAR _txt = FORMAT ( _k, "#,0" ) & " actions"
+			VAR _max = CALCULATE ( MAX ( 'Bourses'[Actions] ), ALL ( 'Bourses' ) )
+			VAR _w = MAX ( 120, INT ( 160 * _k / _max ) )
+			VAR _cx = INT ( 1 + _w / 2 )
+			
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _k ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='44' viewBox='0 0 170 44' preserveAspectRatio='xMinYMid meet'>"
+			            & "<defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23E262F2'/><stop offset='1' stop-color='%238E57F2'/></linearGradient></defs>"
+			            & "<rect x='1' y='14' width='" & _w & "' height='20' rx='10' fill='url(%23g)'/>"
+			            & "<text x='" & _cx & "' y='28' font-family='Arial' font-size='14' font-weight='bold' fill='white' text-anchor='middle'>"
+			                & _txt
+			            & "</text></svg>"
+			    )
+		lineageTag: b93d19ee-b09c-5cd5-9e96-87220a244ad7
+		dataCategory: ImageUrl
+
+	column Ordre
+		dataType: int64
+		formatString: 0
+		lineageTag: ba2ec9e0-f585-5f7b-a8c4-677551c308ee
+		summarizeBy: sum
+		sourceColumn: Ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Page de 6 bourses (pagination 1 à 5)
+	column Page
+		dataType: int64
+		formatString: 0
+		lineageTag: 92581a9d-0ecc-5110-addd-3dc1ac7102ed
+		summarizeBy: none
+		sourceColumn: Page
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bourse
+		dataType: string
+		lineageTag: 61f77d6b-b608-5b35-81c7-839306951999
+		summarizeBy: none
+		sourceColumn: Bourse
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: e19604e4-2b58-5c24-ada3-dc3fbd400fe7
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Devise
+		dataType: string
+		lineageTag: 07e89426-5b33-5c4d-a1ae-e9b44fb8a9c0
+		summarizeBy: none
+		sourceColumn: Devise
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Code pays'
+		dataType: string
+		lineageTag: c879d876-8bff-55fa-9b9c-c643118eb4f9
+		summarizeBy: none
+		sourceColumn: Code pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actions
+		dataType: int64
+		formatString: #,0
+		lineageTag: c7ba7f39-6b97-5532-aa12-28226072a7df
+		summarizeBy: sum
+		sourceColumn: Actions
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Bourses = m
+		mode: import
+		source =
+				let
+				    // Fichier « Bourses.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Bourses.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Ordre", Int64.Type}, {"Page", Int64.Type}, {"Bourse", type text}, {"Code", type text}, {"Devise", type text}, {"Code pays", type text}, {"Actions", Int64.Type}}, "en-US")
+				in
+				    #"Types modifiés"
+
+	annotation PBI_ResultType = Table
+

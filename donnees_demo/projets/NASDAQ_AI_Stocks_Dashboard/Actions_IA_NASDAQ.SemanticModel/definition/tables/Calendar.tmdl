@@ -1,0 +1,106 @@
+table Calendar
+	lineageTag: a3e9d485-9a98-5e90-b9ea-c964c9b413fc
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: df593353-8afe-5019-ac52-da9fd63ba93a
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b2e90b4-1892-5adf-b0ec-1b1651e9030a
+		summarizeBy: none
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 58c8c212-623c-577b-a9ee-f2ea5c760a63
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d583cce-b031-5864-99d0-cda2c1aed1fd
+		summarizeBy: none
+		sourceColumn: [DayOfWeek]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayShortName
+		dataType: string
+		lineageTag: 3a233797-e2dc-58e9-8ee5-c283c879d449
+		summarizeBy: none
+		sourceColumn: [DayShortName]
+		sortByColumn: DayOfWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthLongNameYear
+		dataType: string
+		lineageTag: dccfc490-cf94-5412-bda5-b27624f697b8
+		summarizeBy: none
+		sourceColumn: [MonthLongNameYear]
+		sortByColumn: 'Year-Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShortNameYear
+		dataType: string
+		lineageTag: 9db03af3-2aae-5c74-939c-0ffc157f4206
+		summarizeBy: none
+		sourceColumn: [MonthShortNameYear]
+		sortByColumn: 'Year-Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year-Month Number'
+		dataType: string
+		lineageTag: 416a621e-d26f-5659-b75d-d61798f93a82
+		summarizeBy: none
+		sourceColumn: [Year-Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReverseWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: 301ec870-3668-5225-8809-972ef7d45910
+		summarizeBy: none
+		sourceColumn: [ReverseWeek]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				VAR __d0 = DATE(YEAR(MIN(OLHC[Date])) - 1, 1, 1)
+				VAR __d1 = EOMONTH(MAX(OLHC[Date]), 0)  -- s'arrête au mois de la dernière cotation (mois en cours)
+				VAR __l = MAX(OLHC[Date])
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR(__d0, __d1),
+				        "Year", YEAR([Date]),
+				        "Month Number", MONTH([Date]),
+				        "DayOfWeek", WEEKDAY([Date], 2),
+				        "DayShortName", SWITCH(WEEKDAY([Date], 2), 1, "Lun", 2, "Mar", 3, "Mer", 4, "Jeu", 5, "Ven", 6, "Sam", "Dim"),
+				        "MonthLongNameYear", UPPER(FORMAT([Date], "mmmm yyyy")),
+				        -- le mois de la dernière cotation s'appelle toujours « Mois en cours » (sélection par défaut du calendrier SEC)
+				        "MonthShortNameYear", IF(YEAR([Date]) * 12 + MONTH([Date]) = YEAR(__l) * 12 + MONTH(__l), "Mois en cours", FORMAT([Date], "mmm yyyy")),
+				        "Year-Month Number", FORMAT([Date], "yymm"),
+				        "ReverseWeek", 10 - (WEEKNUM([Date], 2) - WEEKNUM(DATE(YEAR([Date]), MONTH([Date]), 1), 2) + 1)
+				    )
+

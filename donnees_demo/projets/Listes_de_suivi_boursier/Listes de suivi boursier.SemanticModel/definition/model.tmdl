@@ -1,0 +1,24 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Thème","DossierSource","FichierExcel","Q_Classeur","Q_Feuille","Listes","Toutes les listes","Valeurs des listes","Dernière actualisation","Calculs","Infos"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Thème
+ref table Listes
+ref table 'Toutes les listes'
+ref table 'Valeurs des listes'
+ref table 'Dernière actualisation'
+ref table Calculs
+ref table Infos
+
+ref cultureInfo fr-FR
+

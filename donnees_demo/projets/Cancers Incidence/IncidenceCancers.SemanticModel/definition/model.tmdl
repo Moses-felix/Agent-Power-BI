@@ -1,0 +1,20 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["fnChargerCSV", "stg_Sites", "stg_Solides_TousAges", "stg_Hemato_TousAges", "stg_Solides_CA5", "stg_Hemato_CA5", "Fact_Incidence", "Fact_Incidence_Age", "Dim_Site", "Dim_Sexe", "Dim_Annee", "Dim_Age", "Mesures"]
+
+ref table Fact_Incidence
+ref table Fact_Incidence_Age
+ref table Dim_Site
+ref table Dim_Sexe
+ref table Dim_Annee
+ref table Dim_Age
+ref table Mesures

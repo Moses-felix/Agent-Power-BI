@@ -1,0 +1,32 @@
+table 'Dernière actualisation'
+	lineageTag: a1911332-472f-5f20-b86d-3adfad848bda
+
+	/// Date du jour en toutes lettres (ex. « Jeudi 29 octobre 2026 »)
+	measure 'Date du jour' =
+			VAR _txt = FORMAT ( TODAY (), "dddd d mmmm yyyy" )
+			RETURN
+			    UPPER ( LEFT ( _txt, 1 ) ) & MID ( _txt, 2, 100 )
+		lineageTag: 947879f9-8cc4-5732-8a65-3913b5330006
+
+	column 'Date et heure'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1a554431-e309-5b6b-b644-fec7e2372cb0
+		summarizeBy: none
+		sourceColumn: Date et heure
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dernière actualisation' = m
+		mode: import
+		source =
+				let
+				    // Date et heure de la dernière actualisation du rapport
+				    Source = #table(type table [#"Date et heure" = datetime], {{DateTime.LocalNow()}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

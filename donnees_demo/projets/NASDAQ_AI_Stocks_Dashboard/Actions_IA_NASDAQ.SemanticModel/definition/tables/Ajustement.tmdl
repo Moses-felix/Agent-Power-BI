@@ -1,0 +1,33 @@
+table Ajustement
+	lineageTag: 0deff1ec-7344-597c-8ac3-704fa286bc2f
+
+	measure 'Toggle Color' = IF(ISFILTERED(Ajustement[Toggle]), [Main], "#FFFFFF33")
+		lineageTag: a5d282cb-f0c6-56f9-8335-4f54594e7752
+
+	measure 'Pin Color' = IF(ISFILTERED(Ajustement[Toggle]), "#FFFFFF", "#FFFFFF99")
+		lineageTag: 8c17014e-6825-5d9c-b36b-153392ffbaba
+
+	/// Libellé affiché dans le convertisseur : suit l'interrupteur « Cours ajusté »
+	measure 'Libellé cours' = IF(ISFILTERED(Ajustement[Toggle]), "Cours ajusté", "Cours non ajusté")
+		lineageTag: f9892241-3f21-4d4b-8dbe-e833bda9db8c
+
+	column Toggle
+		dataType: string
+		lineageTag: baff1a0e-dc9d-5f67-90d6-f13d3eed5a32
+		summarizeBy: none
+		sourceColumn: [Toggle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Texte
+		dataType: string
+		lineageTag: c8a109f8-d286-5282-990b-9af0502717a4
+		summarizeBy: none
+		sourceColumn: [Texte]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ajustement = calculated
+		mode: import
+		source = DATATABLE("Toggle", STRING, "Texte", STRING, {{"⬤", "Cours ajusté"}})
+

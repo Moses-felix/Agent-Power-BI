@@ -1,0 +1,25 @@
+/// Montants possibles pour la page Échange (0,0001 à 10 000 000). Le sélecteur « inférieur ou égal à » permet de taper un montant : le montant utilisé est la plus grande valeur de cette table inférieure ou égale au montant tapé.
+table 'Swap Amount'
+	lineageTag: 205779e0-50b9-500f-a7dd-ee62dbf7290e
+
+	column Amount
+		dataType: double
+		formatString: #,0.########
+		lineageTag: b625dce8-7aaa-56a1-8cc1-723d222dcf4e
+		summarizeBy: none
+		sourceColumn: [Amount]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Swap Amount' = calculated
+		mode: import
+		source =
+				UNION (
+				    SELECTCOLUMNS ( GENERATESERIES ( 1, 999, 1 ), "Amount", [Value] / 10000 ),
+				    SELECTCOLUMNS ( GENERATESERIES ( 10, 9999, 1 ), "Amount", [Value] / 100 ),
+				    SELECTCOLUMNS ( GENERATESERIES ( 100, 99999, 1 ), "Amount", [Value] * 1.0 ),
+				    SELECTCOLUMNS ( GENERATESERIES ( 1000, 100000, 1 ), "Amount", [Value] * 100.0 )
+				)
+
+	annotation PBI_Id = a46bf58e82265510b5cf41851a0bb6a1
+

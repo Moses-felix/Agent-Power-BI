@@ -1,0 +1,33 @@
+/// Moving-average selector on the Trade page.
+table Indicators
+	lineageTag: 39c91bf0-bef6-58ad-abe5-820f41462588
+
+	column Indicator
+		dataType: string
+		lineageTag: 5de4b3b0-c86d-59d2-8934-7662db908a0d
+		summarizeBy: none
+		sourceColumn: [Indicator]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2b702dc-2faf-5115-8030-89c0f4e10c27
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Indicators = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Indicator", STRING, "Order", INTEGER,
+				    { { "MM(7)", 1 }, { "MM(25)", 2 }, { "MM(99)", 3 } }
+				)
+
+	annotation PBI_Id = 03bdb8398a0655488ea40d7ba05ae1dc
+

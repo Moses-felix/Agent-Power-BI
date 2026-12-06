@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: agent-power-bi
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/infos
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GITHUB_MODELS_TOKEN
+        sync: false

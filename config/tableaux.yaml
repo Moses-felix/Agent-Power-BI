@@ -1,0 +1,404 @@
+# Registre des tableaux de bord Power BI interrogeables par l'agent.
+#
+# Clé = tag tapé dans le chat (/nasdaq). Chaque tableau devient un schéma DuckDB du même nom
+# (ex. nasdaq.cours). Les chemins sont relatifs à RACINE_PROJETS (par défaut : le dossier parent
+# de ce projet, D:\A_PROJET\Terminé).
+#
+# sources : fichiers chargés. Pour un classeur Excel, chaque feuille devient une table
+#   (feuilles: limite la liste ; tables: renomme une feuille). Un CSV devient une table
+#   nommée d'après le fichier (ou table:).
+# kpi : chaque requête SQL renvoie une ligne avec « valeur » et, en option, « delta » (fraction,
+#   affichée en %) et « detail » (texte sous la valeur).
+#   format : entier | nombre | pourcentage | monnaie | monnaie_abrege | abrege | date | texte
+#
+# Pour ajouter un tableau : python scripts/decouvrir_tableaux.py (propose un bloc à coller ici).
+
+nasdaq:
+  nom: Actions IA du NASDAQ
+  alias: [ia, nasdaq_ia]
+  description: >
+    25 actions américaines liées à l'intelligence artificielle : cours quotidiens et indicateurs
+    techniques (moyennes mobiles, Bollinger...), capitalisation mensuelle, chiffre d'affaires,
+    dividendes, notes d'analystes, dépôts SEC et fiche de chaque société.
+  dossier: NASDAQ_AI_Stocks_Dashboard
+  modele: Actions_IA_NASDAQ.SemanticModel
+  sources:
+    - fichier: Data Source/AI Stock List.xlsx
+      tables: {"Chiffre d'affaires": chiffre_affaires, "Dépôts SEC": depots_sec, "Notes analystes": notes_analystes}
+  kpi:
+    - libelle: Actions suivies
+      format: entier
+      sql: SELECT count(DISTINCT Symbol) AS valeur FROM nasdaq.stocks
+    - libelle: Dernière séance
+      format: date
+      sql: SELECT max("Date") AS valeur FROM nasdaq.cours
+    - libelle: Variation moyenne du jour
+      format: pourcentage
+      sql: |
+        WITH d AS (SELECT Symbol, "Date", "Close",
+                          lag("Close") OVER (PARTITION BY Symbol ORDER BY "Date") AS veille
+                   FROM nasdaq.cours)
+        SELECT avg("Close" / veille - 1) AS valeur FROM d
+        WHERE "Date" = (SELECT max("Date") FROM nasdaq.cours) AND veille > 0
+    - libelle: Meilleure action du jour
+      format: texte
+      sql: |
+        WITH d AS (SELECT Symbol, "Date", "Close",
+                          lag("Close") OVER (PARTITION BY Symbol ORDER BY "Date") AS veille
+                   FROM nasdaq.cours)
+        SELECT Symbol AS valeur, "Close" / veille - 1 AS delta FROM d
+        WHERE "Date" = (SELECT max("Date") FROM nasdaq.cours) AND veille > 0
+        ORDER BY delta DESC LIMIT 1
+    - libelle: Capitalisation totale
+      format: monnaie_abrege
+      sql: |
+        SELECT sum("Market Cap") AS valeur, max("Date") AS detail FROM (
+          SELECT *, row_number() OVER (PARTITION BY Symbol ORDER BY "Date" DESC) AS rn
+          FROM nasdaq.capitalisation) WHERE rn = 1
+  questions_exemples:
+    - Quelle action a le plus progressé sur le dernier mois ?
+    - Compare la capitalisation de NVDA et AMD sur un an.
+    - Quelles actions sont au-dessus de leur moyenne mobile 50 jours ?
+
+superstore:
+  nom: Ventes Superstore
+  alias: [ventes, supermarche]
+  description: >
+    Ventes d'un supermarché américain (2014 à aujourd'hui) : transactions (ventes, quantités,
+    remises, profit, valeurs de l'année précédente), produits, clients, localisation, mode
+    d'expédition. Mis à jour chaque jour par le cron. Catégorie, sous-catégorie et nom de produit sont
+    dans superstore.produits (jointure sur "Product ID"), segment dans superstore.clients, région et
+    État dans superstore.localisation ("Postal Code"). ATTENTION : les colonnes "Sales PY", "Profit PY",
+    "Quantity PY", "Discount PY" sont incomplètes et ne servent PAS aux mesures du rapport : pour
+    l'année précédente, utiliser les lignes de l'année précédente (Ventes AP = SAMEPERIODLASTYEAR).
+  dossier: Supermarché_Ventes_dashboard
+  modele: Superstore_Ventes.SemanticModel
+  sources:
+    - fichier: Data Source/Superstore_Dataset_Clean.xlsx
+      feuilles: [Transaction Data, Product, Customer, Location, Ship Mode, Image_]
+      tables: {Transaction Data: transactions, Product: produits, Customer: clients, Location: localisation, Ship Mode: mode_expedition, Image_: images}
+  kpi:
+    - libelle: Ventes depuis le 1er janvier
+      format: monnaie_abrege
+      sql: |
+        WITH b AS (SELECT max("Order Date") AS d FROM superstore.transactions),
+        t AS (SELECT t.*, b.d FROM superstore.transactions t, b)
+        SELECT sum(CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Sales" END) AS valeur,
+               sum(CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Sales" END)
+                 / nullif(sum(CASE WHEN "Order Date" >= date_trunc('year', d) - INTERVAL 1 YEAR
+                                    AND "Order Date" <= d - INTERVAL 1 YEAR THEN "Sales" END), 0) - 1 AS delta,
+               'vs même période N-1' AS detail
+        FROM t
+    - libelle: Profit depuis le 1er janvier
+      format: monnaie_abrege
+      sql: |
+        WITH b AS (SELECT max("Order Date") AS d FROM superstore.transactions),
+        t AS (SELECT t.*, b.d FROM superstore.transactions t, b)
+        SELECT sum(CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Profit" END) AS valeur,
+               sum(CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Profit" END)
+                 / nullif(sum(CASE WHEN "Order Date" >= date_trunc('year', d) - INTERVAL 1 YEAR
+                                    AND "Order Date" <= d - INTERVAL 1 YEAR THEN "Profit" END), 0) - 1 AS delta,
+               'vs même période N-1' AS detail
+        FROM t
+    - libelle: Marge
+      format: pourcentage
+      sql: |
+        WITH b AS (SELECT max("Order Date") AS d FROM superstore.transactions)
+        SELECT sum("Profit") / nullif(sum("Sales"), 0) AS valeur, 'depuis le 1er janvier' AS detail
+        FROM superstore.transactions, b WHERE "Order Date" >= date_trunc('year', b.d)
+    - libelle: Commandes depuis le 1er janvier
+      format: entier
+      sql: |
+        WITH b AS (SELECT max("Order Date") AS d FROM superstore.transactions),
+        t AS (SELECT t.*, b.d FROM superstore.transactions t, b)
+        SELECT count(DISTINCT CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Order ID" END) AS valeur,
+               count(DISTINCT CASE WHEN "Order Date" >= date_trunc('year', d) THEN "Order ID" END)
+                 / nullif(count(DISTINCT CASE WHEN "Order Date" >= date_trunc('year', d) - INTERVAL 1 YEAR
+                                    AND "Order Date" <= d - INTERVAL 1 YEAR THEN "Order ID" END), 0) - 1 AS delta
+        FROM t
+    - libelle: Dernière commande
+      format: date
+      sql: SELECT max("Order Date") AS valeur FROM superstore.transactions
+  questions_exemples:
+    - Quelle sous-catégorie a la plus mauvaise marge cette année ?
+    - Compare les ventes par région entre cette année et l'année dernière.
+    - Quels sont les 5 clients qui rapportent le plus de profit ?
+
+crypto:
+  nom: Marché des cryptomonnaies
+  alias: [cryptos, coingecko]
+  description: >
+    49 cryptomonnaies (CoinGecko) : prix, variations 24 h / 7 j / 30 j, volume, capitalisation,
+    plus haut et plus bas historiques en USD, EUR et GBP (table pair_data), offre en circulation
+    et liens (coin_data), catégories et descriptions (category_data).
+  dossier: Crypto Market Dashboard
+  modele: Crypto Market Dashboard.SemanticModel
+  sources:
+    - fichier: data sources/Pair Data.xlsx
+      tables: {Sheet1: pair_data}
+    - fichier: data sources/Coin Data.xlsx
+      tables: {Sheet1: coin_data}
+    - fichier: data sources/Category Data.xlsx
+      tables: {Sheet1: category_data, Category Image: category_image}
+    - fichier: data sources/Top N Coins.xlsx
+      tables: {Sheet1: top_n_coins}
+  kpi:
+    - libelle: Capitalisation totale
+      format: monnaie_abrege
+      sql: SELECT sum("Market Cap") AS valeur FROM crypto.pair_data WHERE Currency = 'USD'
+    - libelle: Bitcoin
+      format: monnaie
+      sql: |
+        SELECT "Price" AS valeur, "Price Chg (24h)" / 100 AS delta, '24 h' AS detail
+        FROM crypto.pair_data WHERE Pair = 'BTC-USD'
+    - libelle: Ethereum
+      format: monnaie
+      sql: |
+        SELECT "Price" AS valeur, "Price Chg (24h)" / 100 AS delta, '24 h' AS detail
+        FROM crypto.pair_data WHERE Pair = 'ETH-USD'
+    - libelle: Meilleure crypto (24 h)
+      format: texte
+      sql: |
+        SELECT Symbol AS valeur, "Price Chg (24h)" / 100 AS delta FROM crypto.pair_data
+        WHERE Currency = 'USD' ORDER BY "Price Chg (24h)" DESC LIMIT 1
+    - libelle: Volume 24 h
+      format: monnaie_abrege
+      sql: SELECT sum("Volume") AS valeur FROM crypto.pair_data WHERE Currency = 'USD'
+  questions_exemples:
+    - Quelles cryptos ont le plus baissé sur 30 jours ?
+    - Quelle part du marché représente le Bitcoin ?
+    - Quelles cryptos sont le plus loin de leur plus haut historique ?
+
+bourse:
+  nom: Analyse boursière
+  alias: [analyse, analyse_boursiere]
+  description: >
+    25 grandes actions (NASDAQ, NYSE...) : cours quotidiens avec indicateurs techniques
+    (MM7/25/50/99, Bollinger, VWAP, EMA, MACD, RSI), fiche société, capitalisation historique,
+    chiffre d'affaires, dividendes, opérations sur titres, synthèses par industrie et secteur.
+  dossier: Analyse_boursiere
+  modele: Analyse boursiere.SemanticModel
+  sources:
+    - fichier: Data Source/Actions.csv
+    - fichier: Data Source/Bourses.csv
+    - fichier: Data Source/Calendrier.csv
+    - fichier: Data Source/Capitalisation historique.csv
+    - fichier: Data Source/Cours.csv
+    - fichier: Data Source/Devises.csv
+    - fichier: Data Source/Dividendes.csv
+    - fichier: Data Source/Industries.csv
+    - fichier: Data Source/Opérations sur titres.csv
+    - fichier: Data Source/Revenus.csv
+    - fichier: Data Source/Secteurs.csv
+  kpi:
+    - libelle: Actions suivies
+      format: entier
+      sql: SELECT count(*) AS valeur FROM bourse.actions
+    - libelle: Dernière séance
+      format: date
+      sql: SELECT max("Date") AS valeur FROM bourse.cours
+    - libelle: Variation moyenne du jour
+      format: pourcentage
+      sql: |
+        WITH d AS (SELECT Symbole, "Date", "Cours clôture" AS c,
+                          lag("Cours clôture") OVER (PARTITION BY Symbole ORDER BY "Date") AS veille
+                   FROM bourse.cours)
+        SELECT avg(c / veille - 1) AS valeur FROM d
+        WHERE "Date" = (SELECT max("Date") FROM bourse.cours) AND veille > 0
+    - libelle: Meilleure action du jour
+      format: texte
+      sql: |
+        WITH d AS (SELECT Symbole, "Date", "Cours clôture" AS c,
+                          lag("Cours clôture") OVER (PARTITION BY Symbole ORDER BY "Date") AS veille
+                   FROM bourse.cours)
+        SELECT Symbole AS valeur, c / veille - 1 AS delta FROM d
+        WHERE "Date" = (SELECT max("Date") FROM bourse.cours) AND veille > 0
+        ORDER BY delta DESC LIMIT 1
+    - libelle: Moins bonne action du jour
+      format: texte
+      sql: |
+        WITH d AS (SELECT Symbole, "Date", "Cours clôture" AS c,
+                          lag("Cours clôture") OVER (PARTITION BY Symbole ORDER BY "Date") AS veille
+                   FROM bourse.cours)
+        SELECT Symbole AS valeur, c / veille - 1 AS delta FROM d
+        WHERE "Date" = (SELECT max("Date") FROM bourse.cours) AND veille > 0
+        ORDER BY delta ASC LIMIT 1
+  questions_exemples:
+    - Quelles actions ont un RSI au-dessus de 70 ?
+    - Quel est le rendement cumulé de chaque action depuis le début de la période ?
+    - Quelle industrie a la meilleure variation sur un an ?
+
+listes:
+  nom: Listes de suivi boursier
+  alias: [listes_suivi, watchlist]
+  description: >
+    Listes thématiques de valeurs (résultats, plus fortes hausses 52 semaines, IA, défense,
+    fintech...) : cours, variation, volume, capitalisation de chaque valeur (valeurs_des_listes),
+    synthèse par liste (toutes_les_listes), historique des cours enregistrés à chaque mise à jour.
+    ATTENTION : "Volume" et "Capitalisation" sont du TEXTE affiché ("99,52 Md", "1,40 M") ; pour trier,
+    comparer ou additionner, utilise les colonnes numériques "Volume (#)" et "Capitalisation (#)".
+    Une valeur peut figurer dans plusieurs listes (même Symbole sur plusieurs lignes).
+  dossier: Listes_de_suivi_boursier
+  modele: Listes de suivi boursier.SemanticModel
+  sources:
+    - fichier: Data Source/Listes_suivi_boursier.xlsx
+  kpi:
+    - libelle: Listes classées
+      format: entier
+      sql: SELECT count(*) AS valeur FROM listes.toutes_les_listes WHERE "Classée"
+    - libelle: Valeurs suivies
+      format: entier
+      sql: SELECT count(DISTINCT Symbole) AS valeur FROM listes.valeurs_des_listes
+    - libelle: Variation moyenne
+      format: pourcentage
+      sql: |
+        SELECT avg(v) AS valeur FROM (
+          SELECT Symbole, any_value("Variation %") AS v FROM listes.valeurs_des_listes GROUP BY Symbole)
+    - libelle: Meilleure liste
+      format: texte
+      sql: |
+        SELECT Liste AS valeur, "Variation %" AS delta FROM listes.toutes_les_listes
+        WHERE "Classée" ORDER BY "Variation %" DESC LIMIT 1
+    - libelle: Date des cours
+      format: date
+      sql: SELECT max("Date des cours") AS valeur FROM listes.historique
+  questions_exemples:
+    - Quelle liste a la meilleure variation aujourd'hui ?
+    - Quelles valeurs apparaissent dans plusieurs listes ?
+    - Quelles sont les 10 plus grosses capitalisations suivies ?
+
+marches:
+  nom: Actualités des marchés mondiaux
+  alias: [actualites, marches_mondiaux]
+  description: >
+    Aperçu des marchés (futures S&P 500, Dow, Nasdaq, Russell 2000, pétrole, or), palmarès du
+    jour (plus fortes hausses / baisses, plus actives, valeurs tendance), historique de clôture
+    d'Apple (table aapl) et 80 articles d'actualité classés par catégorie et rubrique.
+  dossier: Actualites_des_marches_mondiaux
+  modele: Actualites des marches mondiaux.SemanticModel
+  sources:
+    - fichier: Data Source/Actualites_marches_mondiaux.xlsx
+      tables: {"Marchés": marches, "Actualités": actualites}
+  kpi:
+    - libelle: Futures S&P 500
+      format: nombre
+      sql: SELECT "Cours" AS valeur, "Variation %" AS delta FROM marches.marches WHERE Symbole = 'Futures S&P 500'
+    - libelle: Futures Nasdaq
+      format: nombre
+      sql: SELECT "Cours" AS valeur, "Variation %" AS delta FROM marches.marches WHERE Symbole = 'Futures Nasdaq'
+    - libelle: Or (once)
+      format: monnaie
+      sql: SELECT "Cours" AS valeur, "Variation %" AS delta FROM marches.marches WHERE Symbole = 'Or'
+    - libelle: Pétrole WTI
+      format: monnaie
+      sql: SELECT "Cours" AS valeur, "Variation %" AS delta FROM marches.marches WHERE Symbole = 'Pétrole brut'
+    - libelle: Apple (AAPL)
+      format: monnaie
+      sql: |
+        SELECT "Clôture" AS valeur, "Clôture" / lag("Clôture") OVER (ORDER BY "Date") - 1 AS delta
+        FROM marches.aapl ORDER BY "Date" DESC LIMIT 1
+  questions_exemples:
+    - Quelles sont les plus fortes hausses du jour ?
+    - Résume les actualités de la catégorie Cryptomonnaies.
+    - Comment a évolué Apple sur les 3 derniers mois ?
+
+cancers:
+  nom: Incidence des cancers en France
+  alias: [cancer, incidence]
+  description: >
+    Estimations nationales de l'incidence des cancers en France métropolitaine (1990-2023,
+    Santé publique France) : nombre de cas prédits et taux d'incidence standardisés (monde TSM,
+    Europe TSE) par localisation, sexe (1 = homme, 2 = femme) et année ; détail par classe d'âge
+    de 5 ans (tables *_ca5). Tumeurs solides (tsolides_*) et hémopathies malignes (hemato_*).
+    Libellés des localisations dans table_sites. ATTENTION : SITE = 'allcancer' (« Tous cancers »)
+    est le TOTAL de toutes les localisations : ne jamais l'additionner aux autres sites.
+  dossier: Cancers Incidence
+  modele: IncidenceCancers.SemanticModel
+  sources:
+    - fichier: Data source/tsolides-i-tousages.csv
+      table: tsolides_tous_ages
+    - fichier: Data source/hemato-i-tousages.csv
+      table: hemato_tous_ages
+    - fichier: Data source/tsolides-i-ca5.csv
+      table: tsolides_par_age
+    - fichier: Data source/hemato-i-ca5.csv
+      table: hemato_par_age
+    - fichier: Data source/table-sites.csv
+      table: table_sites
+  kpi:
+    - libelle: Nouveaux cas de cancer (tous)
+      format: abrege
+      sql: |
+        WITH a AS (SELECT max(ANNEE) AS m FROM cancers.tsolides_tous_ages WHERE SITE = 'allcancer')
+        SELECT sum(CASE WHEN ANNEE = a.m THEN CAS_PRED END) AS valeur,
+               sum(CASE WHEN ANNEE = a.m THEN CAS_PRED END) / sum(CASE WHEN ANNEE = a.m - 1 THEN CAS_PRED END) - 1 AS delta,
+               'en ' || a.m || ' (vs année précédente)' AS detail
+        FROM cancers.tsolides_tous_ages, a WHERE SITE = 'allcancer' GROUP BY a.m
+    - libelle: Nouveaux cas d'hémopathies
+      format: abrege
+      sql: |
+        WITH a AS (SELECT max(ANNEE) AS m FROM cancers.hemato_tous_ages)
+        SELECT sum(CASE WHEN ANNEE = a.m THEN CAS_PRED END) AS valeur,
+               sum(CASE WHEN ANNEE = a.m THEN CAS_PRED END) / sum(CASE WHEN ANNEE = a.m - 1 THEN CAS_PRED END) - 1 AS delta,
+               'en ' || a.m AS detail
+        FROM cancers.hemato_tous_ages, a GROUP BY a.m
+    - libelle: Part des hommes
+      format: pourcentage
+      sql: |
+        SELECT sum(CASE WHEN SEXE = 1 THEN CAS_PRED END) / sum(CAS_PRED) AS valeur, 'tous cancers, dernière année' AS detail
+        FROM cancers.tsolides_tous_ages
+        WHERE SITE = 'allcancer' AND ANNEE = (SELECT max(ANNEE) FROM cancers.tsolides_tous_ages)
+    - libelle: Localisation la plus fréquente
+      format: texte
+      sql: |
+        SELECT coalesce(s.LABEL_SITE, t.SITE) AS valeur, sum(t.CAS_PRED) AS cas,
+               replace(format('{:,}', CAST(sum(t.CAS_PRED) AS BIGINT)), ',', ' ') || ' cas' AS detail
+        FROM cancers.tsolides_tous_ages t LEFT JOIN cancers.table_sites s ON s.SITE = t.SITE
+        WHERE t.SITE <> 'allcancer' AND t.ANNEE = (SELECT max(ANNEE) FROM cancers.tsolides_tous_ages)
+        GROUP BY 1 ORDER BY cas DESC NULLS LAST LIMIT 1
+  questions_exemples:
+    - Quels cancers ont le plus augmenté depuis 2000 ?
+    - Compare l'incidence du cancer du poumon chez les hommes et les femmes.
+    - Quelle classe d'âge est la plus touchée par le mélanome ?
+
+electronics:
+  nom: CRM ventes électronique
+  alias: [crm, hetic, ventes_crm]
+  description: >
+    Pipeline commercial d'une entreprise d'électronique : affaires (sales_pipeline : commercial,
+    produit, compte client, étape Won / Lost / Engaging / Prospecting, dates, montant), comptes
+    clients (secteur, CA, effectif, pays), produits (série, prix catalogue), équipes commerciales
+    (manager, bureau régional) et dictionnaire des champs.
+  dossier: Electronics_Dashboard
+  modele: Dashboard_HeticEtronics.SemanticModel
+  sources:
+    - fichier: Data Sources/sales_pipeline.csv
+    - fichier: Data Sources/accounts.csv
+    - fichier: Data Sources/products.csv
+    - fichier: Data Sources/sales_teams.csv
+    - fichier: Data Sources/data_dictionary.csv
+  kpi:
+    - libelle: CA gagné
+      format: monnaie_abrege
+      sql: SELECT sum(close_value) AS valeur FROM electronics.sales_pipeline WHERE deal_stage = 'Won'
+    - libelle: Taux de conversion
+      format: pourcentage
+      sql: |
+        SELECT count(*) FILTER (WHERE deal_stage = 'Won') / count(*) FILTER (WHERE deal_stage IN ('Won', 'Lost')) AS valeur,
+               'affaires gagnées / conclues' AS detail
+        FROM electronics.sales_pipeline
+    - libelle: Affaires en cours
+      format: entier
+      sql: SELECT count(*) AS valeur FROM electronics.sales_pipeline WHERE deal_stage IN ('Engaging', 'Prospecting')
+    - libelle: Panier moyen gagné
+      format: monnaie
+      sql: SELECT avg(close_value) AS valeur FROM electronics.sales_pipeline WHERE deal_stage = 'Won'
+    - libelle: Meilleur commercial
+      format: texte
+      sql: |
+        SELECT sales_agent AS valeur, replace(format('{:,}', CAST(sum(close_value) AS BIGINT)), ',', ' ') || ' $ gagnés' AS detail
+        FROM electronics.sales_pipeline WHERE deal_stage = 'Won' GROUP BY 1 ORDER BY sum(close_value) DESC LIMIT 1
+  questions_exemples:
+    - Quel produit a le meilleur taux de conversion ?
+    - Classe les bureaux régionaux par CA gagné.
+    - Quels comptes ont le plus d'affaires perdues ?

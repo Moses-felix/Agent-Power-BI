@@ -1,0 +1,188 @@
+table OLHC
+	lineageTag: 696b452a-3e37-5d7b-87ac-2be3c398fc32
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: dd2a2ff3-5d9b-5860-9f21-f078c49c1505
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Symbol
+		dataType: string
+		lineageTag: 2fc6e66e-4466-5d23-be16-2c8572e8ab57
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Open
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f0acb428-b663-5b3b-90a3-cf05b33b10dc
+		summarizeBy: sum
+		sourceColumn: Open
+
+		annotation SummarizationSetBy = Automatic
+
+	column High
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a9b6c8fc-3015-5dd4-ad1d-0326cc486644
+		summarizeBy: sum
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	column Low
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 683a48ff-35db-5eea-813b-686ace49a514
+		summarizeBy: sum
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	column Close
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ffb603e9-739a-58dd-912a-fdaa53784f8c
+		summarizeBy: sum
+		sourceColumn: Close
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Adj Close'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4c4933f9-42ee-5b97-b672-a493641a7acd
+		summarizeBy: sum
+		sourceColumn: Adj Close
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA 7'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b02f86e5-99e7-5bde-acc8-25e52b2026fe
+		summarizeBy: sum
+		sourceColumn: SMA 7
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA 25'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 95e65273-31eb-55b3-ac3a-40ab1e43feb8
+		summarizeBy: sum
+		sourceColumn: SMA 25
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA 50'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6f658800-27cd-5f65-bee4-9f63eb13f2aa
+		summarizeBy: sum
+		sourceColumn: SMA 50
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SMA 99'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7fe75f5f-436a-51e1-afc0-28f9ce7898fc
+		summarizeBy: sum
+		sourceColumn: SMA 99
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MA 20'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4077e3dc-c1e8-5778-8de8-5b8e8bc60287
+		summarizeBy: sum
+		sourceColumn: MA 20
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Boll Upper'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2da57a3c-4484-5523-9a58-f583314c9cf0
+		summarizeBy: sum
+		sourceColumn: Boll Upper
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Boll Lower'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 86c0d8bf-c4a9-5e50-9828-3e29420672d8
+		summarizeBy: sum
+		sourceColumn: Boll Lower
+
+		annotation SummarizationSetBy = Automatic
+
+	column VWAP
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4e2ab507-5c5b-5896-9cc7-e5f4727b7157
+		summarizeBy: sum
+		sourceColumn: VWAP
+
+		annotation SummarizationSetBy = Automatic
+
+	column MACD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c93caa4d-eef0-5400-a67d-256eba802fe5
+		summarizeBy: sum
+		sourceColumn: MACD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Signal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dfcb597a-e198-5d05-8663-13d4f02e791b
+		summarizeBy: sum
+		sourceColumn: Signal
+
+		annotation SummarizationSetBy = Automatic
+
+	column RSI
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5b8e680c-ad59-583f-9c84-d34010b82aa3
+		summarizeBy: sum
+		sourceColumn: RSI
+
+		annotation SummarizationSetBy = Automatic
+
+	column Volume
+		dataType: int64
+		formatString: #,0
+		lineageTag: 27b3db3d-4dc4-56e3-84e6-58cafb92c0fd
+		summarizeBy: sum
+		sourceColumn: Volume
+
+		annotation SummarizationSetBy = Automatic
+
+	partition OLHC = m
+		mode: import
+		source =
+				let
+				    Source = Q_Feuille("Cours"),
+				    Types = Table.TransformColumnTypes(Source, {{"Date", type date}, {"Symbol", type text}, {"Volume", Int64.Type}, {"Open", type number}, {"High", type number}, {"Low", type number}, {"Close", type number}, {"Adj Close", type number}, {"SMA 7", type number}, {"SMA 25", type number}, {"SMA 50", type number}, {"SMA 99", type number}, {"MA 20", type number}, {"Boll Upper", type number}, {"Boll Lower", type number}, {"VWAP", type number}, {"MACD", type number}, {"Signal", type number}, {"RSI", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

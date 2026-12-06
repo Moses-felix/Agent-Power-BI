@@ -1,0 +1,360 @@
+table Actions
+	lineageTag: dbc4b240-d576-5711-83d0-1ce861b78c51
+
+	measure 'Symbole et bourse' = SELECTEDVALUE ( 'Actions'[Symbole] ) & " • " & SELECTEDVALUE ( 'Actions'[Bourse] )
+		lineageTag: ef861737-6c29-5f01-96cb-26141c7ceac1
+
+	/// Nom de la société et « symbole • bourse » (Acteurs du marché)
+	measure 'SVG action' =
+			VAR _n = SELECTEDVALUE ( 'Actions'[Société] )
+			VAR _s = SELECTEDVALUE ( 'Actions'[Symbole] ) & " • " & SELECTEDVALUE ( 'Actions'[Bourse] )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='56' viewBox='0 0 250 56'>"
+			            & "<text x='4' y='24' font-family='Arial' font-size='26' font-weight='bold' fill='%237F56F2'>" & SUBSTITUTE ( _n, "&", "%26amp;" ) & "</text>"
+			            & "<text x='4' y='45' font-family='Arial' font-size='20' fill='%238C8C8C'>" & _s & "</text></svg>" )
+		lineageTag: a10d6abc-d34f-5717-beb6-13e77a30cef8
+		dataCategory: ImageUrl
+
+	/// Carte compacte de la page Analyse (nom, symbole, variation)
+	measure 'SVG action 2' =
+			VAR _n = SELECTEDVALUE ( 'Actions'[Société] )
+			VAR _court = IF ( LEN ( _n ) > 15, LEFT ( _n, 14 ) & "…", _n )
+			VAR _v = [Clôture var %]
+			VAR _c = IF ( _v >= 0, "%231FBF5F", "%23EF3E3E" )
+			RETURN
+			    IF ( NOT ISBLANK ( _n ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='56' viewBox='0 0 170 56'>"
+			            & "<text x='2' y='22' font-family='Arial' font-size='14' font-weight='bold' fill='%237F56F2'>" & SUBSTITUTE ( _court, "&", "%26amp;" ) & "</text>"
+			            & "<text x='2' y='44' font-family='Arial' font-size='13' font-weight='bold' fill='%238C8C8C'>" & SELECTEDVALUE ( 'Actions'[Symbole] ) & "</text>"
+			            & "<text x='60' y='44' font-family='Arial' font-size='13' font-weight='bold' fill='" & _c & "'>" & IF ( _v >= 0, "▲", "▼" ) & FORMAT ( ABS ( _v ) * 100, "0.0" ) & " %25</text></svg>" )
+		lineageTag: cd24f65c-7304-5b3c-a378-38539dc0e421
+		dataCategory: ImageUrl
+
+	/// Cours actuel et gain en dollars sur la période
+	measure 'SVG cours' =
+			VAR _p = [Clôture]
+			VAR _c = [Clôture var]
+			VAR _j = DATEDIFF ( MIN ( 'Cours'[Date] ), MAX ( 'Cours'[Date] ), DAY )
+			VAR _col = IF ( _c >= 0, "%231FBF5F", "%23EF3E3E" )
+			VAR _txt = SUBSTITUTE ( SELECTEDVALUE ( 'Thème'[Texte 2], "#000000" ), "#", "%23" )
+			RETURN
+			    IF ( NOT ISBLANK ( _p ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='125' height='56' viewBox='0 0 125 56' preserveAspectRatio='xMinYMid meet' text-anchor='end'>"
+			            & "<text x='100' y='24' font-family='Arial' font-size='24' font-weight='bold' text-anchor='end' fill='" & _txt & "'>" & FORMAT ( _p, "#,0.00" ) & " $</text>"
+			            & "<text x='100' y='45' font-family='Arial' font-size='16' text-anchor='end' fill='" & _col & "'>" & IF ( _c >= 0, "+", "-" ) & FORMAT ( ABS ( _c ), "#,0" ) & " $ (" & _j & " j)</text></svg>" )
+		lineageTag: d4fee116-9796-5f81-ab51-3ab89bfcd46b
+		dataCategory: ImageUrl
+
+	/// Pastille de variation sur la période
+	measure 'SVG variation %' =
+			
+			VAR _v  = [Clôture var %]
+			VAR _fg = IF ( _v >= 0, "%2316A34A", "%23DC2626" )
+			VAR _bg = IF ( _v >= 0, "%23DCFCE7", "%23FEE2E2" )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='110' height='34' viewBox='0 0 110 34'>"
+			            & "<rect x='2' y='3' width='100' height='28' rx='9' fill='" & _bg & "'/>"
+			            & "<text x='2' y='22' font-family='Arial' font-size='20' font-weight='bold' text-anchor='start' fill='" & _fg & "'>"
+			            & IF ( _v >= 0, "↗ ", "↘ " )
+			            & FORMAT ( ABS ( _v ) * 100, "0.00" )
+			            & " %25</text></svg>"
+			    )
+		lineageTag: fcc0c8f5-24b2-528c-ae83-e6445932a49f
+		dataCategory: ImageUrl
+
+	/// Mini-courbe des cours de clôture (vert si hausse, rouge si baisse)
+	measure 'SVG courbe' =
+			VAR _t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( 'Cours', 'Cours'[Date] ),
+			        "@c", CALCULATE ( SUM ( 'Cours'[Cours clôture] ) )
+			    )
+			VAR _min = MINX ( _t, [@c] )
+			VAR _max = MAXX ( _t, [@c] )
+			VAR _d0 = MINX ( _t, 'Cours'[Date] )
+			VAR _d1 = MAXX ( _t, 'Cours'[Date] )
+			VAR _span = MAX ( 1, DATEDIFF ( _d0, _d1, DAY ) )
+			VAR _first = MAXX ( FILTER ( _t, 'Cours'[Date] = _d0 ), [@c] )
+			VAR _last = MAXX ( FILTER ( _t, 'Cours'[Date] = _d1 ), [@c] )
+			VAR _col = IF ( _last >= _first, "%2322C55E", "%23EF4444" )
+			VAR _pts =
+			    CONCATENATEX (
+			        _t,
+			        INT ( DATEDIFF ( _d0, 'Cours'[Date], DAY ) / _span * 1000 ) & ","
+			            & INT ( 280 - DIVIDE ( [@c] - _min, _max - _min ) * 260 ),
+			        " ",
+			        'Cours'[Date], ASC
+			    )
+			RETURN
+			    IF ( COUNTROWS ( _t ) > 1,
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='56' viewBox='0 0 1000 300' preserveAspectRatio='none'>"
+			            & "<polyline points='0,300 " & _pts & " 1000,300' fill='" & _col & "' fill-opacity='0.12' stroke='none'/>"
+			            & "<polyline points='" & _pts & "' fill='none' stroke='" & _col & "' stroke-width='14' stroke-linejoin='round'/></svg>" )
+		lineageTag: cc314896-a293-58c8-8132-419485136baf
+		dataCategory: ImageUrl
+
+	measure 'SVG logo' =
+			
+			VAR _s = SELECTEDVALUE ( 'Actions'[Symbole] )
+			VAR _l = IF ( LEN ( _s ) <= 4, LEFT ( _s, 2 ), LEFT ( _s, 1 ) )
+			VAR _c =
+			    SWITCH ( _s,
+			        "AAPL", "555555", "MSFT", "00A4EF", "NVDA", "76B900", "GOOGL", "4285F4", "GOOG", "34A853",
+			        "META", "0866FF", "AVGO", "CC092F", "TSM", "C4161C", "WMT", "0071CE", "LLY", "D52B1E",
+			        "V", "1A1F71", "MA", "EB001B", "ORCL", "C74634", "XOM", "ED1B2F", "NVO", "001965",
+			        "JPM", "5E4B3C", "UNH", "002677", "COST", "E31837", "NFLX", "E50914", "AMD", "333333",
+			        "ASML", "10069F", "QCOM", "3253DC", "HD", "F96302", "PG", "003DA5", "MU", "0091BD",
+			        "7F56F2" )
+			RETURN
+			    IF ( NOT ISBLANK ( _s ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 100 100' preserveAspectRatio='xMinYMid meet'>"
+			            & "<rect x='4' y='4' width='92' height='92' rx='22' fill='%23" & _c & "'/>"
+			            & "<text x='50' y='63' font-family='Arial' font-size='" & IF ( LEN ( _l ) = 2, 40, 52 ) & "' font-weight='bold' fill='white' text-anchor='middle'>" & _l & "</text></svg>" )
+		lineageTag: 958e94d0-6890-4332-b489-b965eb9917b5
+		dataCategory: ImageUrl
+
+	/// Rang de l'action (capitalisation)
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b19fe7b-c192-514b-af03-60e58b66f5e0
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbole
+		dataType: string
+		lineageTag: 9f0eea34-0ce4-5ae6-ba89-a82439dda3bf
+		summarizeBy: none
+		sourceColumn: Symbole
+		sortByColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Société
+		dataType: string
+		lineageTag: 3aaef14c-aaa2-5771-98e9-262164d0d196
+		summarizeBy: none
+		sourceColumn: Société
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nom (Symbole)'
+		dataType: string
+		lineageTag: 43024f2c-fb07-5670-bbc1-b102a99fa6fb
+		summarizeBy: none
+		sourceColumn: Nom (Symbole)
+		sortByColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bourse
+		dataType: string
+		lineageTag: 164293ff-492c-5956-bcc7-d0e944dfe7dc
+		summarizeBy: none
+		sourceColumn: Bourse
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Groupe des Acteurs du marché
+	column Groupe
+		dataType: string
+		lineageTag: 88bd3a87-d2f2-540d-8842-6b29b0191949
+		summarizeBy: none
+		sourceColumn: Groupe
+
+		annotation SummarizationSetBy = Automatic
+
+	column Logo
+		dataType: string
+		lineageTag: 7234641f-6909-56fc-9c56-c8e8cc5ab0f5
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Logo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'À propos'
+		dataType: string
+		lineageTag: 48760ac2-d6bd-5be8-9eb3-8b9a1407a8b2
+		summarizeBy: none
+		sourceColumn: À propos
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Site web'
+		dataType: string
+		lineageTag: bfa27f68-f09d-5d86-ba8c-83ff8e0be48f
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Site web
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Clôture veille'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c2b46bdf-7850-5022-a960-d7968a4072e1
+		summarizeBy: sum
+		sourceColumn: Clôture veille
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fourchette du jour'
+		dataType: string
+		lineageTag: 0594ea12-1a6e-5f5a-b371-4bda684ef446
+		summarizeBy: none
+		sourceColumn: Fourchette du jour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fourchette 52 semaines'
+		dataType: string
+		lineageTag: 7ade7033-8cab-5d0c-a8c1-5f07a235c8d6
+		summarizeBy: none
+		sourceColumn: Fourchette 52 semaines
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capitalisation
+		dataType: string
+		lineageTag: 089d9821-a58a-5243-9ab0-7a58a5c5fb38
+		summarizeBy: none
+		sourceColumn: Capitalisation
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CA (12 mois)'
+		dataType: string
+		lineageTag: f3b385f2-0ec9-58a0-a881-65f4fcfde3f6
+		summarizeBy: none
+		sourceColumn: CA (12 mois)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Résultat net (12 mois)'
+		dataType: string
+		lineageTag: 1a8d4f01-31dd-5606-b0c2-f52824027511
+		summarizeBy: none
+		sourceColumn: Résultat net (12 mois)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actions en circulation'
+		dataType: string
+		lineageTag: d461db02-42d2-59fe-9259-864e07b523a0
+		summarizeBy: none
+		sourceColumn: Actions en circulation
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BPA (12 mois)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1e77e38c-2168-58db-ac3d-2d1be4dfa050
+		summarizeBy: sum
+		sourceColumn: BPA (12 mois)
+
+		annotation SummarizationSetBy = Automatic
+
+	column PER
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c92da649-4e83-5bdf-a8c4-860ad8f2b76f
+		summarizeBy: sum
+		sourceColumn: PER
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PER prévisionnel'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 376a4d07-02c8-5217-9319-1be6bc4e1d98
+		summarizeBy: sum
+		sourceColumn: PER prévisionnel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dividende
+		dataType: string
+		lineageTag: 754412fa-3fe9-53a6-bc7d-cc5f4b89c88f
+		summarizeBy: none
+		sourceColumn: Dividende
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date ex-dividende'
+		dataType: string
+		lineageTag: 9409cd03-437f-5fda-b3ba-b2637a10a9f8
+		summarizeBy: none
+		sourceColumn: Date ex-dividende
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bêta
+		dataType: double
+		formatString: 0.00
+		lineageTag: 7f3a6d26-fe36-5b6e-9aa5-ecff4be5da3e
+		summarizeBy: sum
+		sourceColumn: Bêta
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Avis des analystes'
+		dataType: string
+		lineageTag: 19df5550-fa94-5ea1-b819-817e5407ebbf
+		summarizeBy: none
+		sourceColumn: Avis des analystes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Objectif de cours'
+		dataType: string
+		lineageTag: cc81743a-5a39-5270-87e8-142aeab4450b
+		summarizeBy: none
+		sourceColumn: Objectif de cours
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date des résultats'
+		dataType: string
+		lineageTag: 30bb0bd6-f37a-52d4-b046-4755f4c4983a
+		summarizeBy: none
+		sourceColumn: Date des résultats
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'URL Logo'
+		dataType: string
+		lineageTag: 24567441-b1c5-48e1-a91d-cbc7dc7da6a6
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: URL Logo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Actions = m
+		mode: import
+		source =
+				let
+				    // Fichier « Actions.csv » produit par le notebook Mise_a_jour_donnees.ipynb
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(#"Dossier Data Source", "\") & "\Actions.csv"), [Delimiter = ";", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"En-têtes promus" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Types modifiés" = Table.TransformColumnTypes(#"En-têtes promus", {{"Index", Int64.Type}, {"Symbole", type text}, {"Société", type text}, {"Nom (Symbole)", type text}, {"Bourse", type text}, {"Groupe", type text}, {"Logo", type text}, {"À propos", type text}, {"Site web", type text}, {"Clôture veille", type number}, {"Fourchette du jour", type text}, {"Fourchette 52 semaines", type text}, {"Capitalisation", type text}, {"CA (12 mois)", type text}, {"Résultat net (12 mois)", type text}, {"Actions en circulation", type text}, {"BPA (12 mois)", type number}, {"PER", type number}, {"PER prévisionnel", type number}, {"Dividende", type text}, {"Date ex-dividende", type text}, {"Bêta", type number}, {"Avis des analystes", type text}, {"Objectif de cours", type text}, {"Date des résultats", type text}}, "en-US"),
+				    #"Url du logo" = Table.AddColumn(
+				    #"Types modifiés",
+				    "URL Logo",
+				    each "https://financialmodelingprep.com/image-stock/" & [Symbole] & ".png",
+				    type text
+				    )
+				in
+				    #"Url du logo"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

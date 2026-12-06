@@ -1,0 +1,159 @@
+table Calculations
+	isHidden
+	lineageTag: cae6622c-beef-5de1-91aa-9e2beb1be16d
+
+	measure 'Last Date' = CALCULATE(MAX(OLHC[Date]), REMOVEFILTERS(OLHC[Date]))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: b444b87c-2c21-5965-85e6-c7319e40f6f8
+
+	measure 'Global Last Date' = CALCULATE(MAX(OLHC[Date]), REMOVEFILTERS(OLHC), REMOVEFILTERS('Stock Info'))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: b6095e38-cc8c-5fff-8217-e6df8f7404ae
+
+	measure 'Global First Date' = CALCULATE(MIN(OLHC[Date]), REMOVEFILTERS(OLHC), REMOVEFILTERS('Stock Info'))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 6b41c59b-1f6b-5997-b4c5-5f121bb50f18
+
+	measure Days = SELECTEDVALUE('Date'[Days], 100000)
+		formatString: 0
+		isHidden
+		lineageTag: e03188ae-ec20-5549-b0c7-0dc648875982
+
+	measure 'Start Date' =
+			VAR __l = [Global Last Date]
+			VAR __n = [Days]
+			RETURN IF(__n >= 100000, [Global First Date], __l - __n + 1)
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 8fe2e350-7d63-55d4-9dd8-f9947b7c9a8e
+
+	measure 'Cur Code' = SELECTEDVALUE(Forex[Currency Code], "USD")
+		isHidden
+		lineageTag: 8520774a-933f-53ac-b1ef-991c8b10f80e
+
+	measure Rate =
+			VAR __c = [Cur Code]
+			RETURN COALESCE(CALCULATE(MAX(Forex[Rate]), REMOVEFILTERS(Forex), Forex[Currency Code] = __c), 1)
+		formatString: 0.0000
+		isHidden
+		lineageTag: e1a1719d-6e2e-5dea-87fa-98588ddefe3c
+
+	measure 'Cur Sym' =
+			VAR __c = [Cur Code]
+			RETURN COALESCE(CALCULATE(MAX(Forex[Symbole]), REMOVEFILTERS(Forex), Forex[Currency Code] = __c), "$")
+		isHidden
+		lineageTag: 05af2832-2db6-544c-a826-754d138e1eca
+
+	measure 'Cur Name' =
+			VAR __c = [Cur Code]
+			RETURN COALESCE(CALCULATE(MAX(Forex[Currency]), REMOVEFILTERS(Forex), Forex[Currency Code] = __c), "Dollar américain")
+		isHidden
+		lineageTag: 25b54194-40a7-5ccf-9a35-396bef3ab175
+
+	measure Adjusted = IF(ISFILTERED(Ajustement[Toggle]), 1, 0)
+		formatString: 0
+		isHidden
+		lineageTag: 101b3249-fe80-5cbd-927b-000f3ef478e6
+
+	measure 'Px Col' = IF([Adjusted] = 1, SUM(OLHC[Adj Close]), SUM(OLHC[Close]))
+		formatString: #,0.00
+		isHidden
+		lineageTag: 5efa2d2e-bd59-5831-9953-b25fde967345
+
+	measure 'Vis First Date' =
+			VAR __s = [Start Date]
+			RETURN CALCULATE(MIN(OLHC[Date]), KEEPFILTERS(OLHC[Date] >= __s))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 15d20e3b-e9dd-522a-9870-d569ebcee3b8
+
+	measure 'Vis Last Date' =
+			VAR __s = [Start Date]
+			RETURN CALCULATE(MAX(OLHC[Date]), KEEPFILTERS(OLHC[Date] >= __s))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: 1c3e117d-ee30-5047-8630-9bb6d44b3858
+
+	measure 'Px First' =
+			VAR __d = [Vis First Date]
+			RETURN IF(NOT ISBLANK(__d), CALCULATE([Px Col], OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		isHidden
+		lineageTag: cacc0c11-b66c-56f6-b6a1-2d3451567c9b
+
+	measure 'Px Last' =
+			VAR __d = [Vis Last Date]
+			RETURN IF(NOT ISBLANK(__d), CALCULATE([Px Col], OLHC[Date] = __d) * [Rate])
+		formatString: #,0.00
+		isHidden
+		lineageTag: 6136cadf-2366-543c-9845-f6b589d14a3b
+
+	measure Chg = IF(NOT ISBLANK([Px Last]), [Px Last] - [Px First])
+		formatString: #,0.00
+		isHidden
+		lineageTag: c7d3ac8b-4a99-5de1-bfb1-acf3dd92a617
+
+	measure 'Chg %' = DIVIDE([Chg], [Px First])
+		formatString: 0.00 %
+		isHidden
+		lineageTag: 0843ce39-eb40-5188-a1a8-b5f68609fea3
+
+	measure 'Interval Days' = INT([Vis Last Date] - [Vis First Date])
+		formatString: 0
+		isHidden
+		lineageTag: 5bb4717a-1c40-59dc-bbb7-0d2d2e6c870c
+
+	measure 'Cap USD' =
+			VAR __d = [Vis Last Date]
+			RETURN SUMX(VALUES('Stock Info'[Symbol]), CALCULATE(SUM(OLHC[Close]), OLHC[Date] = __d) * CALCULATE(SUM('Stock Info'[Shares Outstanding])))
+		formatString: #,0
+		isHidden
+		lineageTag: 29214360-b5d7-5ade-ac13-224caa8abbeb
+
+	measure 'Vol Last' = VAR __d = [Vis Last Date] RETURN IF(NOT ISBLANK(__d), CALCULATE(SUM(OLHC[Volume]), OLHC[Date] = __d))
+		formatString: #,0
+		isHidden
+		lineageTag: ebc6feef-d035-591c-9cc6-60fd2ad64e6b
+
+	measure 'Rev USD' = SUM('Stock Info'[Revenue TTM])
+		formatString: #,0
+		isHidden
+		lineageTag: 5b53d536-2c45-5a71-8018-afa0f27571a8
+
+	measure 'Up Color' = IF([Chg] >= 0, "#00D26A", "#F8312F")
+		isHidden
+		lineageTag: 9a3c2466-c460-506e-8378-f3dad168d8b7
+
+	measure Main = COALESCE(MIN(Theme[Color (Main)]), "#4C7DFF")
+		isHidden
+		lineageTag: fb192c1c-75e8-5e02-9d64-a8b839a23e25
+
+	measure Light = COALESCE(MIN(Theme[Color (Light)]), "#8FB0FF")
+		isHidden
+		lineageTag: c4841201-135e-5af1-9388-6b37950b03ca
+
+	measure Reverse = COALESCE(MIN(Theme[Color (Reverse)]), "#C24BE0")
+		isHidden
+		lineageTag: 4c404b37-e375-5681-8a28-d246dd91deb8
+
+	measure 'Last Visible Date' = CALCULATE([Vis Last Date], ALLSELECTED(OLHC[Date]))
+		formatString: dd/mm/yyyy
+		isHidden
+		lineageTag: e52cf911-8fe8-52bd-84b4-53d999d621b3
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: f6261608-cf27-5538-b7a8-9cd5e0916646
+		summarizeBy: none
+		sourceColumn: [Colonne]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calculations = calculated
+		mode: import
+		source = ROW("Colonne", BLANK())
+

@@ -1,0 +1,42 @@
+expression DossierSource = "C:/Users/utilisateur/OneDrive/Fichier_Power_BI/Listes_de_suivi_boursier/Data Source/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0885b79a-c7d2-40c8-b776-3c719cba0e7b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression FichierExcel = "Listes_suivi_boursier.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 026ba774-1113-4994-b5be-2e4fb92d7165
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Q_Feuille =
+		let
+		    Source = (nom as text) as table =>
+		let
+		    Lignes = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and [Item] = nom),
+		    Feuille = if Table.IsEmpty(Lignes) then error Error.Record("Feuille introuvable", "Le classeur ne contient pas la feuille « " & nom & " ». Lancez le notebook de mise à jour des données.") else Lignes{0}[Data],
+		    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true])
+		in
+		    EnTetes
+		in
+		    Source
+	lineageTag: bd4f577e-1382-4b57-a535-354e4a7e70a0
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression Q_Classeur =
+		let
+		    Source = Excel.Workbook(File.Contents(DossierSource & FichierExcel), null, true)
+		in
+		    Source
+	lineageTag: b186b7a3-8825-482b-a133-37a06ede5afe
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

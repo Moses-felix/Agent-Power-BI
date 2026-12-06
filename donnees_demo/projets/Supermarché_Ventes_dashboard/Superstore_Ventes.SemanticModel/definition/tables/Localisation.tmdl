@@ -1,0 +1,85 @@
+table Localisation
+	lineageTag: eff1ddfb-f64c-48dd-b124-00524027cb69
+
+	column 'Code postal'
+		dataType: int64
+		formatString: 0
+		lineageTag: d9f3e019-155e-4eb6-a037-7dae25686636
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: Code postal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ville
+		dataType: string
+		lineageTag: 3b15cee4-8674-43ac-9c27-580b568e71d7
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: Ville
+
+		annotation SummarizationSetBy = Automatic
+
+	column État
+		dataType: string
+		lineageTag: ca8d346f-d6a5-4499-a185-b82aeb7a3d81
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: État
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Code État'
+		dataType: string
+		lineageTag: a57a6b82-7336-4555-84e5-09ac374ac4f1
+		summarizeBy: none
+		sourceColumn: Code État
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Région (EN)'
+		dataType: string
+		isHidden
+		lineageTag: 0097d7fa-8e41-4705-b869-65ea72224b77
+		summarizeBy: none
+		sourceColumn: Région (EN)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Région
+		dataType: string
+		lineageTag: cc515f12-680a-4636-a5fb-e0b310cda1f9
+		summarizeBy: none
+		sourceColumn: Région
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pays
+		dataType: string
+		lineageTag: a6249902-f9f7-4a93-b8bd-3a260c931a59
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Pays
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Localisation = m
+		mode: import
+		source =
+				let
+				    Feuille = let _f = Table.SelectRows(Q_Classeur, each [Kind] = "Sheet" and List.Contains({"Location_", "Location"}, [Item])) in if Table.IsEmpty(_f) then error Error.Record("Feuille introuvable", "Le fichier Excel (paramètre FichierExcel) ne contient pas la feuille Location_") else _f{0}[Data],
+				    EnTetes = Table.PromoteHeaders(Feuille, [PromoteAllScalars = true]),
+				    Colonnes = Table.SelectColumns(EnTetes, {"Postal Code", "City", "State", "State (Acrononym)", "Region"}, MissingField.UseNull),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"Postal Code", Int64.Type}, {"City", type text}, {"State", type text}, {"State (Acrononym)", type text}, {"Region", type text}}),
+				    TradRegion = [West = "Ouest", East = "Est", Central = "Centre", South = "Sud"],
+				    AvecRegion = Table.AddColumn(Types, "Région", each Record.FieldOrDefault(TradRegion, [Region], [Region]), type text),
+				    Renomme = Table.RenameColumns(AvecRegion, {{"Postal Code", "Code postal"}, {"City", "Ville"}, {"State", "État"}, {"State (Acrononym)", "Code État"}, {"Region", "Région (EN)"}}),
+				    AvecPays = Table.AddColumn(Renomme, "Pays", each "United States", type text),
+				    Unique = Table.Distinct(AvecPays, {"Code postal"})
+				in
+				    Unique
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

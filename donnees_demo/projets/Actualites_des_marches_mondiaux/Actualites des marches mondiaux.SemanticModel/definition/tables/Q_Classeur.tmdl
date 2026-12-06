@@ -1,0 +1,48 @@
+table Q_Classeur
+	lineageTag: 9876d3cc-5ae3-44af-9631-462973b166ec
+
+	column Name
+		dataType: string
+		lineageTag: 674ab38d-f59b-4cd9-a524-b8101fdcef9c
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item
+		dataType: string
+		lineageTag: 6615c9e5-29bd-4fdb-85d9-409fa80829d5
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kind
+		dataType: string
+		lineageTag: 438ec7b7-2691-4dab-86c4-1ca6b131376e
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hidden
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 958fe1d5-24e2-4ff7-843b-1da80db75083
+		summarizeBy: none
+		sourceColumn: Hidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Q_Classeur = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DossierSource & FichierExcel), null, true)
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

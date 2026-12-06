@@ -1,0 +1,50 @@
+table 'Param Période'
+	lineageTag: c8cf0796-8461-4a1a-9036-eec15ef5629d
+
+	column 'Param Période'
+		dataType: string
+		lineageTag: 0d4c3846-f4ad-4e46-8862-81a1f4d7e25c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Param Période Ordre'
+
+		relatedColumnDetails
+			groupByColumn: 'Param Période Champs'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Période Champs'
+		dataType: string
+		isHidden
+		lineageTag: 9278a497-737a-4990-9885-49e28cd9571d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Param Période Ordre'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param Période Ordre'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17fe6520-8da2-40e1-b1ce-3cc351688476
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Param Période' = calculated
+		mode: import
+		source =
+				{
+				    ("Semaine", NAMEOF('Calendrier'[Semaine]), 0),
+				    ("Mois", NAMEOF('Calendrier'[Mois]), 1),
+				    ("Trimestre", NAMEOF('Calendrier'[Trimestre]), 2)
+				}
+

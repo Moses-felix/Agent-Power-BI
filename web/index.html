@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Power BI · Interrogez vos tableaux de bord</title>
+  <meta name="description" content="Agent IA qui répond en langage naturel aux questions sur des tableaux de bord Power BI : KPI, analyses SQL, mesures DAX et graphiques.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f4fe0'/%3E%3Cpath d='M7 17V11M12 17V7M17 17v-4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" defer></script>
+  <script src="https://cdn.plot.ly/plotly-basic-4.1.1.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+  <script src="/static/pages.js" defer></script>
+</head>
+<body>
+<div class="appli">
+  <!-- ===================================================== barre latérale -->
+  <aside class="panneau lateral" id="lateral">
+    <div class="marque">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17V11M12 17V7M17 17v-4"/></svg></span>
+      <div><strong>Agent Power BI</strong><small>Vos tableaux de bord, en conversation</small></div>
+    </div>
+
+    <button class="btn-principal" id="btn-nouvelle"><span data-icone="plus"></span>Nouvelle conversation</button>
+
+    <nav class="nav-pages" aria-label="Pages">
+      <button data-page="" class="actif"><span data-icone="bulles"></span>Conversation</button>
+      <button data-page="catalogue"><span data-icone="catalogue"></span>Catalogue</button>
+      <button data-page="favoris"><span data-icone="etoile"></span>Favoris</button>
+      <button data-page="rapport"><span data-icone="rapport"></span>Rapports</button>
+      <button data-page="alertes"><span data-icone="cloche"></span>Alertes<span class="pastille-nb" id="nb-alertes" hidden>0</span></button>
+      <button data-page="apropos"><span data-icone="aide"></span>Comment ça marche</button>
+    </nav>
+
+    <label class="recherche">
+      <span data-icone="recherche"></span>
+      <input id="recherche" type="search" placeholder="Rechercher une conversation" autocomplete="off">
+    </label>
+
+    <div class="entete-historique"><span data-icone="bulles"></span>HISTORIQUE</div>
+    <button class="btn-secondaire" id="btn-vider"><span data-icone="corbeille"></span>Vider l'historique</button>
+
+    <nav class="liste-conversations" id="liste-conversations" aria-label="Conversations"></nav>
+
+    <div class="pied-lateral">
+      <span><span class="touche">/</span> dans la saisie pour choisir un tableau de bord</span>
+      <button class="btn-icone" id="btn-theme" title="Thème clair / sombre" aria-label="Changer de thème"><span data-icone="soleil"></span></button>
+    </div>
+  </aside>
+
+  <!-- ===================================================== zone principale -->
+  <main class="panneau principal">
+   <div class="vue" id="vue-chat">
+    <header class="barre-haut">
+      <button class="btn-icone mobile-seul" id="btn-menu" aria-label="Menu"><span data-icone="menu"></span></button>
+      <div class="selection-tableaux">
+        <span class="libelle-selection"><span data-icone="base"></span>Tableaux interrogés :</span>
+        <div class="puces" id="puces-actives"></div>
+        <div class="menu-ajout">
+          <button class="btn-ajout" id="btn-ajout" aria-haspopup="true" aria-expanded="false">
+            <span data-icone="plus"></span><span>Ajouter</span><span data-icone="chevron"></span>
+          </button>
+          <div class="liste-ajout" id="liste-ajout" role="menu" hidden></div>
+        </div>
+      </div>
+      <button class="btn-guide" id="btn-guide" title="Ce que contient le tableau et les questions possibles (/guide)">
+        <span data-icone="boussole"></span><span>Que demander ?</span>
+      </button>
+      <button class="btn-export" id="btn-partager" title="Créer un lien en lecture seule vers cette conversation" hidden>
+        <span data-icone="partager"></span><span>Partager</span>
+      </button>
+      <button class="btn-export" id="btn-export" title="Télécharger toute la conversation (PDF, Word, PowerPoint, HTML, Markdown, Excel)" hidden>
+        <span data-icone="telecharger"></span><span>Télécharger</span>
+      </button>
+      <div class="infos-haut" id="infos-haut"></div>
+    </header>
+
+    <section class="fil" id="fil" aria-live="polite"></section>
+
+    <footer class="zone-saisie">
+      <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+      <form id="formulaire" autocomplete="off">
+        <div class="menu-analyses">
+          <button type="button" class="btn-outil" id="btn-analyses" aria-haspopup="true" aria-expanded="false"
+            title="Analyses guidées : comparer, prévoir, simuler, mesurer le risque">
+            <span data-icone="baguette"></span><span>Analyses</span>
+          </button>
+          <div class="liste-analyses" id="liste-analyses" role="menu" hidden></div>
+        </div>
+        <textarea id="saisie" rows="1" title="Entrée pour envoyer, Maj+Entrée pour un retour à la ligne"
+          placeholder="Tapez / pour choisir un tableau de bord, puis votre question…"></textarea>
+        <button type="button" class="btn-outil rond" id="btn-micro" title="Dicter la question (micro)" aria-label="Dicter la question">
+          <span data-icone="micro"></span>
+        </button>
+        <button type="submit" class="btn-envoyer" id="btn-envoyer"><span data-icone="envoyer"></span>Envoyer</button>
+      </form>
+      <div class="note-saisie" id="note-saisie"></div>
+    </footer>
+   </div>
+   <div class="vue vue-page" id="vue-page" hidden>
+     <header class="page-entete">
+       <button class="btn-icone mobile-seul" data-menu aria-label="Menu"><span data-icone="menu"></span></button>
+       <div><h1 id="page-titre"></h1><p id="page-intro"></p></div>
+     </header>
+     <div class="page-corps" id="page-corps"></div>
+   </div>
+  </main>
+</div>
+<!-- ===================================================== panneau « Que demander ? » -->
+<div class="voile" id="voile" hidden></div>
+<aside class="guide" id="guide" aria-label="Guide du tableau de bord" hidden>
+  <header class="guide-entete">
+    <div>
+      <small>Que demander ?</small>
+      <h2 id="guide-titre">Guide</h2>
+    </div>
+    <button class="btn-icone" id="guide-fermer" aria-label="Fermer"><span data-icone="croix"></span></button>
+  </header>
+  <nav class="guide-onglets" id="guide-onglets"></nav>
+  <div class="guide-corps" id="guide-corps"></div>
+</aside>
+<!-- ===================================================== fenêtre de dialogue (formats, partage, comparaison...) -->
+<div class="modale" id="modale" hidden>
+  <div class="modale-boite" role="dialog" aria-modal="true" aria-labelledby="modale-titre">
+    <header><h2 id="modale-titre"></h2><button class="btn-icone" id="modale-fermer" aria-label="Fermer"><span data-icone="croix"></span></button></header>
+    <div class="modale-corps" id="modale-corps"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+</body>
+</html>

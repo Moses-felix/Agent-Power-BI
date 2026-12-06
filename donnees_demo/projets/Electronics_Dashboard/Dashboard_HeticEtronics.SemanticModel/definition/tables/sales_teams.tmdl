@@ -1,0 +1,42 @@
+table sales_teams
+	lineageTag: 0fc8c670-b31a-4a77-879b-a9b8325ccb34
+
+	column sales_agent
+		dataType: string
+		lineageTag: c45eef5f-76cf-4abc-ac3c-70f49c9c94cb
+		summarizeBy: none
+		sourceColumn: sales_agent
+
+		annotation SummarizationSetBy = Automatic
+
+	column manager
+		dataType: string
+		lineageTag: 34d72a6a-b23d-4b95-b767-7952fe130b81
+		summarizeBy: none
+		sourceColumn: manager
+
+		annotation SummarizationSetBy = Automatic
+
+	column regional_office
+		dataType: string
+		lineageTag: 8c19c47c-098a-4279-a034-de90d1ba7bb3
+		summarizeBy: none
+		sourceColumn: regional_office
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_teams = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierSource & "sales_teams.csv"),[Delimiter=",", Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+				    #"En-têtes promus" = Table.PromoteHeaders(#"Type modifié", [PromoteAllScalars=true]),
+				    #"Type modifié1" = Table.TransformColumnTypes(#"En-têtes promus",{{"sales_agent", type text}, {"manager", type text}, {"regional_office", type text}})
+				in
+				    #"Type modifié1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
