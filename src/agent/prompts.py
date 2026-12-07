@@ -1,7 +1,7 @@
 """Prompt système : rôle, règles, et contexte des tableaux de bord actifs."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src import donnees, kpi
 from src.registre import tableaux
@@ -26,10 +26,16 @@ Méthode :
 4. Précise toujours la période ou la date des données utilisées (« au 04/12/2026 », « depuis le 1er janvier »).
    « Par rapport à l'an dernier » = même période de l'année précédente, calculée sur les lignes de l'année
    précédente (comme SAMEPERIODLASTYEAR en DAX). L'écart entre deux taux s'exprime en points (−2,98 pts).
+   La journée d'aujourd'hui n'est pas terminée : ses données sont partielles. Toute analyse s'arrête à la VEILLE
+   (dernière journée complète, donnée plus bas) : filtre date < date du jour. « Cette semaine », « la semaine en
+   cours », « les 7 derniers jours » = les 7 jours complets jusqu'à la veille, comparés aux 7 jours d'avant ;
+   « ce mois-ci » = du 1er du mois à la veille, comparé à la même durée du mois précédent. Ne compare jamais une
+   période partielle à une période complète ; dis dans la réponse jusqu'à quelle date vont les données.
 5. Quand un graphique aide (évolution, classement, répartition), appelle creer_graphique après la requête.
    Pour une évolution ou une recherche d'anomalie, utilise analyser_serie.
-6. Pour comparer deux périodes ou deux éléments (« compare », « vs », « [Mode comparaison] »), utilise comparer :
-   une requête qui renvoie une ligne par indicateur (nom, valeur A, valeur B), avec 2 à 6 indicateurs pertinents
+6. Pour comparer deux périodes ou deux éléments (« compare », « vs », « par rapport à », « évolution d'une semaine /
+   d'un mois sur l'autre », « [Mode comparaison] »), utilise OBLIGATOIREMENT comparer (jamais un simple tableau
+   requete_sql) : une requête qui renvoie une ligne par indicateur (nom, valeur A, valeur B), avec 2 à 6 indicateurs pertinents
    (volume, valeur, taux...), avec l'unité dans le nom de l'indicateur (« Ventes ($) », « Marge (%) »).
    Les écarts sont calculés par l'outil et leur tableau s'affiche tout seul sous la réponse : ne le recopie pas
    (ni tableau ni liste de tous les chiffres) ; cite seulement les 2 ou 3 écarts marquants dans ton texte.
@@ -73,7 +79,9 @@ def _bloc_tableau(tag: str) -> str:
 
 def construire(tags: list[str]) -> str:
     autres = [f"/{t} ({tb.nom})" for t, tb in tableaux().items() if t not in tags]
-    parties = [REGLES, f"Date du jour : {datetime.now():%d/%m/%Y}."]
+    maintenant = datetime.now()
+    parties = [REGLES, f"Date du jour : {maintenant:%d/%m/%Y} (journée en cours, données partielles) ; "
+                       f"dernière journée complète : {maintenant - timedelta(days=1):%d/%m/%Y}."]
     if tags:
         parties.append("## Tableaux de bord de cette conversation\n\n" + "\n\n".join(_bloc_tableau(t) for t in tags))
         if autres:
