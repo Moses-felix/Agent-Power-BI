@@ -477,7 +477,7 @@ def _comparer(outil: str, requete: str, libelle_a: str, libelle_b: str, titre: s
     quoi = "Simulation enregistrée" if outil == "simuler" else "Comparaison enregistrée"
     if inverser:
         quoi += f" (périodes remises dans l'ordre chronologique : {libelle_a} puis {libelle_b} ; écart = évolution de {libelle_a} vers {libelle_b})"
-    return (f"{quoi} (affichée sous ta réponse, ne recopie pas tout le tableau) :\n"
+    return (f"{quoi} (affichée sous ta réponse avec son bouton CSV : n'écris AUCUN tableau dans ta réponse) :\n"
             f"| Indicateur | {libelle_a} | {libelle_b} | Écart | Écart % |\n|---|---|---|---|---|\n{tab}\n"
             "Commente les écarts les plus importants (chiffres ci-dessus, recopiés tels quels) et ce qu'ils signifient."
             + (" Rappelle les hypothèses du scénario (ce qui change, ce qui est supposé constant) : c'est un calcul, "

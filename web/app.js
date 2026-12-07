@@ -547,8 +547,9 @@ function rendreMessage(m) {
   // actions en haut à droite de la réponse (le texte s'écoule autour) : favori, avis, résumé au format choisi
   if (m.id && (m.modele || m.etapes?.length)) r.append(rendreActionsReponse(m));
   r.append(corps);
+  retirerDoublonsComparaison(corps, m.extras?.comparaisons);
   habillerTableaux(corps, m);
-  for (const c of m.extras?.comparaisons || []) r.append(rendreComparaison(c));
+  for (const c of m.extras?.comparaisons || []) r.append(rendreComparaison(c, m));
   for (const c of m.extras?.cartes || []) r.append(rendreCarteAnalyse(c));
   for (const g of m.graphiques || []) r.append(rendreGraphique(g, m));
   if (m.suggestions?.length) r.append(rendreRelances(m.suggestions));
@@ -557,6 +558,17 @@ function rendreMessage(m) {
   return l;
 }
 
+
+// le modèle recopie parfois le tableau de comparaison dans son texte : la carte colorée (avec CSV) suffit
+function retirerDoublonsComparaison(corps, comparaisons) {
+  if (!comparaisons?.length) return;
+  const norm = (x) => sansAccents(x || "").replace(/[^a-z0-9%$]+/g, " ").trim();
+  const noms = new Set(comparaisons.flatMap((c) => (c.lignes || []).map((l) => norm(l.indicateur))));
+  corps.querySelectorAll("table").forEach((t) => {
+    const premiers = [...t.querySelectorAll("tbody tr")].map((r) => norm(r.cells[0]?.textContent));
+    if (premiers.length && premiers.filter((x) => noms.has(x)).length >= premiers.length * 0.6) t.remove();
+  });
+}
 
 // tableaux de la réponse : carte avec en-tête (titre + CSV), chiffres alignés à droite, valeurs négatives/positives colorées
 const RE_NOMBRE = /^[−\-+]?\s?[\d\s  .,]+\s?(%|pts?|\$|€|k\s?\$?|M\s?\$?|Md\s?\$?|k€|M€|Md€)?$/i;

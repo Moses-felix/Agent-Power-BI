@@ -238,11 +238,23 @@ function demanderCommentaire(m, avis) {
 }
 
 // ================================================================ tableau de comparaison (outil « comparer »)
-function rendreComparaison(c) {
+function rendreComparaison(c, m) {
   const simulation = c.genre === "simulation";
   const carte = el("div", "carte-comparaison");
-  carte.append(el("div", "entete-comparaison", `${icone(simulation ? "baguette" : "comparer")}<strong>${echapper(c.titre)}</strong>`
-    + (simulation ? `<span class="badge-analyse">Simulation</span>` : "")));
+  const entete = el("div", "entete-comparaison", `${icone(simulation ? "baguette" : "comparer")}<strong>${echapper(c.titre)}</strong>`
+    + (simulation ? `<span class="badge-analyse">Simulation</span>` : ""));
+  // CSV avec les valeurs brutes (nombres, taux en %) pour Excel
+  const bouton = petitBouton("telecharger", "CSV", () => {
+    const pct = (v, taux) => (v == null ? null : taux ? Math.round(v * 1e4) / 100 : v);
+    const lignes = (c.lignes || []).map((l) => [l.indicateur, pct(l.a, l.taux), pct(l.b, l.taux),
+      l.ecart == null ? null : l.taux ? Math.round(l.ecart * 1e4) / 100 : l.ecart,
+      l.ecart_pct == null || l.taux ? null : Math.round(l.ecart_pct * 1e4) / 100]);
+    telecharger(`${nomFichier(c.titre || "comparaison")}-${horodatageFichier(m?.cree)}.csv`,
+      enCsv(["Indicateur", c.libelle_a, c.libelle_b, "Écart (taux : pts)", "Écart %"], lignes), "text/csv;charset=utf-8");
+  }, "Télécharger ce tableau au format CSV (Excel)");
+  bouton.classList.add("droite");
+  entete.append(bouton);
+  carte.append(entete);
   const t = el("table");
   const signe = (v) => (v > 0 ? "positif" : v < 0 ? "negatif" : "");
   t.innerHTML = `<thead><tr><th>Indicateur</th><th class="num">${echapper(c.libelle_a)}</th><th class="num">${echapper(c.libelle_b)}</th>

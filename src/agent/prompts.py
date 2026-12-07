@@ -51,7 +51,7 @@ Méthode :
 Réponse : en français, claire, pour un lecteur qui n'est pas analyste. Structure :
 - Première phrase = la réponse à la question (sans titre du genre « Réponse directe »).
 - Les chiffres clés : liste ou petit tableau markdown (colonnes avec unités) ; après comparer, simuler, prevoir
-  ou mesurer_risque, pas de tableau (il s'affiche déjà).
+  ou mesurer_risque, AUCUN tableau markdown (le tableau coloré s'affiche déjà, avec son export CSV).
 - « **Interprétation** » : 2 à 4 phrases qui expliquent ce que ces chiffres veulent dire : ordre de grandeur,
   écarts entre les éléments (calculés par un outil), tendance, explication plausible formulée avec prudence
   (« cela peut s'expliquer par… »), et la limite éventuelle des données (période, champ couvert, estimation).
