@@ -1,6 +1,9 @@
 """Outils de l'agent : données (DuckDB), modèle Power BI (mesures DAX, requêtes M), KPI, graphiques, statistiques."""
 from __future__ import annotations
 
+import re
+import unicodedata
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -371,7 +374,8 @@ def _formater_comparaison(v, taux: bool) -> str:
 
 @tool
 def comparer(requete: str, libelle_a: str, libelle_b: str, titre: str = "") -> str:
-    """MODE COMPARAISON : compare deux périodes ou deux éléments côte à côte (A puis B) ; les écarts sont calculés ici.
+    """MODE COMPARAISON : compare deux périodes ou deux éléments côte à côte (A puis B) ; les écarts B − A sont calculés ici.
+    Deux périodes : A = la plus ANCIENNE, B = la plus RÉCENTE (l'écart se lit alors comme l'évolution).
     Le tableau A / B / écart / écart % s'affiche tout seul sous ta réponse.
 
     La requête SQL doit renvoyer exactement 3 colonnes, une ligne par indicateur comparé :
@@ -388,11 +392,52 @@ def comparer(requete: str, libelle_a: str, libelle_b: str, titre: str = "") -> s
         titre: titre du tableau de comparaison.
     """
     _etape("comparer", requete=requete, libelle_a=libelle_a, libelle_b=libelle_b, titre=titre)
-    return _comparer("comparer", requete, libelle_a, libelle_b, titre or f"{libelle_a} / {libelle_b}")
+    return _comparer("comparer", requete, libelle_a, libelle_b, titre or f"{libelle_a} / {libelle_b}",
+                     chronologique=True)
 
 
-def _comparer(outil: str, requete: str, libelle_a: str, libelle_b: str, titre: str, hypothese: str = "") -> str:
-    """Calcule les écarts B − A d'une requête (indicateur, A, B) et enregistre le tableau (comparaison ou simulation)."""
+_MOIS = [("janv", 1), ("jan", 1), ("fevr", 2), ("feb", 2), ("fev", 2), ("mars", 3), ("mar", 3), ("avr", 4), ("apr", 4),
+         ("mai", 5), ("may", 5), ("juin", 6), ("jun", 6), ("juil", 7), ("jul", 7), ("aout", 8), ("aug", 8),
+         ("sept", 9), ("sep", 9), ("oct", 10), ("nov", 11), ("dec", 12)]
+
+
+def _cle_periode(libelle: str) -> tuple | None:
+    """(année, mois, jour) lisible dans un libellé de période (« Semaine 1-7 déc. 2026 », « T3 2025 », « 2026 ») ;
+    None si le libellé ne désigne pas une période (« West », « NVDA »)."""
+    t = unicodedata.normalize("NFKD", libelle.lower()).encode("ascii", "ignore").decode()
+    annee = re.search(r"\b(19|20)\d{2}\b", t)
+    mois = next((n for m, n in _MOIS if re.search(rf"\b{m}", t)), None)
+    trimestre = re.search(r"\b[tq]([1-4])\b", t)
+    if mois is None and trimestre:
+        mois = (int(trimestre.group(1)) - 1) * 3 + 1
+    if annee is None and mois is None:
+        return None
+    sans_annee = re.sub(r"\b(19|20)\d{2}\b", " ", t)
+    jour = re.search(r"\b([0-3]?\d)\b", sans_annee) if mois else None
+    return (int(annee.group(0)) if annee else None, mois or 0, int(jour.group(1)) if jour else 0)
+
+
+def _a_apres_b(libelle_a: str, libelle_b: str) -> bool:
+    """Vrai si A et B sont deux périodes et que A est la plus récente (l'écart B − A serait alors inversé)."""
+    a, b = _cle_periode(libelle_a), _cle_periode(libelle_b)
+    if a is None or b is None:
+        return False
+    if a[0] is None or b[0] is None:                  # année absente d'un côté : on prend celle de l'autre
+        a, b = (a[0] or b[0], *a[1:]), (b[0] or a[0], *b[1:])
+    if a[0] is None:
+        return a[1:] > b[1:]
+    return a > b
+
+
+def _comparer(outil: str, requete: str, libelle_a: str, libelle_b: str, titre: str, hypothese: str = "",
+              chronologique: bool = False) -> str:
+    """Calcule les écarts B − A d'une requête (indicateur, A, B) et enregistre le tableau (comparaison ou simulation).
+
+    chronologique : si A et B sont deux périodes données dans le désordre, elles sont remises dans l'ordre
+    (A = la plus ancienne, B = la plus récente) pour que l'écart se lise « évolution de A vers B »."""
+    inverser = chronologique and _a_apres_b(libelle_a, libelle_b)
+    if inverser:
+        libelle_a, libelle_b = libelle_b, libelle_a
     s = session()
     try:
         df = donnees.executer(requete, s.tags)
@@ -406,6 +451,8 @@ def _comparer(outil: str, requete: str, libelle_a: str, libelle_b: str, titre: s
         return "La requête doit renvoyer au moins une ligne et 3 colonnes (indicateur, A, B)."
     lignes = []
     for ind, a, b in df.iloc[:, :3].itertuples(index=False):
+        if inverser:
+            a, b = b, a
         a = None if pd.isna(a) else float(a)
         b = None if pd.isna(b) else float(b)
         taux = any(m in str(ind).lower() for m in _MOTS_TAUX) and all(x is None or abs(x) <= 1.5 for x in (a, b))
@@ -428,6 +475,8 @@ def _comparer(outil: str, requete: str, libelle_a: str, libelle_b: str, titre: s
     s.comparaisons.append(carte)
     tab = "\n".join(f"| {l['indicateur']} | {l['a_txt']} | {l['b_txt']} | {l['ecart_txt']} | {l['ecart_pct_txt']} |" for l in lignes)
     quoi = "Simulation enregistrée" if outil == "simuler" else "Comparaison enregistrée"
+    if inverser:
+        quoi += f" (périodes remises dans l'ordre chronologique : {libelle_a} puis {libelle_b} ; écart = évolution de {libelle_a} vers {libelle_b})"
     return (f"{quoi} (affichée sous ta réponse, ne recopie pas tout le tableau) :\n"
             f"| Indicateur | {libelle_a} | {libelle_b} | Écart | Écart % |\n|---|---|---|---|---|\n{tab}\n"
             "Commente les écarts les plus importants (chiffres ci-dessus, recopiés tels quels) et ce qu'ils signifient."
