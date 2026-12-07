@@ -145,6 +145,8 @@ def classer_erreur(e: Exception) -> tuple[str, float, str]:
     tl = t.lower()
     if "tool_use_failed" in tl or "failed to call a function" in tl or "failed to parse tool call" in tl:
         return "reformuler", 0, "appel d'outil mal formé"
+    if "402" in t or "billing" in tl or "payment" in tl or "subscription" in tl or "no_api_budget" in tl:
+        return "suivant", 3600, "abonnement ou forfait à activer"
     if "429" in t or "rate limit" in tl or "rate_limit" in tl or "quota" in tl or "resource_exhausted" in tl \
             or "too many requests" in tl:
         attente = _attente(t, 60)
