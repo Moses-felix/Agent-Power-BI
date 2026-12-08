@@ -11,6 +11,6 @@ cancers en France, CRM d'une entreprise d'électronique.
   modèle Power BI, graphiques Plotly, analyses statistiques.
 - Chaque réponse montre les étapes suivies (requêtes SQL comprises).
 
-Démo publique : données figées au 07/12/2026, nombre de questions limité par heure.
+Démo publique : données figées au 08/12/2026, nombre de questions limité par heure.
 
 Licence : [MIT](LICENSE).

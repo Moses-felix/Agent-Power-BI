@@ -208,6 +208,16 @@ const PAL = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "
 const md = t => DOMPurify.sanitize(marked.parse(t || ""));
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const app = document.getElementById("app");
+// tableaux des outils juste avant « Interprétation » (sinon « À retenir », sinon après le 1er paragraphe) ; « Chiffres clés » vide retiré
+function placerTableaux(h, tabs) {
+  h = h.replace(/<h4>Chiffres clés<\\/h4>\\s*(?=<h\\d|$)/i, "");
+  if (!tabs) return h;
+  for (const [re, apres] of [[/<h4>Interprétation<\\/h4>/i, 0], [/<h4>À retenir<\\/h4>/i, 0], [/<\\/p>/i, 4]]) {
+    const k = h.search(re);
+    if (k >= 0) return h.slice(0, k + apres) + tabs + h.slice(k + apres);
+  }
+  return h + tabs;
+}
 app.innerHTML = `<h1>${esc(D.titre)}</h1><div class="meta">${esc(D.meta)}</div>` +
   (D.points.length ? `<h4>Points clés</h4><div class="points"><ul>${D.points.map(p => `<li>${md(p).replace(/^<p>|<\\/p>\\s*$/g, "")}</li>`).join("")}</ul></div>` : "");
 D.messages.forEach((m, i) => {
@@ -219,18 +229,20 @@ D.messages.forEach((m, i) => {
     h += `<table><tr><th>Indicateur</th><th>Valeur</th><th>Détail</th></tr>` +
       m.kpi.map(v => `<tr><td>${esc(v.libelle)}</td><td><b>${esc(v.valeur)}</b></td><td>${esc([v.delta, v.detail].filter(Boolean).join(' · '))}</td></tr>`).join("") + `</table>`;
   } else {
-    h += md((m.contenu || "").replace(/^[ ]*[*][*](Interprétation|À retenir)[ ]*:?[*][*][ ]*:?[ ]*$/gim, "\\n#### $1\\n"));
+    h += md((m.contenu || "").replace(/^[ ]*[*][*](Interprétation|À retenir|Chiffres clés)[ ]*:?[*][*][ ]*:?[ ]*$/gim, "\\n#### $1\\n"));
   }
+  let tabs = "";
   (m.comparaisons || []).forEach(c => {
     const cl = v => v == null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "";
-    h += `<table class="comp"><tr><th>${esc(c.titre)}</th><th>${esc(c.libelle_a)}</th><th>${esc(c.libelle_b)}</th><th>Écart</th><th>Écart %</th></tr>` +
+    tabs += `<table class="comp"><tr><th>${esc(c.titre)}</th><th>${esc(c.libelle_a)}</th><th>${esc(c.libelle_b)}</th><th>Écart</th><th>Écart %</th></tr>` +
       c.lignes.map(l => `<tr><td>${esc(l.indicateur)}</td><td>${esc(l.a_txt)}</td><td>${esc(l.b_txt)}</td><td class="${cl(l.ecart)}">${esc(l.ecart_txt)}</td><td class="${cl(l.ecart)}">${esc(l.ecart_pct_txt)}</td></tr>`).join("") + `</table>`;
   });
   (m.cartes || []).forEach(c => {
-    h += `<table class="comp"><tr>` + c.colonnes.map((x, k) => `<th>${k ? "" : esc(c.titre) + " — "}${esc(x)}</th>`).join("") + `</tr>` +
+    tabs += `<table class="comp"><tr>` + c.colonnes.map((x, k) => `<th>${k ? "" : esc(c.titre) + " — "}${esc(x)}</th>`).join("") + `</tr>` +
       c.lignes.map(l => `<tr>${l.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") + `</table>` +
       (c.notes || []).map(n => `<div class="meta">${esc(n)}</div>`).join("");
   });
+  h = placerTableaux(h, tabs);
   if (m.etapes && m.etapes.length) {
     h += `<details><summary>Détail du calcul (${m.etapes.length} étapes)</summary><ol>` +
       m.etapes.map(e => `<li>${esc(e.libelle)}${e.requete ? `<pre>${esc(e.requete)}</pre>` : ""}</li>`).join("") + `</ol></details>`;
@@ -326,17 +338,36 @@ def _tuiles_kpi(k: dict) -> list[dict]:
              "detail": v.get("detail")} for v in k.get("valeurs", []) if not v.get("erreur")]
 
 
+def _placer_tableaux(blocs: list[dict], tabs: list[dict]) -> list[dict]:
+    """Tableaux des outils juste avant « Interprétation » (sinon « À retenir », sinon après le 1er paragraphe) ;
+    intertitre « Chiffres clés » vide retiré."""
+    def nom(b: dict) -> str:
+        return (b.get("texte") or "").strip().lower() if b.get("t") == "titre" else ""
+    blocs = [b for i, b in enumerate(blocs)
+             if not (nom(b).startswith("chiffres cl") and (i + 1 == len(blocs) or blocs[i + 1].get("t") == "titre"))]
+    if not tabs:
+        return blocs
+    for cle in ("interpr", "à retenir"):
+        for i, b in enumerate(blocs):
+            if nom(b).startswith(cle):
+                return blocs[:i] + tabs + blocs[i:]
+    k = next((i + 1 for i, b in enumerate(blocs) if b.get("t") == "paragraphe"), len(blocs))
+    return blocs[:k] + tabs + blocs[k:]
+
+
 def _blocs_reponse(m: dict, avec_donnees: bool, libelles: dict[str, str]) -> list[dict]:
     from src import graphiques_statiques as gs
     from src.documents import depuis_markdown
     blocs = depuis_markdown(m.get("contenu", ""))
+    tabs: list[dict] = []
     for c in (m.get("extras") or {}).get("comparaisons", []):
-        blocs.append({"t": "tableau", "titre": c.get("titre") or "Comparaison",
+        tabs.append({"t": "tableau", "titre": c.get("titre") or "Comparaison",
                       "colonnes": ["Indicateur", c["libelle_a"], c["libelle_b"], "Écart", "Écart %"],
                       "lignes": [[l["indicateur"], l["a_txt"], l["b_txt"], l["ecart_txt"], l["ecart_pct_txt"]] for l in c["lignes"]]})
     for c in (m.get("extras") or {}).get("cartes", []):
-        blocs.append({"t": "tableau", "titre": c.get("titre"), "colonnes": c["colonnes"], "lignes": c["lignes"],
-                      "note": " ".join(c.get("notes") or []) or None})
+        tabs.append({"t": "tableau", "titre": c.get("titre"), "colonnes": c["colonnes"], "lignes": c["lignes"],
+                     "note": " ".join(c.get("notes") or []) or None})
+    blocs = _placer_tableaux(blocs, tabs)
     for g in m.get("graphiques") or []:
         png = gs.depuis_plotly(g)
         if png:

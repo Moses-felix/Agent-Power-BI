@@ -549,8 +549,8 @@ function rendreMessage(m) {
   r.append(corps);
   retirerDoublonsComparaison(corps, m.extras?.comparaisons);
   habillerTableaux(corps, m);
-  for (const c of m.extras?.comparaisons || []) r.append(rendreComparaison(c, m));
-  for (const c of m.extras?.cartes || []) r.append(rendreCarteAnalyse(c));
+  placerTableaux(corps, [...(m.extras?.comparaisons || []).map((c) => rendreComparaison(c, m)),
+    ...(m.extras?.cartes || []).map((c) => rendreCarteAnalyse(c))]);
   for (const g of m.graphiques || []) r.append(rendreGraphique(g, m));
   if (m.suggestions?.length) r.append(rendreRelances(m.suggestions));
   if (m.id) l.dataset.mid = m.id;
@@ -558,6 +558,25 @@ function rendreMessage(m) {
   return l;
 }
 
+
+// tableaux des outils (comparaison, simulation, prévision, risque) : toujours en haut, juste avant « Interprétation »
+// (à la place de « Chiffres clés » vide) ; à défaut avant « À retenir », sinon après la première phrase
+function placerTableaux(corps, cartes) {
+  const titres = [...corps.querySelectorAll("h1,h2,h3,h4,h5,h6")];
+  const nomTitre = (h) => sansAccents(h.textContent).trim();
+  // « Chiffres clés » suivi directement d'un autre titre (ou de rien) : intertitre vide, retiré
+  for (const h of titres) {
+    if (/^chiffres cles/.test(nomTitre(h)) && (!h.nextElementSibling || /^H\d$/.test(h.nextElementSibling.tagName))) h.remove();
+  }
+  if (!cartes.length) return;
+  const ancre = titres.find((h) => h.isConnected && /^interpretation/.test(nomTitre(h)))
+    || titres.find((h) => h.isConnected && /^a retenir/.test(nomTitre(h)));
+  const conteneur = el("div", "tableaux-outils");
+  conteneur.append(...cartes);
+  if (ancre) ancre.before(conteneur);
+  else if (corps.firstElementChild) corps.firstElementChild.after(conteneur);
+  else corps.append(conteneur);
+}
 
 // le modèle recopie parfois le tableau de comparaison dans son texte : la carte colorée (avec CSV) suffit
 function retirerDoublonsComparaison(corps, comparaisons) {

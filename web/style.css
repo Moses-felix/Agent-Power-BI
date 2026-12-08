@@ -545,6 +545,8 @@ textarea.champ { resize: vertical; }
 .entete-comparaison { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--bord); font-size: 14px; }
 .entete-comparaison svg { color: var(--accent-clair); }
 .entete-comparaison .btn-mini.droite { margin-left: auto; }
+.tableaux-outils { margin: 10px 0 14px; }
+.tableaux-outils > .carte-comparaison:first-child { margin-top: 0; }
 .entete-comparaison .btn-mini svg { color: inherit; }
 .carte-comparaison table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .carte-comparaison th { padding: 9px 14px; background: var(--th-fond); color: var(--texte-2); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
