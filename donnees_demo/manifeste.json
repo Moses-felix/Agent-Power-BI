@@ -1,6 +1,6 @@
 {
  "nasdaq": {
-  "date": "2026-12-18T08:02:56.945621729+01:00",
+  "date": "2026-12-19T08:01:21.890853405+01:00",
   "tables": {
    "stocks": {
     "fichier": "AI Stock List.xlsx",
@@ -57,7 +57,7 @@
   }
  },
  "superstore": {
-  "date": "2026-12-18T08:01:56.456044912+01:00",
+  "date": "2026-12-19T08:02:38.896709442+01:00",
   "tables": {
    "transactions": {
     "fichier": "Superstore_Dataset_Clean.xlsx",
@@ -92,7 +92,7 @@
   }
  },
  "crypto": {
-  "date": "2026-12-18T08:14:11.256122589+01:00",
+  "date": "2026-12-19T08:14:06.227747679+01:00",
   "tables": {
    "pair_data": {
     "fichier": "Pair Data.xlsx",
@@ -122,7 +122,7 @@
   }
  },
  "bourse": {
-  "date": "2026-12-18T08:04:01.947161436+01:00",
+  "date": "2026-12-19T08:02:48.739716291+01:00",
   "tables": {
    "actions": {
     "fichier": "Actions.csv",
@@ -184,7 +184,7 @@
   }
  },
  "listes": {
-  "date": "2026-12-18T08:03:13.696736097+01:00",
+  "date": "2026-12-19T08:01:46.486719370+01:00",
   "tables": {
    "valeurs_des_listes": {
     "fichier": "Listes_suivi_boursier.xlsx",
@@ -209,7 +209,7 @@
   }
  },
  "marches": {
-  "date": "2026-12-18T08:02:30.810767651+01:00",
+  "date": "2026-12-19T08:01:05.046419144+01:00",
   "tables": {
    "marches": {
     "fichier": "Actualites_marches_mondiaux.xlsx",
@@ -264,7 +264,7 @@
   }
  },
  "electronics": {
-  "date": "2026-12-18T08:02:09.315295458+01:00",
+  "date": "2026-12-19T08:01:55.631238222+01:00",
   "tables": {
    "sales_pipeline": {
     "fichier": "sales_pipeline.csv",
